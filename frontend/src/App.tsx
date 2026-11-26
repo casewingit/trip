@@ -297,10 +297,7 @@ export default function App() {
               )}
 
               {/* Bottom Coupang Partners Dynamic Banner */}
-              <CoupangBottomBanner
-                banner={bootstrap?.ads.coupang_banner}
-                disclosure={bootstrap?.ads.coupang_disclosure || briefing.coupang_disclosure}
-              />
+              <CoupangBottomBanner banner={bootstrap?.ads.coupang_banner} />
             </>
           )
         )}
@@ -316,7 +313,7 @@ export default function App() {
             외교부 해외안전여행(안전), Nager.Date(공휴일) · 매일 오전 자동 수집
           </p>
           {bootstrap?.ads.coupang_disclosure && (
-            <p className="text-[11px] text-slate-400">
+            <p className="pt-1 text-xs font-medium text-slate-500">
               {bootstrap.ads.coupang_disclosure}
             </p>
           )}

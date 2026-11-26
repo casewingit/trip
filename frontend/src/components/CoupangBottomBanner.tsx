@@ -2,10 +2,9 @@ import type { CoupangBannerConfig } from "../types";
 
 interface Props {
   banner?: CoupangBannerConfig;
-  disclosure?: string;
 }
 
-export function CoupangBottomBanner({ banner, disclosure }: Props) {
+export function CoupangBottomBanner({ banner }: Props) {
   if (!banner?.enabled || !banner.src) return null;
 
   return (
@@ -34,12 +33,6 @@ export function CoupangBottomBanner({ banner, disclosure }: Props) {
           className="block w-full"
         />
       </div>
-
-      {disclosure && (
-        <p className="mt-3 text-center text-[11px] text-slate-500">
-          {disclosure}
-        </p>
-      )}
     </section>
   );
 }
