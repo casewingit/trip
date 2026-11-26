@@ -12,7 +12,7 @@ from typing import Any
 
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.triggers.cron import CronTrigger
-from fastapi import FastAPI, Header, HTTPException, Query, Request
+from fastapi import FastAPI, Header, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
@@ -98,7 +98,8 @@ async def health() -> dict[str, Any]:
 
 
 @app.get("/api/bootstrap")
-async def bootstrap() -> dict[str, Any]:
+async def bootstrap(response: Response) -> dict[str, Any]:
+    response.headers["Cache-Control"] = "public, max-age=60, s-maxage=600"
     weather_summary = db.get_all_weather_summary()
     latest = db.get_latest_sync_log()
     job = scheduler.get_job("daily_morning_sync")
@@ -136,6 +137,7 @@ async def bootstrap() -> dict[str, Any]:
         },
         "ads": {
             "coupang_disclosure": affiliates.get("coupang_disclosure", ""),
+            "coupang_banner": affiliates.get("coupang_banner", {"enabled": False, "src": "", "height": 140}),
             "adsense_client": affiliates.get("adsense_client", ""),
             "adsense_slot": affiliates.get("adsense_slot", ""),
             "travel_partners": affiliates.get("travel_partners", []),
@@ -145,9 +147,11 @@ async def bootstrap() -> dict[str, Any]:
 
 @app.get("/api/trip")
 async def get_trip_briefing(
+    response: Response,
     to: str = Query("jp-tokyo", description="Destination ID"),
     from_code: str = Query("KR", alias="from", description="Origin country code"),
 ) -> dict[str, Any]:
+    response.headers["Cache-Control"] = "public, max-age=60, s-maxage=600"
     dest = DESTINATION_MAP.get(to)
     if not dest:
         raise HTTPException(status_code=404, detail="Unknown destination")
@@ -278,7 +282,7 @@ if STATIC_DIR.exists():
         app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="assets")
 
 
-@app.get("/{full_path:path}", response_class=HTMLResponse)
+@app.api_route("/{full_path:path}", methods=["GET", "HEAD"], response_class=HTMLResponse)
 async def spa_fallback(full_path: str):
     if full_path.startswith("api/"):
         raise HTTPException(status_code=404, detail="API endpoint not found")

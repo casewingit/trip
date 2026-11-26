@@ -10,6 +10,7 @@ import { PracticalInfoGrid } from "./components/PracticalInfoGrid";
 import { ChecklistCard } from "./components/ChecklistCard";
 import { TravelGearCard } from "./components/TravelGearCard";
 import { AdSlotCard } from "./components/AdSlotCard";
+import { CoupangBottomBanner } from "./components/CoupangBottomBanner";
 import { formatSyncTimeKst } from "./utils/time";
 
 const STORAGE_ORIGIN_KEY = "wingcraft_trip_origin";
@@ -243,43 +244,63 @@ export default function App() {
                 holidays={briefing.holidays}
               />
 
-              {/* Row 4: Coupang Partners Context-Aware Travel Gear */}
-              <TravelGearCard
-                destination={briefing.destination}
-                items={briefing.recommended_gear}
-                disclosure={briefing.coupang_disclosure}
-              />
+              {/* Row 4: Optional Individual Coupang Gear Cards (only shown when configured) */}
+              {briefing.recommended_gear.length > 0 && (
+                <TravelGearCard
+                  destination={briefing.destination}
+                  items={briefing.recommended_gear}
+                  disclosure={briefing.coupang_disclosure}
+                />
+              )}
 
-              {/* Row 5: Personal Checklist + Travel Partners & Ad Slot */}
+              {/* Row 5: Personal Checklist & Usage Tip */}
               <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-                <div className="lg:col-span-5">
+                <div className="lg:col-span-7">
                   <ChecklistCard
                     destination={briefing.destination}
                     plugCompatible={briefing.plug_compatible}
                   />
                 </div>
-                <div className="flex flex-col justify-between gap-4 lg:col-span-7">
-                  <AdSlotCard
-                    partners={briefing.travel_partners}
-                    adsenseClient={bootstrap?.ads.adsense_client}
-                    adsenseSlot={bootstrap?.ads.adsense_slot}
-                  />
-
-                  {/* Helpful tip banner */}
-                  <div className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-xs">
-                    <div className="text-xs font-bold text-slate-900">
-                      💡 자주 방문할수록 편해요!
+                <div className="flex flex-col justify-between gap-4 lg:col-span-5">
+                  <div className="flex h-full flex-col justify-between rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs">
+                    <div>
+                      <div className="text-xs font-bold text-slate-900">
+                        💡 자주 방문할수록 편해요!
+                      </div>
+                      <p className="mt-2 text-xs leading-relaxed text-slate-500">
+                        상단에서 <strong className="text-slate-700">내 나라</strong>와{" "}
+                        <strong className="text-slate-700">여행지</strong>를 선택하면 브라우저에
+                        자동 저장됩니다.
+                      </p>
+                      <p className="mt-2 text-xs leading-relaxed text-slate-500">
+                        출국 전까지 홈 화면에 추가해 두시면 매일 오전{" "}
+                        <strong className="text-slate-700">06:30(KST)</strong>에 자동 갱신된 최신
+                        날씨·환율·위험경보·공휴일을 1초 만에 확인할 수 있어요.
+                      </p>
                     </div>
-                    <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
-                      상단에서 <strong className="text-slate-700">내 나라</strong>와{" "}
-                      <strong className="text-slate-700">여행지</strong>를 선택하면 브라우저에 자동
-                      저장됩니다. 출국 전까지 홈 화면에 추가해 두시면 매일 오전{" "}
-                      <strong className="text-slate-700">06:30(KST)</strong>에 자동 갱신된 최신
-                      날씨·환율·위험경보를 1초 만에 확인할 수 있어요.
-                    </p>
+                    <div className="mt-4 rounded-2xl bg-slate-50 px-3.5 py-3 text-[11px] leading-relaxed text-slate-500">
+                      <strong className="text-slate-700">체크리스트도 여행지별로 따로 저장</strong>
+                      됩니다. 상단 즐겨찾기(⭐)를 눌러 다음 여행 후보지를 편하게 비교해 보세요.
+                    </div>
                   </div>
                 </div>
               </div>
+
+              {/* Optional Travel Partners / AdSense */}
+              {(briefing.travel_partners.length > 0 ||
+                (bootstrap?.ads.adsense_client && bootstrap?.ads.adsense_slot)) && (
+                <AdSlotCard
+                  partners={briefing.travel_partners}
+                  adsenseClient={bootstrap?.ads.adsense_client}
+                  adsenseSlot={bootstrap?.ads.adsense_slot}
+                />
+              )}
+
+              {/* Bottom Coupang Partners Dynamic Banner */}
+              <CoupangBottomBanner
+                banner={bootstrap?.ads.coupang_banner}
+                disclosure={bootstrap?.ads.coupang_disclosure || briefing.coupang_disclosure}
+              />
             </>
           )
         )}

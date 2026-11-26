@@ -155,6 +155,12 @@ export interface TravelPartner {
   accent: string;
 }
 
+export interface CoupangBannerConfig {
+  enabled: boolean;
+  src: string;
+  height: number;
+}
+
 export interface BootstrapResponse {
   origins: OriginCountry[];
   destinations: DestinationCompact[];
@@ -170,6 +176,7 @@ export interface BootstrapResponse {
   };
   ads: {
     coupang_disclosure: string;
+    coupang_banner?: CoupangBannerConfig;
     adsense_client: string;
     adsense_slot: string;
     travel_partners: TravelPartner[];
