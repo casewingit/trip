@@ -7,6 +7,134 @@
   },
   "adsense_client": "",
   "adsense_slot": "",
-  "travel_partners": [],
-  "gear_items": []
+  "travel_partners": [
+    {
+      "id": "esim",
+      "badge": "데이터 필수",
+      "title": "해외여행 eSIM · 유심 로켓 준비",
+      "description": "공항에서 줄 서지 않고 QR 스캔 1분 개통 · 도착하자마자 바로 연결",
+      "cta": "쿠팡에서 보기",
+      "url": "https://link.coupang.com/a/iZNl5cLQYK",
+      "accent": "sky"
+    },
+    {
+      "id": "passport-case",
+      "badge": "공항 필수",
+      "title": "여행용 여권케이스 · RFID 트래블 지갑",
+      "description": "여권·항공권·트래블카드·유심핀까지 한 번에 깔끔하게 수납",
+      "cta": "쿠팡에서 보기",
+      "url": "https://link.coupang.com/a/iZNmFGWbym",
+      "accent": "emerald"
+    },
+    {
+      "id": "essentials",
+      "badge": "출국 꿀템",
+      "title": "해외여행 필수템 인기 모음",
+      "description": "출국 전 빠진 준비물 한 번에 점검 · 내일 도착 로켓배송으로 빠르게",
+      "cta": "쿠팡에서 보기",
+      "url": "https://link.coupang.com/a/iZNncoPQrI",
+      "accent": "amber"
+    }
+  ],
+  "gear_items": [
+    {
+      "id": "multi-adapter",
+      "name": "전세계 멀티어댑터 (고속충전 PD 지원)",
+      "reason": "일본 110V · 영국/싱가포르 G타입 · 미국/유럽까지 하나로 해결",
+      "tag_label": "전압·플러그 필수",
+      "price_hint": "2만원대",
+      "icon": "plug",
+      "tags": ["adapter"],
+      "priority": 9,
+      "url": "https://link.coupang.com/a/iZNftXEvzE"
+    },
+    {
+      "id": "shower-filter",
+      "name": "여행용 미니 샤워기 필터 세트",
+      "reason": "석회수·녹물 걱정 끝! 동남아·유럽 피부 트러블 예방 1순위",
+      "tag_label": "수질 대비",
+      "price_hint": "1만원대",
+      "icon": "droplets",
+      "tags": ["water_filter"],
+      "priority": 8,
+      "url": "https://link.coupang.com/a/iZNgzNahRQ"
+    },
+    {
+      "id": "anti-theft-bag",
+      "name": "소매치기 방지 크로스백 & 폰 스트랩",
+      "reason": "유럽·대도시 지하철에서도 두 손 편하고 안전하게 보관",
+      "tag_label": "치안·도난 방지",
+      "price_hint": "2만원대",
+      "icon": "shield",
+      "tags": ["pickpocket"],
+      "priority": 8,
+      "url": "https://link.coupang.com/a/iZNhqi5O7E"
+    },
+    {
+      "id": "luggage-scale",
+      "name": "휴대용 디지털 캐리어 수하물 저울",
+      "reason": "귀국 전 초과 수하물 요금 폭탄을 10초 만에 예방",
+      "tag_label": "공항 필수템",
+      "price_hint": "1만원 이하",
+      "icon": "scale",
+      "tags": ["scale", "long_flight"],
+      "priority": 6,
+      "url": "https://link.coupang.com/a/iZNh9A96tM"
+    },
+    {
+      "id": "powerbank-flight",
+      "name": "기내 반입 가능 10,000mAh 초경량 보조배터리",
+      "reason": "구글맵·번역기 하루 종일 써도 안심 (Wh 표기 선명한 기내 OK 모델)",
+      "tag_label": "기내 반입 OK",
+      "price_hint": "2만원대",
+      "icon": "battery",
+      "tags": ["powerbank", "esim"],
+      "priority": 7,
+      "url": "https://link.coupang.com/a/iZNiM5tJOm"
+    },
+    {
+      "id": "compact-umbrella",
+      "name": "초경량 3단 자동 양우산 (UV 차단 겸용)",
+      "reason": "갑작스러운 소나기와 강한 햇볕을 가방 속 180g으로 대비",
+      "tag_label": "비·햇볕 대비",
+      "price_hint": "1만원대",
+      "icon": "umbrella",
+      "tags": ["umbrella", "sun"],
+      "priority": 6,
+      "url": "https://link.coupang.com/a/iZNjwxZRkr"
+    },
+    {
+      "id": "neck-pillow",
+      "name": "메모리폼 여행용 목베개 + 수면안대 세트",
+      "reason": "5시간 이상 중·장거리 비행 컨디션을 좌우하는 기내 꿀잠템",
+      "tag_label": "장거리 비행",
+      "price_hint": "2만원대",
+      "icon": "plane",
+      "tags": ["long_flight"],
+      "priority": 7,
+      "url": "https://link.coupang.com/a/iZNkabSHpQ"
+    },
+    {
+      "id": "waterproof-pouch",
+      "name": "방수팩 & 여행용 100ml 기내 공병 세트",
+      "reason": "해변·수영장·호핑투어 + 기내 액체류 규정 100ml 완벽 대응",
+      "tag_label": "휴양지·기내",
+      "price_hint": "1만원대",
+      "icon": "waves",
+      "tags": ["waterproof", "sun"],
+      "priority": 5,
+      "url": "https://link.coupang.com/a/iZNkLpBwUm"
+    },
+    {
+      "id": "compression-pouch",
+      "name": "여행용 지퍼 압축 파우치 6종 세트",
+      "reason": "캐리어 공간 40% 절약 · 쇼핑 짐 늘어나도 넉넉하게 수납",
+      "tag_label": "짐 싸기 필수",
+      "price_hint": "1만원대",
+      "icon": "luggage",
+      "tags": ["scale", "powerbank", "esim"],
+      "priority": 4,
+      "url": "https://link.coupang.com/a/iZNlveoPTg"
+    }
+  ]
 }
