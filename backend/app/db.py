@@ -1,0 +1,326 @@
+"""SQLite database layer for trip.wingcraft.co."""
+
+from __future__ import annotations
+
+import json
+import os
+import sqlite3
+from contextlib import contextmanager
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Iterator
+
+DATA_DIR = Path(os.environ.get("TRIP_DATA_DIR", "/app/data"))
+DB_PATH = DATA_DIR / "trip.db"
+
+
+def ensure_data_dir() -> None:
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+
+
+@contextmanager
+def get_conn() -> Iterator[sqlite3.Connection]:
+    ensure_data_dir()
+    conn = sqlite3.connect(DB_PATH, timeout=30.0)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA journal_mode=WAL;")
+    conn.execute("PRAGMA synchronous=NORMAL;")
+    try:
+        yield conn
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def init_db() -> None:
+    with get_conn() as conn:
+        conn.executescript(
+            """
+            CREATE TABLE IF NOT EXISTS weather_snapshots (
+                destination_id TEXT PRIMARY KEY,
+                fetched_at TEXT NOT NULL,
+                current_json TEXT NOT NULL,
+                daily_json TEXT NOT NULL,
+                aqi_json TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS exchange_rates (
+                base_code TEXT PRIMARY KEY,
+                fetched_at TEXT NOT NULL,
+                provider_updated_at TEXT,
+                rates_json TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS travel_advisories (
+                country_code TEXT PRIMARY KEY,
+                fetched_at TEXT NOT NULL,
+                us_level INTEGER,
+                us_title TEXT,
+                us_updated_at TEXT,
+                us_link TEXT,
+                mofa_level INTEGER,
+                mofa_summary TEXT
+            );
+
+            CREATE TABLE IF NOT EXISTS public_holidays (
+                country_code TEXT PRIMARY KEY,
+                fetched_at TEXT NOT NULL,
+                holidays_json TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS sync_logs (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                started_at TEXT NOT NULL,
+                finished_at TEXT,
+                trigger_type TEXT NOT NULL,
+                status TEXT NOT NULL,
+                weather_ok INTEGER DEFAULT 0,
+                weather_total INTEGER DEFAULT 0,
+                fx_ok INTEGER DEFAULT 0,
+                advisories_ok INTEGER DEFAULT 0,
+                holidays_ok INTEGER DEFAULT 0,
+                error_summary TEXT
+            );
+            """
+        )
+
+
+def utc_now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def upsert_weather(
+    destination_id: str,
+    current_data: dict[str, Any],
+    daily_data: list[dict[str, Any]],
+    aqi_data: dict[str, Any],
+) -> None:
+    with get_conn() as conn:
+        conn.execute(
+            """
+            INSERT INTO weather_snapshots (destination_id, fetched_at, current_json, daily_json, aqi_json)
+            VALUES (?, ?, ?, ?, ?)
+            ON CONFLICT(destination_id) DO UPDATE SET
+                fetched_at = excluded.fetched_at,
+                current_json = excluded.current_json,
+                daily_json = excluded.daily_json,
+                aqi_json = excluded.aqi_json
+            """,
+            (
+                destination_id,
+                utc_now_iso(),
+                json.dumps(current_data, ensure_ascii=False),
+                json.dumps(daily_data, ensure_ascii=False),
+                json.dumps(aqi_data, ensure_ascii=False),
+            ),
+        )
+
+
+def get_weather(destination_id: str) -> dict[str, Any] | None:
+    with get_conn() as conn:
+        row = conn.execute(
+            "SELECT * FROM weather_snapshots WHERE destination_id = ?",
+            (destination_id,),
+        ).fetchone()
+    if not row:
+        return None
+    return {
+        "fetched_at": row["fetched_at"],
+        "current": json.loads(row["current_json"]),
+        "daily": json.loads(row["daily_json"]),
+        "aqi": json.loads(row["aqi_json"]),
+    }
+
+
+def get_all_weather_summary() -> dict[str, dict[str, Any]]:
+    with get_conn() as conn:
+        rows = conn.execute("SELECT destination_id, current_json, fetched_at FROM weather_snapshots").fetchall()
+    result: dict[str, dict[str, Any]] = {}
+    for row in rows:
+        curr = json.loads(row["current_json"])
+        result[row["destination_id"]] = {
+            "temp": curr.get("temperature_2m"),
+            "weather_code": curr.get("weather_code"),
+            "fetched_at": row["fetched_at"],
+        }
+    return result
+
+
+def upsert_exchange_rates(
+    rates: dict[str, float],
+    provider_updated_at: str | None = None,
+    base_code: str = "USD",
+) -> None:
+    with get_conn() as conn:
+        conn.execute(
+            """
+            INSERT INTO exchange_rates (base_code, fetched_at, provider_updated_at, rates_json)
+            VALUES (?, ?, ?, ?)
+            ON CONFLICT(base_code) DO UPDATE SET
+                fetched_at = excluded.fetched_at,
+                provider_updated_at = excluded.provider_updated_at,
+                rates_json = excluded.rates_json
+            """,
+            (
+                base_code,
+                utc_now_iso(),
+                provider_updated_at,
+                json.dumps(rates, ensure_ascii=False),
+            ),
+        )
+
+
+def get_exchange_rates(base_code: str = "USD") -> dict[str, Any] | None:
+    with get_conn() as conn:
+        row = conn.execute(
+            "SELECT * FROM exchange_rates WHERE base_code = ?",
+            (base_code,),
+        ).fetchone()
+    if not row:
+        return None
+    return {
+        "base_code": row["base_code"],
+        "fetched_at": row["fetched_at"],
+        "provider_updated_at": row["provider_updated_at"],
+        "rates": json.loads(row["rates_json"]),
+    }
+
+
+def upsert_advisory(
+    country_code: str,
+    us_level: int | None = None,
+    us_title: str | None = None,
+    us_updated_at: str | None = None,
+    us_link: str | None = None,
+    mofa_level: int | None = None,
+    mofa_summary: str | None = None,
+) -> None:
+    with get_conn() as conn:
+        conn.execute(
+            """
+            INSERT INTO travel_advisories (
+                country_code, fetched_at, us_level, us_title, us_updated_at, us_link, mofa_level, mofa_summary
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(country_code) DO UPDATE SET
+                fetched_at = excluded.fetched_at,
+                us_level = COALESCE(excluded.us_level, travel_advisories.us_level),
+                us_title = COALESCE(excluded.us_title, travel_advisories.us_title),
+                us_updated_at = COALESCE(excluded.us_updated_at, travel_advisories.us_updated_at),
+                us_link = COALESCE(excluded.us_link, travel_advisories.us_link),
+                mofa_level = COALESCE(excluded.mofa_level, travel_advisories.mofa_level),
+                mofa_summary = COALESCE(excluded.mofa_summary, travel_advisories.mofa_summary)
+            """,
+            (
+                country_code,
+                utc_now_iso(),
+                us_level,
+                us_title,
+                us_updated_at,
+                us_link,
+                mofa_level,
+                mofa_summary,
+            ),
+        )
+
+
+def get_advisory(country_code: str) -> dict[str, Any] | None:
+    with get_conn() as conn:
+        row = conn.execute(
+            "SELECT * FROM travel_advisories WHERE country_code = ?",
+            (country_code,),
+        ).fetchone()
+    if not row:
+        return None
+    return dict(row)
+
+
+def upsert_holidays(country_code: str, holidays: list[dict[str, Any]]) -> None:
+    with get_conn() as conn:
+        conn.execute(
+            """
+            INSERT INTO public_holidays (country_code, fetched_at, holidays_json)
+            VALUES (?, ?, ?)
+            ON CONFLICT(country_code) DO UPDATE SET
+                fetched_at = excluded.fetched_at,
+                holidays_json = excluded.holidays_json
+            """,
+            (country_code, utc_now_iso(), json.dumps(holidays, ensure_ascii=False)),
+        )
+
+
+def get_holidays(country_code: str) -> dict[str, Any] | None:
+    with get_conn() as conn:
+        row = conn.execute(
+            "SELECT * FROM public_holidays WHERE country_code = ?",
+            (country_code,),
+        ).fetchone()
+    if not row:
+        return None
+    return {
+        "fetched_at": row["fetched_at"],
+        "holidays": json.loads(row["holidays_json"]),
+    }
+
+
+def start_sync_log(trigger_type: str, weather_total: int) -> int:
+    with get_conn() as conn:
+        cur = conn.execute(
+            """
+            INSERT INTO sync_logs (started_at, trigger_type, status, weather_total)
+            VALUES (?, ?, 'running', ?)
+            """,
+            (utc_now_iso(), trigger_type, weather_total),
+        )
+        return int(cur.lastrowid)
+
+
+def finish_sync_log(
+    log_id: int,
+    status: str,
+    weather_ok: int,
+    fx_ok: bool,
+    advisories_ok: int,
+    holidays_ok: int,
+    error_summary: str | None = None,
+) -> None:
+    with get_conn() as conn:
+        conn.execute(
+            """
+            UPDATE sync_logs
+            SET finished_at = ?,
+                status = ?,
+                weather_ok = ?,
+                fx_ok = ?,
+                advisories_ok = ?,
+                holidays_ok = ?,
+                error_summary = ?
+            WHERE id = ?
+            """,
+            (
+                utc_now_iso(),
+                status,
+                weather_ok,
+                1 if fx_ok else 0,
+                advisories_ok,
+                holidays_ok,
+                error_summary,
+                log_id,
+            ),
+        )
+
+
+def get_latest_sync_log() -> dict[str, Any] | None:
+    with get_conn() as conn:
+        row = conn.execute(
+            "SELECT * FROM sync_logs ORDER BY id DESC LIMIT 1"
+        ).fetchone()
+    return dict(row) if row else None
+
+
+def get_recent_sync_logs(limit: int = 10) -> list[dict[str, Any]]:
+    with get_conn() as conn:
+        rows = conn.execute(
+            "SELECT * FROM sync_logs ORDER BY id DESC LIMIT ?", (limit,)
+        ).fetchall()
+    return [dict(r) for r in rows]

@@ -1,0 +1,304 @@
+"""FastAPI entrypoint for trip.wingcraft.co."""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import logging
+import os
+from contextlib import asynccontextmanager
+from pathlib import Path
+from typing import Any
+
+from apscheduler.schedulers.asyncio import AsyncIOScheduler
+from apscheduler.triggers.cron import CronTrigger
+from fastapi import FastAPI, Header, HTTPException, Query, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.staticfiles import StaticFiles
+
+from . import db
+from .seed_data import DESTINATION_MAP, DESTINATIONS, ORIGIN_COUNTRIES, ORIGIN_MAP
+from .sync_service import is_db_stale, sync_all_data
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+)
+logger = logging.getLogger("trip.app")
+
+STATIC_DIR = Path(os.environ.get("TRIP_STATIC_DIR", "/app/static"))
+CONFIG_PATH = Path(os.environ.get("TRIP_AFFILIATES_PATH", "/app/config/affiliates.json"))
+SYNC_HOUR_KST = int(os.environ.get("SYNC_HOUR_KST", "6"))
+SYNC_MINUTE_KST = int(os.environ.get("SYNC_MINUTE_KST", "30"))
+
+scheduler = AsyncIOScheduler(timezone="Asia/Seoul")
+
+
+def load_affiliates_config() -> dict[str, Any]:
+    if CONFIG_PATH.exists():
+        try:
+            return json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+        except Exception as exc:
+            logger.warning("Failed to read affiliates config: %s", exc)
+    return {
+        "coupang_disclosure": "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.",
+        "adsense_client": "",
+        "adsense_slot": "",
+        "travel_partners": [],
+        "gear_items": [],
+    }
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    db.init_db()
+    scheduler.add_job(
+        sync_all_data,
+        trigger=CronTrigger(
+            hour=SYNC_HOUR_KST, minute=SYNC_MINUTE_KST, timezone="Asia/Seoul"
+        ),
+        kwargs={"trigger_type": "daily_morning"},
+        id="daily_morning_sync",
+        replace_existing=True,
+    )
+    scheduler.start()
+    logger.info(
+        "Daily morning sync scheduled at %02d:%02d KST",
+        SYNC_HOUR_KST,
+        SYNC_MINUTE_KST,
+    )
+
+    if is_db_stale(max_age_hours=18.0):
+        logger.info("DB is empty or stale; launching initial background sync...")
+        asyncio.create_task(sync_all_data(trigger_type="startup"))
+
+    yield
+    scheduler.shutdown(wait=False)
+
+
+app = FastAPI(title="Wingcraft Trip Briefing", lifespan=lifespan)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["GET", "POST"],
+    allow_headers=["*"],
+)
+
+
+@app.get("/api/health")
+async def health() -> dict[str, Any]:
+    latest = db.get_latest_sync_log()
+    return {
+        "ok": True,
+        "last_sync": latest.get("finished_at") if latest else None,
+        "last_status": latest.get("status") if latest else "pending",
+    }
+
+
+@app.get("/api/bootstrap")
+async def bootstrap() -> dict[str, Any]:
+    weather_summary = db.get_all_weather_summary()
+    latest = db.get_latest_sync_log()
+    job = scheduler.get_job("daily_morning_sync")
+    affiliates = load_affiliates_config()
+
+    destinations_compact = []
+    for d in DESTINATIONS:
+        w = weather_summary.get(d["id"], {})
+        destinations_compact.append(
+            {
+                "id": d["id"],
+                "country_code": d["country_code"],
+                "country_name_ko": d["country_name_ko"],
+                "country_name_en": d["country_name_en"],
+                "city_name_ko": d["city_name_ko"],
+                "city_name_en": d["city_name_en"],
+                "flag": d["flag"],
+                "region": d["region"],
+                "popular": d["popular"],
+                "timezone": d["timezone"],
+                "currency_code": d["currency_code"],
+                "safety_level": d["baseline_safety"]["level"],
+                "temp": w.get("temp"),
+                "weather_code": w.get("weather_code"),
+            }
+        )
+
+    return {
+        "origins": ORIGIN_COUNTRIES,
+        "destinations": destinations_compact,
+        "sync": {
+            "latest": latest,
+            "next_run_at": job.next_run_time.isoformat() if job and job.next_run_time else None,
+            "schedule_label": f"매일 오전 {SYNC_HOUR_KST:02d}:{SYNC_MINUTE_KST:02d} (KST)",
+        },
+        "ads": {
+            "coupang_disclosure": affiliates.get("coupang_disclosure", ""),
+            "adsense_client": affiliates.get("adsense_client", ""),
+            "adsense_slot": affiliates.get("adsense_slot", ""),
+            "travel_partners": affiliates.get("travel_partners", []),
+        },
+    }
+
+
+@app.get("/api/trip")
+async def get_trip_briefing(
+    to: str = Query("jp-tokyo", description="Destination ID"),
+    from_code: str = Query("KR", alias="from", description="Origin country code"),
+) -> dict[str, Any]:
+    dest = DESTINATION_MAP.get(to)
+    if not dest:
+        raise HTTPException(status_code=404, detail="Unknown destination")
+
+    origin = ORIGIN_MAP.get(from_code) or ORIGIN_MAP["KR"]
+
+    weather = db.get_weather(dest["id"])
+    advisory = db.get_advisory(dest["country_code"])
+    holidays = db.get_holidays(dest["country_code"])
+    fx_row = db.get_exchange_rates("USD")
+    latest_sync = db.get_latest_sync_log()
+    affiliates = load_affiliates_config()
+
+    # Compute origin <-> destination exchange rate from USD base
+    fx_info: dict[str, Any] | None = None
+    if fx_row and fx_row.get("rates"):
+        rates = fx_row["rates"]
+        o_curr = origin["currency_code"]
+        d_curr = dest["currency_code"]
+        o_rate = rates.get(o_curr)
+        d_rate = rates.get(d_curr)
+        if o_rate and d_rate:
+            # 1 dest currency in origin currency
+            one_dest_in_origin = o_rate / d_rate
+            unit = dest.get("fx_unit", 1)
+            if o_curr == d_curr:
+                unit = 1
+            fx_info = {
+                "origin_currency": o_curr,
+                "origin_symbol": origin["currency_symbol"],
+                "origin_name_ko": origin["currency_name_ko"],
+                "dest_currency": d_curr,
+                "dest_symbol": dest["currency_symbol"],
+                "dest_name_ko": dest["currency_name_ko"],
+                "unit": unit,
+                "unit_in_origin": round(one_dest_in_origin * unit, 2),
+                "one_dest_in_origin": one_dest_in_origin,
+                "one_origin_in_dest": d_rate / o_rate,
+                "fetched_at": fx_row["fetched_at"],
+                "provider_updated_at": fx_row["provider_updated_at"],
+            }
+
+    # Check plug compatibility between origin and destination
+    origin_plugs = set(origin.get("plug_types", []))
+    dest_plugs = set(dest.get("plug_types", []))
+    plug_compatible = bool(origin_plugs & dest_plugs)
+
+    # Smart context-aware Coupang Partners gear recommendations
+    gear_pool = affiliates.get("gear_items", [])
+    dynamic_tags = set(dest.get("gear_tags", []))
+    if not plug_compatible:
+        dynamic_tags.add("adapter")
+    if weather and weather.get("daily"):
+        max_rain = max(
+            (day.get("precip_prob") or 0 for day in weather["daily"][:3]),
+            default=0,
+        )
+        max_uv = max(
+            (day.get("uv_max") or 0 for day in weather["daily"][:3]),
+            default=0,
+        )
+        if max_rain >= 45:
+            dynamic_tags.add("umbrella")
+        if max_uv >= 7:
+            dynamic_tags.add("sun")
+
+    scored_gear: list[tuple[int, dict[str, Any]]] = []
+    for item in gear_pool:
+        item_tags = set(item.get("tags", []))
+        overlap = len(item_tags & dynamic_tags)
+        priority = item.get("priority", 0)
+        scored_gear.append((overlap * 10 + priority, item))
+    scored_gear.sort(key=lambda x: x[0], reverse=True)
+    recommended_gear = [item for _, item in scored_gear[:6]]
+
+    return {
+        "origin": origin,
+        "destination": dest,
+        "plug_compatible": plug_compatible,
+        "weather": weather,
+        "fx": fx_info,
+        "advisory": advisory,
+        "holidays": holidays["holidays"] if holidays else [],
+        "recommended_gear": recommended_gear,
+        "coupang_disclosure": affiliates.get("coupang_disclosure", ""),
+        "travel_partners": affiliates.get("travel_partners", []),
+        "last_sync_at": latest_sync.get("finished_at") if latest_sync else None,
+    }
+
+
+@app.get("/api/sync/status")
+async def sync_status() -> dict[str, Any]:
+    job = scheduler.get_job("daily_morning_sync")
+    return {
+        "latest": db.get_latest_sync_log(),
+        "recent": db.get_recent_sync_logs(7),
+        "next_run_at": job.next_run_time.isoformat() if job and job.next_run_time else None,
+        "schedule_label": f"매일 오전 {SYNC_HOUR_KST:02d}:{SYNC_MINUTE_KST:02d} (KST)",
+    }
+
+
+@app.post("/api/admin/sync")
+async def trigger_manual_sync(
+    request: Request,
+    x_sync_token: str | None = Header(default=None),
+) -> dict[str, Any]:
+    expected = os.environ.get("ADMIN_SYNC_TOKEN", "").strip()
+    client_host = request.client.host if request.client else ""
+    is_local = client_host in ("127.0.0.1", "::1", "localhost")
+
+    if expected:
+        if x_sync_token != expected:
+            raise HTTPException(status_code=403, detail="Invalid sync token")
+    elif not is_local:
+        raise HTTPException(
+            status_code=403,
+            detail="Manual sync is restricted to localhost unless ADMIN_SYNC_TOKEN is set",
+        )
+
+    result = await sync_all_data(trigger_type="manual")
+    return result
+
+
+# Serve built frontend assets
+if STATIC_DIR.exists():
+    assets_dir = STATIC_DIR / "assets"
+    if assets_dir.exists():
+        app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="assets")
+
+
+@app.get("/{full_path:path}", response_class=HTMLResponse)
+async def spa_fallback(full_path: str):
+    if full_path.startswith("api/"):
+        raise HTTPException(status_code=404, detail="API endpoint not found")
+
+    # Direct static file check (favicon, robots.txt, manifest, etc.)
+    candidate = (STATIC_DIR / full_path).resolve()
+    if (
+        full_path
+        and STATIC_DIR.exists()
+        and str(candidate).startswith(str(STATIC_DIR.resolve()))
+        and candidate.is_file()
+    ):
+        return FileResponse(candidate)
+
+    index_file = STATIC_DIR / "index.html"
+    if not index_file.exists():
+        return HTMLResponse(
+            "<h1>Trip Briefing Backend Running</h1><p>Frontend build not found.</p>",
+            status_code=200,
+        )
+
+    html = index_file.read_text(encoding="utf-8")
+    return HTMLResponse(content=html)

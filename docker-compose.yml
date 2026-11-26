@@ -1,0 +1,53 @@
+services:
+  trip:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: hyojin-trip:1.0.0
+    container_name: hyojin-trip
+    restart: unless-stopped
+
+    # 반드시 127.0.0.1로만 바인딩 (Cloudflare Tunnel: trip.wingcraft.co -> 127.0.0.1:9002)
+    ports:
+      - "127.0.0.1:9002:8000"
+
+    user: "1000:1000"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp:noexec,nosuid,size=64m
+
+    environment:
+      - TZ=Asia/Seoul
+      - SYNC_HOUR_KST=6
+      - SYNC_MINUTE_KST=30
+      # 선택 사항: 공공데이터포털 외교부 해외안전여행 API 키 (없어도 기본 경보 + US State Dept 실시간 피드 동작)
+      # - MOFA_API_KEY=
+      # 선택 사항: 수동 동기화 API 토큰 (미설정 시 서버 내부 localhost에서만 허용)
+      # - ADMIN_SYNC_TOKEN=
+
+    volumes:
+      - ./data:/app/data
+      - ./config/affiliates.json:/app/config/affiliates.json:ro
+
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+    networks:
+      - wife-trip-net
+
+networks:
+  wife-trip-net:
+    driver: bridge
