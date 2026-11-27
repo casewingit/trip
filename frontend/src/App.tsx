@@ -1,7 +1,8 @@
 import { Fragment, useEffect, useState, type MouseEvent, type ReactNode } from "react";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, Star } from "lucide-react";
 import type { BootstrapResponse, TripBriefingResponse } from "./types";
 import { HeaderSelector } from "./components/HeaderSelector";
+import { CountryFlag } from "./components/CountryFlag";
 import { ClockModule } from "./components/ClockModule";
 import { LayoutEditorModal } from "./components/LayoutEditorModal";
 import { EntryDecision } from "./components/EntryDecision";
@@ -12,6 +13,7 @@ import { BrandMark } from "./components/BrandMark";
 import { BRAND_DOMAIN, BRAND_TAGLINE } from "./config/brand";
 import { PolicyPage } from "./components/PolicyPage";
 import { applyPageMeta, cityAt, cityHref, followLocalLink, isPolicyPath, POLICY_LINKS, type FollowLink } from "./utils/routes";
+import { formatSyncTimeKst } from "./utils/time";
 
 import { DEFAULT_ORDER, readLayout, saveLayout, type ModuleId } from "./utils/layout";
 
@@ -180,10 +182,12 @@ export default function App() {
   const high = advisory?.mofa_state === "available" && (advisory.mofa_level === 3 || advisory.mofa_level === 4);
   const regionalLevels = advisory?.mofa_state === "regional" && advisory.mofa_feed.state === "available"
     ? [3, 4].filter(level => advisory.mofa_feed.records.some(record => String(record.alarm_lvl) === String(level))) : [];
-  const regionalLabel = regionalLevels.map(level => level === 3 ? "출국권고" : "여행금지").join("·");
+  const regionalLabel = regionalLevels.map(level => level === 3 ? "출국권고" : "여행금지").join(", ");
   const visible = layout.order.filter(id => !layout.hidden.includes(id) || (id === "entry_safety" && safetyOverride === destId));
   const isDefaultOrder = visible.length === DEFAULT_ORDER.length && visible.every((id, i) => id === DEFAULT_ORDER[i]);
   const hiddenCount = layout.order.length - visible.length;
+  const sync = bootstrap?.sync;
+  const lastSync = sync?.latest?.finished_at;
   const openSafety = (event: MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
     setSafetyOverride(destId);
@@ -206,8 +210,8 @@ export default function App() {
   } : null;
 
   return <div className="tb-book">
-    <HeaderSelector destinations={isBriefing ? bootstrap?.destinations ?? [] : []} origins={bootstrap?.origins ?? []}
-      originCode={originCode} onOrigin={handleSelectOrigin} sync={bootstrap?.sync} onConfigure={() => setEditing(true)}
+    <HeaderSelector destinations={isBriefing ? bootstrap?.destinations ?? [] : []}
+      onConfigure={() => setEditing(true)}
       selectedDest={destId} favorites={favorites} onNavigate={onNavigate} onToggleFavorite={handleToggleFavorite} />
     {policyPath ? <PolicyPage key={policyPath} path={policyPath} onNavigate={onNavigate} /> : <main className="tb-wrap" id="tb-main">
       {error && <div className="tb-soft tb-load" role="alert"><p>{error}</p><button type="button" className="tb-action" onClick={() => setAttempt(count => count + 1)}>다시 시도</button></div>}
@@ -215,17 +219,40 @@ export default function App() {
       {currentBriefing && bootstrap && modules && <>
         {(high || regionalLabel) && <aside className="tb-alert" aria-label="여행 안전 경보">
           <AlertTriangle size={19} aria-hidden="true" />
-          <p><strong>{high ? advisory.mofa_label : `일부 지역 ${regionalLabel} · 적용 범위 확인`}</strong><span> · {currentBriefing.destination.country_name_ko}</span></p>
+          <p><strong>{high ? advisory.mofa_label : `일부 지역 ${regionalLabel} (적용 범위 확인)`}</strong><span> ({currentBriefing.destination.country_name_ko})</span></p>
           <div><a href="#safety" onClick={openSafety}>안전 모듈 보기</a><a href={MOFA}>외교부 0404 원문 ↗</a></div>
         </aside>}
         <div className="tb-cover">
-          <div className="tb-cover-title">
-            <p className="tb-kicker">{currentBriefing.destination.country_name_ko} 편</p>
-            <h1 className="tb-title" tabIndex={-1}>{currentBriefing.destination.city_name_ko} 여행 준비</h1>
+          <div className="tb-cover-head">
+            <div className="tb-cover-title">
+              <p className="tb-kicker">
+                <CountryFlag code={currentBriefing.destination.country_code} size="md" />
+                <span>{currentBriefing.destination.country_name_ko} 편</span>
+              </p>
+              <div className="tb-cover-title-row">
+                <h1 className="tb-title" tabIndex={-1}>{currentBriefing.destination.city_name_ko} 여행 준비</h1>
+                <button
+                  type="button"
+                  className="tb-icon tb-cover-fav"
+                  aria-label={`${currentBriefing.destination.city_name_ko} 즐겨찾기`}
+                  aria-pressed={favorites.includes(currentBriefing.destination.id)}
+                  onClick={() => handleToggleFavorite(currentBriefing.destination.id)}
+                >
+                  <Star size={20} fill={favorites.includes(currentBriefing.destination.id) ? "currentColor" : "none"} aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+            <label className="tb-cover-origin">
+              <span className="tb-label">출발지</span>
+              <select className="tb-field" aria-label="출발국 선택" value={originCode} onChange={event => handleSelectOrigin(event.target.value)}>
+                {bootstrap.origins.map(origin => <option key={origin.code} value={origin.code}>{origin.name_ko}</option>)}
+              </select>
+            </label>
           </div>
           <div className="tb-cover-description">
-            <p>{currentBriefing.origin.city_ko} 출발 기준 · 현지 시간부터 입국 조건까지</p>
-            <a href="/sources" onClick={onNavigate} className="tb-link">{cityRevision ? <>문서 기준 {cityRevision} · 출처</> : "자료 출처·기준일"}</a>
+            <p>{currentBriefing.origin.city_ko} 출발 기준, 현지 시간부터 입국 조건까지</p>
+            {sync && <p className="tb-label tb-sync">{sync.schedule_label}, {lastSync ? `최근 ${formatSyncTimeKst(lastSync).replace(/ KST$/, "")}${sync.latest?.status === "partial" ? " (일부)" : ""}` : "최근 수집 기록 없음"}</p>}
+            <a href="/sources" onClick={onNavigate} className="tb-link">{cityRevision ? `문서 기준 ${cityRevision} 출처` : "자료 출처와 기준일"}</a>
             <div className="tb-module-jumps" role="group" aria-label="자주 찾는 도구">
               {visible.includes("currency") && <a href="#module-currency">환율 계산 ↓</a>}
               {visible.includes("holidays") && <a href="#module-holidays">공휴일 ↓</a>}
@@ -238,8 +265,8 @@ export default function App() {
             <ReservedAd client={bootstrap.ads.adsense_client} slot={bootstrap.ads.adsense_slot} />}
         </Fragment>)}</div>
         <aside className="tb-sources-note" aria-label="브리핑 이용 안내">
-          {hiddenCount > 0 && <p className="tb-label">숨긴 모듈 {hiddenCount}개 · <button type="button" className="tb-link" aria-haspopup="dialog" onClick={() => setEditing(true)}>화면 구성에서 다시 켜기</button></p>}
-          <p className="tb-label">원문의 발효일과 검수·수집 시각은 다를 수 있습니다. <a href="/sources" onClick={onNavigate} className="tb-link">데이터 출처와 갱신 기준</a></p>
+          {hiddenCount > 0 && <p className="tb-label">숨긴 모듈 {hiddenCount}개 <button type="button" className="tb-link" aria-haspopup="dialog" onClick={() => setEditing(true)}>화면 구성에서 다시 켜기</button></p>}
+          <p className="tb-label">원문의 발효일과 검수, 수집 시각은 다를 수 있습니다. <a href="/sources" onClick={onNavigate} className="tb-link">데이터 출처와 갱신 기준</a></p>
         </aside>
       </>}
       {editing && <LayoutEditorModal layout={layout} onClose={() => setEditing(false)} onSave={next => {
@@ -247,7 +274,7 @@ export default function App() {
       }} />}
     </main>}
     <footer className="tb-footer"><div className={policyPath ? "document-shell tb-footer-grid" : "tb-wrap tb-footer-grid"}>
-      <div><BrandMark onNavigate={onNavigate} /><p className="tb-label">{BRAND_TAGLINE} · {BRAND_DOMAIN}</p></div>
+      <div><BrandMark onNavigate={onNavigate} /><p className="tb-label">{BRAND_TAGLINE} ({BRAND_DOMAIN})</p></div>
       <nav aria-label="서비스 안내">{Object.entries(POLICY_LINKS).map(([path, label]) => <a key={path} className="tb-link" href={path} onClick={onNavigate}
         aria-current={pathname === path ? "page" : undefined}>{label}</a>)}</nav>
     </div></footer>

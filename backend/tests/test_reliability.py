@@ -46,7 +46,7 @@ def test_same_label_in_city_and_list(api, monkeypatch, level, label):
     card = data['advisory']
     item = next(d for d in api.get('/api/bootstrap').json()['destinations'] if d['id'] == 'ae-dubai')
     assert card['mofa_level'] == item['safety_level'] == level
-    assert card['mofa_label'] == item['safety_label'] == f'{level}단계 · {label}'
+    assert card['mofa_label'] == item['safety_label'] == f'{level}단계 {label}'
 
 
 def test_mofa_pages_special_and_failed_refresh(api, monkeypatch):

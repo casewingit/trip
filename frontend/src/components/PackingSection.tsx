@@ -31,7 +31,7 @@ function buildDefaultChecklist(dest: DestinationDetail, pinFit: Props["pinFit"],
     });
   }
   if (electricalFit !== "compatible") {
-    base.push({id: "voltage", label: `기기 입력 전압·주파수와 ${dest.voltage} 대조`, checked: false});
+    base.push({id: "voltage", label: `기기 입력 전압, 주파수와 ${dest.voltage} 대조`, checked: false});
   }
   if (dest.gear_tags.includes("water_filter")) {
     base.push({ id: "filter", label: "여행용 샤워기 필터 & 상비약", checked: false });

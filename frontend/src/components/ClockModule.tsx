@@ -39,7 +39,7 @@ export function ClockModule({ origin, destination }: Pick<TripBriefingResponse, 
         <div className="tb-hour-track" aria-hidden="true">{HOURS.map(h => <span key={h} data-selected={h === referenceHour || undefined} />)}</div>
         <div className="tb-hour-scale" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div>
         <p><strong>{origin.city_ko} {pad(referenceHour)}:00</strong> → {destination.city_name_ko} {localDay < 0 ? "전날 " : localDay > 0 ? "다음 날 " : ""}{pad(Math.floor(localMinutes / 60))}:{pad(localMinutes % 60)}</p>
-        <p>현재 시차 기준 · 일광절약시간 반영</p>
+        <p>현재 시차 기준 (일광절약시간 반영)</p>
       </div>}
     </details>}
   </section>;

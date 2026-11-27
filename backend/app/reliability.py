@@ -21,13 +21,13 @@ def advisory_view(code, feeds, configured):
     elif normal['state'] != 'available' or special['state'] != 'available':
         state, label = 'unavailable', '최신 경보 확인 필요'
     elif not rows and not special['records']:
-        state, label = 'no_records', '응답에 경보 없음 · 원문 확인'
+        state, label = 'no_records', '응답에 경보 없음 (원문 확인)'
     elif (len(rows) == 1 and not special['records'] and rows[0].get('region_ty') in ('전체', '전지역', '전 지역', '전국')
           and str(rows[0].get('alarm_lvl')) in ('1', '2', '3', '4')):
         level = int(rows[0]['alarm_lvl'])
-        state, label = 'available', f'{level}단계 · {LEVELS[level]}'
+        state, label = 'available', f'{level}단계 {LEVELS[level]}'
     else:
-        state, label = 'regional', '지역별·특별 경보 원문 확인'
+        state, label = 'regional', '지역별/특별 경보 원문 확인'
     return dict(mofa_state=state, mofa_label=label, mofa_level=level,
                 mofa_summary=rows[0].get('remark') if level else None,
                 mofa_feed=normal, mofa_special_feed=special)
@@ -36,7 +36,7 @@ def advisory_view(code, feeds, configured):
 def power_view(origin, dest):
     src, dst = set(origin['plug_types']), set(dest['plug_types'])
     pin = 'compatible' if src == dst else 'partial' if src & dst else 'adapter_needed'
-    match = re.fullmatch(r'(\d+)V · (\d+)Hz', dest['voltage'])
+    match = re.fullmatch(r'(\d+)V\s*/\s*(\d+)Hz', dest['voltage'])
     voltage = int(match[1]) if match else None
     if voltage == origin['voltage']:
         fit = 'compatible'  # Nominal voltage only; device frequency/rating is not known.

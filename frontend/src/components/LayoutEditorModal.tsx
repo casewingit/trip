@@ -17,13 +17,13 @@ export function LayoutEditorModal({ layout, onSave, onClose }: {
     const order = moveModule(draft.order, id, index);
     if (order === draft.order) return;
     setDraft({...draft, order});
-    setAnnouncement(`${MODULES[id]} · ${index + 1}번째로 이동`);
+    setAnnouncement(`${MODULES[id]}, ${index + 1}번째로 이동`);
   };
   const toggle = (id: ModuleId) => {
     const wasHidden = draft.hidden.includes(id);
     if (!wasHidden && visibleCount === 1) return;
     setDraft({...draft, hidden: wasHidden ? draft.hidden.filter(item => item !== id) : [...draft.hidden, id]});
-    setAnnouncement(`${MODULES[id]} · ${wasHidden ? "표시" : "숨김"}`);
+    setAnnouncement(`${MODULES[id]} ${wasHidden ? "표시" : "숨김"}`);
   };
   function rowAt(x: number, y: number) {
     const row = document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-layout-row]");
@@ -40,7 +40,7 @@ export function LayoutEditorModal({ layout, onSave, onClose }: {
             onClick={() => {setDraft({order: preset.order, hidden: []});setAnnouncement(`${preset.name} 배치 적용`);}}>{preset.name}</button>)}</div>
       </header>
       <div className="tb-editor-body">
-        <p className="tb-label tb-editor-hint">손잡이를 끌거나 ↑/↓로 이동 · {visibleCount}개 표시 (최소 1개)</p>
+        <p className="tb-label tb-editor-hint">손잡이를 끌거나 ↑/↓로 이동 ({visibleCount}개 표시, 최소 1개)</p>
         <ol className="tb-editor-list">{draft.order.map((id, index) => {
           const shown = !draft.hidden.includes(id);
           return <li key={id} data-layout-row={id} data-drop-target={target === id || undefined}>

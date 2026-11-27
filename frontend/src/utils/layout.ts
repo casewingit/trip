@@ -4,7 +4,7 @@ export const MODULES = {
   currency: "환율 계산기",
   entry_safety: "입국 조건과 여행경보",
   holidays: "다가오는 현지 공휴일",
-  living: "전압·플러그와 생활",
+  living: "전압, 플러그와 생활",
   packing: "출국 체크리스트",
 } as const;
 

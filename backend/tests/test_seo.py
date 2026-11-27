@@ -92,7 +92,7 @@ def test_initial_html_city_documents(api):
         path = f"/city/{slug}"
         doc, html = get_document(api, path)
         docs.append(doc)
-        assert doc.text["title"] == f"{city} 여행 준비 | 시차·날씨·전압·입국 브리핑 — Trip Briefing"
+        assert doc.text["title"] == f"{city} 여행 준비 | 시차, 날씨, 전압, 입국 브리핑 — Trip Briefing"
         assert doc.text["h1"] == f"{city} 여행 준비"
         assert city in doc.meta["description"]
         assert official in doc.hrefs
@@ -123,11 +123,11 @@ def test_city_advisory_shared_and_escaped(api, monkeypatch):
     db.save_advisory_feed("AE", "mofa", [{"region_ty": "전체", "alarm_lvl": 3, "remark": "<b>원문 주의</b>"}])
     db.save_advisory_feed("AE", "mofa_special", [])
     _, html = get_document(api, "/city/ae-dubai")
-    assert "3단계 · 출국권고" in html and "&lt;b&gt;원문 주의&lt;/b&gt;" in html
+    assert "3단계 출국권고" in html and "&lt;b&gt;원문 주의&lt;/b&gt;" in html
     assert "<b>원문 주의</b>" not in html
     db.save_advisory_feed("AE", "mofa_special", None)
     _, html = get_document(api, "/city/ae-dubai")
-    assert "최신 경보 확인 필요" in html and "3단계 · 출국권고" not in html
+    assert "최신 경보 확인 필요" in html and "3단계 출국권고" not in html
     assert "검수 당시 UAE 전 지역 3단계" in html  # editorial history, not current state
 
 

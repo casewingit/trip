@@ -141,20 +141,20 @@ export function getOutfitTip(
 ): string {
   const tips: string[] = [];
   if (temp !== undefined) {
-    if (temp >= 28) tips.push("반팔·린넨 등 통풍 잘되는 여름옷과 선크림 추천");
-    else if (temp >= 22) tips.push("반팔·얇은 셔츠, 실내 냉방용 가벼운 겉옷 하나 챙기세요");
-    else if (temp >= 16) tips.push("긴팔 티셔츠나 얇은 가디건·바람막이가 딱 좋아요");
-    else if (temp >= 10) tips.push("트렌치코트·자켓·니트 레이어드 추천");
+    if (temp >= 28) tips.push("반팔, 린넨 등 통풍 잘되는 여름옷과 선크림 추천");
+    else if (temp >= 22) tips.push("반팔이나 얇은 셔츠, 실내 냉방용 가벼운 겉옷 하나 챙기세요");
+    else if (temp >= 16) tips.push("긴팔 티셔츠나 얇은 가디건, 바람막이가 딱 좋아요");
+    else if (temp >= 10) tips.push("트렌치코트, 자켓, 니트 레이어드 추천");
     else if (temp >= 4) tips.push("코트나 경량 패딩, 목도리로 보온 챙기세요");
-    else tips.push("두꺼운 패딩·방한용품 필수! 미끄럼 주의");
+    else tips.push("두꺼운 패딩과 방한용품 필수, 미끄럼 주의");
   }
   if (minTemp != null && maxTemp != null && maxTemp - minTemp >= 10) {
     tips.push(`일교차 ${Math.round(maxTemp - minTemp)}°C로 커요`);
   }
   if (precipProb != null && precipProb >= 45) {
-    tips.push(`강수확률 ${precipProb}% · 접이식 우산 챙기세요`);
+    tips.push(`강수확률 ${precipProb}%, 접이식 우산 챙기세요`);
   }
-  return tips.join(" · ") || "현지 날씨에 맞춰 가볍게 겹쳐 입기 좋은 옷을 추천해요.";
+  return tips.join(". ") || "현지 날씨에 맞춰 가볍게 겹쳐 입기 좋은 옷을 추천해요.";
 }
 
 export function formatShortWeekday(dateStr: string): { md: string; day: string } {
