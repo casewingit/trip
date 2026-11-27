@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Cloud, CloudFog, CloudLightning, CloudRain, CloudSnow, CloudSun, Sun } from "lucide-react";
 import type { TripBriefingResponse } from "../types";
 import { formatShortWeekday, formatSyncTimeKst, getAqiMeta, getOutfitTip, getWeatherMeta } from "../utils/time";
+import { WeatherIcon } from "./WeatherIcon";
 
 export const MOFA = "https://www.0404.go.kr/ntnSafetyInfo/list";
 export function SafetyBrief({ trip }: {trip: TripBriefingResponse}) {
@@ -34,12 +34,6 @@ export function SafetyBrief({ trip }: {trip: TripBriefingResponse}) {
 const measure = (value: number | null | undefined, unit: string) => typeof value === "number" && Number.isFinite(value) ? `${Math.round(value)}${unit}` : "—";
 const localDate = (zone: string) => new Intl.DateTimeFormat("sv-SE", {timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit"}).format(new Date());
 const sunTime = (value?: string | null) => value?.match(/T(\d{2}:\d{2})/)?.[1] ?? "—";
-function WeatherIcon({ code }: {code?: number | null}) {
-  if (code == null) return <span className="tb-wx-unknown" aria-hidden="true">—</span>;
-  const Icon = code === 0 ? Sun : code <= 2 ? CloudSun : code === 3 ? Cloud : code <= 48 ? CloudFog :
-    code >= 95 ? CloudLightning : (code >= 71 && code <= 77) || (code >= 85 && code <= 86) ? CloudSnow : CloudRain;
-  return <Icon size={19} strokeWidth={1.65} aria-hidden="true" className={code <= 2 ? "tb-wx-sun" : "tb-wx-cloud"} />;
-}
 export function LocalWeather({ weather, destination }: Pick<TripBriefingResponse, "weather" | "destination">) {
   const current = weather?.current;
   const first = weather?.daily[0];
@@ -53,8 +47,9 @@ export function LocalWeather({ weather, destination }: Pick<TripBriefingResponse
       </details>}</div>
     {weather ? <>
       <div className="tb-weather-now">
+        <WeatherIcon code={current?.weather_code} size={52} />
         <p className="tb-temp" aria-label={`현재 기온 ${measure(current?.temperature_2m, "°C")}`}>{measure(current?.temperature_2m, "°")} </p>
-        <div><p className="tb-weather-condition"><WeatherIcon code={current?.weather_code} /> {getWeatherMeta(current?.weather_code).label}</p>
+        <div><p className="tb-weather-condition">{getWeatherMeta(current?.weather_code).label}</p>
           <p className="tb-label">체감 {measure(current?.apparent_temperature, "°")}, 최저 {measure(first?.temp_min, "°")} / 최고 {measure(first?.temp_max, "°")}</p></div>
       </div>
       <dl className="tb-weather-readings">
@@ -68,7 +63,7 @@ export function LocalWeather({ weather, destination }: Pick<TripBriefingResponse
         const {md, day: weekday} = formatShortWeekday(day.date);
         return <li key={day.date}>
           <time dateTime={day.date}><b>{day.date === today ? "오늘" : weekday}</b><span className="tb-forecast-date">{md}</span></time>
-          <WeatherIcon code={day.weather_code} /><span className="tb-forecast-state">{getWeatherMeta(day.weather_code).label}</span>
+          <WeatherIcon code={day.weather_code} size={32} /><span className="tb-forecast-state">{getWeatherMeta(day.weather_code).label}</span>
           <span className="tb-forecast-temps" aria-label={`최저 ${measure(day.temp_min, "도")}, 최고 ${measure(day.temp_max, "도")}`}>
             {measure(day.temp_min, "°")} <strong>{measure(day.temp_max, "°")}</strong></span>
           <span className="tb-forecast-rain" aria-label={`강수확률 ${measure(day.precip_prob, "%")}`}>{measure(day.precip_prob, "%")}</span>

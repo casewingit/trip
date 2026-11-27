@@ -191,10 +191,11 @@ input[type=checkbox]{accent-color:var(--tb-brand)}
 .tb-hour-track span[data-selected] {background:#D8C1FF}
 .tb-hour-scale {display:flex;justify-content:space-between;font:12px var(--tb-mono);margin-top:4px;color:var(--tb-wash)}
 .tb-weather-heading {gap:8px 14px;position:relative}
-.tb-weather-now {display:flex;gap:16px;align-items:center;margin:14px 0 12px}
+.tb-weather-now {display:flex;gap:14px;align-items:center;margin:14px 0 12px}
 .tb-temp {color:var(--tb-ink);font-size:44px;line-height:1.1;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.tb-weather-condition {display:flex;align-items:center;gap:6px;font-weight:600;color:var(--tb-ink)}
-.tb-wx-sun {color:#8E4B05}.tb-wx-cloud {color:#335677}
+.tb-weather-condition {font-weight:700;color:var(--tb-ink)}
+.tb-wx-icon {flex:none;display:block}
+.tb-wx-unknown {color:var(--tb-muted);font-weight:600}
 .tb-weather-readings {display:flex;gap:6px 16px;flex-wrap:wrap;font-size:14px;line-height:1.55}
 .tb-weather-readings div {display:flex;gap:5px}.tb-weather-readings dt {color:var(--tb-muted)}
 .tb-weather-readings dd {font-weight:600;font-variant-numeric:tabular-nums}
