@@ -13,7 +13,7 @@ export function PolicyPage({ path, onNavigate }: { path: PolicyPath; onNavigate:
         const response = await fetch(`/api/policies${path}`, { signal: controller.signal });
         if (!response.ok) throw new Error("정책 페이지 조회 실패");
         const content: PolicyContent = await response.json();
-        if (controller.signal.aborted) return;
+        if (controller.signal.aborted || content.page_meta.path !== path) return;
         applyPageMeta(content.page_meta);
         setPage(content);
       } catch {
@@ -27,7 +27,7 @@ export function PolicyPage({ path, onNavigate }: { path: PolicyPath; onNavigate:
   return (
     <main className="document-shell document-copy">
       <a href="/" onClick={onNavigate}>도시 브리핑으로 돌아가기</a>
-      <h1>{POLICY_LINKS[path]}</h1>
+      <h1 tabIndex={-1}>{POLICY_LINKS[path]}</h1>
       {!page && !failed && <p role="status">안내를 불러오는 중입니다.</p>}
       {failed && <p role="alert">안내를 불러오지 못했습니다. <a href={path}>페이지 다시 열기</a></p>}
       {page?.sections.map((section) => (

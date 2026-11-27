@@ -1,19 +1,15 @@
 import { useEffect, useState } from "react";
-import { Database, RefreshCw } from "lucide-react";
 import type { BootstrapResponse, TripBriefingResponse } from "./types";
 import { HeaderSelector } from "./components/HeaderSelector";
-import { ClockCompareCard } from "./components/ClockCompareCard";
-import { WeatherCard } from "./components/WeatherCard";
-import { SafetyCard } from "./components/SafetyCard";
-import { CurrencyCard } from "./components/CurrencyCard";
-import { PracticalInfoGrid } from "./components/PracticalInfoGrid";
-import { ChecklistCard } from "./components/ChecklistCard";
-import { TravelGearCard } from "./components/TravelGearCard";
-import { AdSlotCard } from "./components/AdSlotCard";
-import { CoupangBottomBanner } from "./components/CoupangBottomBanner";
-import { formatSyncTimeKst } from "./utils/time";
+import { BriefSection, BriefingCover } from "./components/BriefingCover";
+import { EntryDecision } from "./components/EntryDecision";
+import { CurrencyExchange, LocalEssentials, LocalWeather, SafetyBrief } from "./components/TravelConditions";
+import { PackingSection } from "./components/PackingSection";
+import { ReservedAd } from "./components/ReservedAd";
+import { BrandMark } from "./components/BrandMark";
+import { BRAND_DOMAIN, BRAND_TAGLINE } from "./config/brand";
 import { PolicyPage } from "./components/PolicyPage";
-import { applyPageMeta, cityAt, followLocalLink, isPolicyPath, POLICY_LINKS, type FollowLink } from "./utils/routes";
+import { applyPageMeta, cityAt, cityHref, followLocalLink, isPolicyPath, POLICY_LINKS, type FollowLink } from "./utils/routes";
 
 const STORAGE_ORIGIN_KEY = "wingcraft_trip_origin";
 const STORAGE_DEST_KEY = "wingcraft_trip_dest";
@@ -44,6 +40,7 @@ export default function App() {
   const queryOrigin = route.searchParams.get("from");
   const [savedOrigin, setSavedOrigin] = useState(() => readStorage(STORAGE_ORIGIN_KEY, "KR"));
   const [savedDest, setSavedDest] = useState(() => readStorage(STORAGE_DEST_KEY, "jp-tokyo"));
+  const [passport, setPassport] = useState("");
   const [favorites, setFavorites] = useState(readFavorites);
   const [bootstrap, setBootstrap] = useState<BootstrapResponse | null>(null);
   const [briefing, setBriefing] = useState<TripBriefingResponse | null>(null);
@@ -62,7 +59,7 @@ export default function App() {
   const currentBriefing = briefing?.destination.id === destId && briefing.origin.code === originCode ? briefing : null;
 
   useEffect(() => {
-    const onPopState = () => setRoute(new URL(window.location.href));
+    const onPopState = () => {setFocusRequest(null);setRoute(new URL(window.location.href));};
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
@@ -114,6 +111,7 @@ export default function App() {
   }, [pathname, meta]);
 
   const handleSelectOrigin = (code: string) => {
+    setFocusRequest("entry");
     if (queryOrigin !== null) {
       const next = new URL(window.location.href);
       next.searchParams.delete("from");
@@ -128,20 +126,31 @@ export default function App() {
     }
   };
 
-  const onNavigate: FollowLink = (event) => followLocalLink(event, (path) => {
+  const navigate = (path: string, keepSection = false) => {
     const id = cityAt(path);
     if (id) {
       setSavedDest(id);
       try { localStorage.setItem(STORAGE_DEST_KEY, id); } catch { /* optional storage */ }
     }
-    if (pathname !== path) {
-      const next = new URL(path, window.location.origin);
-      if (queryOrigin && cityAt(path)) next.searchParams.set("from", originCode);
-      window.history.pushState(null, "", next);
-      setRoute(next);
-      if (isPolicyPath(path) || policyPath) window.scrollTo(0, 0);
+    if (pathname === path) return;
+    const next = new URL(path, window.location.origin);
+    if (queryOrigin && id) next.searchParams.set("from", originCode);
+    window.history.pushState(null, "", next);
+    setRoute(next);
+    if (keepSection) setFocusRequest("entry");
+    else {
+      setFocusRequest("title");
+      window.scrollTo(0, 0);
     }
-  });
+  };
+  const onNavigate: FollowLink = (event) => followLocalLink(event, path => navigate(path));
+  const [focusRequest, setFocusRequest] = useState<"title" | "entry" | null>(null);
+  useEffect(() => {
+    if (!focusRequest || (!policyPath && !currentBriefing)) return;
+    const target = document.querySelector<HTMLElement>(focusRequest === "entry" ? "#entry select" : "main h1");
+    target?.focus();
+    setFocusRequest(null);
+  }, [policyPath, currentBriefing, focusRequest]);
 
   const handleToggleFavorite = (id: string) => {
     setFavorites((prev) => {
@@ -157,208 +166,39 @@ export default function App() {
 
   const error = bootstrapError ?? tripError;
 
-  return (
-    <div className="min-h-screen bg-[#F6F8FB] text-slate-900">
-      {isBriefing && bootstrap && (
-        <HeaderSelector
-          origins={bootstrap.origins}
-          destinations={bootstrap.destinations}
-          selectedOrigin={originCode}
-          selectedDest={destId}
-          favorites={favorites}
-          lastSyncAt={bootstrap.sync.latest?.finished_at || currentBriefing?.last_sync_at || null}
-          scheduleLabel={bootstrap.sync.schedule_label}
-          onSelectOrigin={handleSelectOrigin}
-          onNavigate={onNavigate}
-          onToggleFavorite={handleToggleFavorite}
-        />
-      )}
-
-      {policyPath ? <PolicyPage key={policyPath} path={policyPath} onNavigate={onNavigate} /> : (
-      <main className="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:px-6 sm:py-8">
-        {error && (
-          <div className="flex items-center justify-between rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
-            <span>{error}</span>
-            <button
-              type="button"
-              onClick={() => setAttempt((count) => count + 1)}
-              className="inline-flex items-center gap-1 rounded-lg bg-white px-3 py-1 text-xs font-semibold text-rose-700 shadow-2xs"
-            >
-              <RefreshCw className="h-3.5 w-3.5" />
-              다시 시도
-            </button>
-          </div>
-        )}
-
-        {!currentBriefing && !error ? (
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-            {[0, 1, 2, 3].map((i) => (
-              <div
-                key={i}
-                className="h-64 animate-pulse rounded-3xl border border-slate-200/70 bg-white"
-              />
-            ))}
-          </div>
-        ) : (
-          currentBriefing && (
-            <>
-              {/* Destination Hero Heading */}
-              <div className="flex flex-wrap items-end justify-between gap-3">
-                <div>
-                  <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-sky-700">
-                    {explicitCity && (
-                      <nav aria-label="현재 위치" className="flex items-center gap-1">
-                        <a href="/" onClick={onNavigate} className="underline underline-offset-2">도시 목록</a>
-                        <span aria-hidden="true">/</span>
-                        <span aria-current="page">{currentBriefing.destination.city_name_ko}</span>
-                      </nav>
-                    )}
-                    <span>{currentBriefing.destination.region}</span>
-                    <span>·</span>
-                    <span>{currentBriefing.destination.country_name_en}</span>
-                    <span>·</span>
-                    <span className="text-slate-400">내 설정 자동 저장됨</span>
-                  </div>
-                  <h1 className="mt-1 flex items-center gap-2.5 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-                    <span>{currentBriefing.destination.flag}</span>
-                    <span>
-                      {currentBriefing.destination.country_name_ko}{" "}
-                      <span className="text-slate-400 font-normal">/</span>{" "}
-                      {currentBriefing.destination.city_name_ko}
-                    </span>
-                  </h1>
-                </div>
-
-                <div className="flex items-center gap-2 rounded-full border border-slate-200/80 bg-white px-3.5 py-1.5 text-xs text-slate-500 shadow-2xs">
-                  <Database className="h-3.5 w-3.5 text-emerald-500" />
-                  <span>
-                    DB 기준:{" "}
-                    <strong className="text-slate-700">
-                      {formatSyncTimeKst(currentBriefing.last_sync_at)}
-                    </strong>
-                  </span>
-                </div>
-              </div>
-
-              {/* Row 1: Live Clock & Weather */}
-              <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-                <ClockCompareCard
-                  origin={currentBriefing.origin}
-                  destination={currentBriefing.destination}
-                />
-                <WeatherCard
-                  destination={currentBriefing.destination}
-                  weather={currentBriefing.weather}
-                />
-              </div>
-
-              {/* Row 2: Safety Advisory & Currency Calculator */}
-              <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-                <div className="lg:col-span-7">
-                  <SafetyCard
-                    destination={currentBriefing.destination}
-                    advisory={currentBriefing.advisory}
-                  />
-                </div>
-                <div className="lg:col-span-5">
-                  <CurrencyCard fx={currentBriefing.fx} />
-                </div>
-              </div>
-
-              {/* Row 3: Practical Essentials Grid */}
-              <PracticalInfoGrid
-                origin={currentBriefing.origin}
-                destination={currentBriefing.destination}
-                pinFit={currentBriefing.pin_fit}
-                electricalFit={currentBriefing.electrical_fit}
-                flight={currentBriefing.flight_from_origin}
-                holidayState={currentBriefing.holidays_state}
-                holidays={currentBriefing.holidays}
-              />
-
-              {/* Row 4: Optional Individual Coupang Gear Cards (only shown when configured) */}
-              {currentBriefing.recommended_gear.length > 0 && (
-                <TravelGearCard
-                  destination={currentBriefing.destination}
-                  items={currentBriefing.recommended_gear}
-                  disclosure={currentBriefing.coupang_disclosure}
-                />
-              )}
-
-              {/* Row 5: Personal Checklist & Usage Tip */}
-              <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-                <div className="lg:col-span-7">
-                  <ChecklistCard
-                    destination={currentBriefing.destination}
-                    pinFit={currentBriefing.pin_fit}
-                    electricalFit={currentBriefing.electrical_fit}
-                  />
-                </div>
-                <div className="flex flex-col justify-between gap-4 lg:col-span-5">
-                  <div className="flex h-full flex-col justify-between rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs">
-                    <div>
-                      <div className="text-xs font-bold text-slate-900">
-                        💡 자주 방문할수록 편해요!
-                      </div>
-                      <p className="mt-2 text-xs leading-relaxed text-slate-500">
-                        상단에서 <strong className="text-slate-700">내 나라</strong>와{" "}
-                        <strong className="text-slate-700">여행지</strong>를 선택하면 브라우저에
-                        자동 저장됩니다.
-                      </p>
-                      <p className="mt-2 text-xs leading-relaxed text-slate-500">
-                        출국 전까지 홈 화면에 추가해 두시면 매일 오전{" "}
-                        <strong className="text-slate-700">06:30(KST)</strong>에 자동 갱신된 최신
-                        날씨·환율·위험경보·공휴일을 1초 만에 확인할 수 있어요.
-                      </p>
-                    </div>
-                    <div className="mt-4 rounded-2xl bg-slate-50 px-3.5 py-3 text-[11px] leading-relaxed text-slate-500">
-                      <strong className="text-slate-700">체크리스트도 여행지별로 따로 저장</strong>
-                      됩니다. 상단 즐겨찾기(⭐)를 눌러 다음 여행 후보지를 편하게 비교해 보세요.
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Optional Travel Partners / AdSense */}
-              {(currentBriefing.travel_partners.length > 0 ||
-                (bootstrap?.ads.adsense_client && bootstrap?.ads.adsense_slot)) && (
-                <AdSlotCard
-                  partners={currentBriefing.travel_partners}
-                  adsenseClient={bootstrap?.ads.adsense_client}
-                  adsenseSlot={bootstrap?.ads.adsense_slot}
-                />
-              )}
-
-              {/* Bottom Coupang Partners Dynamic Banner */}
-              <CoupangBottomBanner banner={bootstrap?.ads.coupang_banner} />
-            </>
-          )
-        )}
-      </main>
-      )}
-
-      <footer className="mt-10 border-t border-slate-200/80 bg-white/70 py-7">
-        <div className="mx-auto max-w-6xl space-y-2 px-4 text-center text-xs text-slate-400 sm:px-6">
-          <p className="font-medium text-slate-500">
-            Trip Briefing · trip.wingcraft.co
-          </p>
-          <p>
-            데이터 출처: Open-Meteo(날씨·대기질), ExchangeRate-API(환율), US State Dept &
-            외교부 해외안전여행(안전), Nager.Date(공휴일) · 매일 오전 자동 수집
-          </p>
-          <nav aria-label="서비스 안내" className="flex flex-wrap justify-center gap-x-4 gap-y-2 text-slate-600">
-            {Object.entries(POLICY_LINKS).map(([path, label]) => (
-              <a key={path} href={path} onClick={onNavigate} aria-current={pathname === path ? "page" : undefined}
-                className="underline-offset-2 hover:underline aria-[current=page]:font-semibold">{label}</a>
-            ))}
-          </nav>
-          {isBriefing && bootstrap?.ads.coupang_disclosure && (
-            <p className="pt-1 text-xs font-medium text-slate-500">
-              {bootstrap.ads.coupang_disclosure}
-            </p>
-          )}
-        </div>
-      </footer>
-    </div>
-  );
+  return <div className="tb-book">
+    <HeaderSelector destinations={isBriefing ? bootstrap?.destinations ?? [] : []}
+      selectedDest={destId} favorites={favorites} onNavigate={onNavigate} onToggleFavorite={handleToggleFavorite} />
+    {policyPath ? <PolicyPage key={policyPath} path={policyPath} onNavigate={onNavigate} /> : <main className="tb-wrap" id="tb-main">
+      {error && <div className="tb-soft tb-load" role="alert"><p>{error}</p><button type="button" className="tb-action" onClick={() => setAttempt(count => count + 1)}>다시 시도</button></div>}
+      {!currentBriefing && !error && <p className="tb-load tb-label" role="status">여행 브리핑을 불러오는 중입니다.</p>}
+      {currentBriefing && bootstrap && <>
+        <BriefingCover trip={currentBriefing} explicitCity={!!explicitCity} onNavigate={onNavigate} />
+        <BriefSection id="entry" chapter="01 / 출국 전" title="조건과 안전">
+          <EntryDecision trip={currentBriefing} origins={bootstrap.origins} destinations={bootstrap.destinations} passport={passport}
+            onPassport={setPassport} onOrigin={handleSelectOrigin} onDestination={id => navigate(cityHref(id), true)} />
+          <SafetyBrief trip={currentBriefing} />
+        </BriefSection>
+        <BriefSection id="local" chapter="02 / 현지에서" title="날씨와 생활">
+          <LocalWeather weather={currentBriefing.weather} destination={currentBriefing.destination} />
+          <CurrencyExchange key={`${destId}/${originCode}`} fx={currentBriefing.fx} />
+          <LocalEssentials trip={currentBriefing} />
+        </BriefSection>
+        <BriefSection id="packing" chapter={`03 / ${BRAND_TAGLINE}`} title="준비물 챙기기">
+          <PackingSection key={`${destId}/${originCode}`} destination={currentBriefing.destination} pinFit={currentBriefing.pin_fit}
+            electricalFit={currentBriefing.electrical_fit} gear={currentBriefing.recommended_gear} disclosure={currentBriefing.coupang_disclosure} />
+        </BriefSection>
+        <aside className="tb-sources-note tb-prose" aria-label="브리핑 이용 안내">
+          <h2 className="tb-sub">출발 전 한 번 더 확인하세요</h2>
+          <p>원문의 발효일과 이 수첩의 검수·수집 시각은 다를 수 있습니다. <a href="/sources" onClick={onNavigate} className="tb-link">데이터 출처와 갱신 기준</a>을 확인하세요.</p>
+        </aside>
+        <ReservedAd client={bootstrap.ads.adsense_client} slot={bootstrap.ads.adsense_slot} />
+      </>}
+    </main>}
+    <footer className="tb-footer"><div className={policyPath ? "document-shell tb-footer-grid" : "tb-wrap tb-footer-grid"}>
+      <div><BrandMark onNavigate={onNavigate} /><p className="tb-label">{BRAND_TAGLINE} · {BRAND_DOMAIN}</p></div>
+      <nav aria-label="서비스 안내">{Object.entries(POLICY_LINKS).map(([path, label]) => <a key={path} className="tb-link" href={path} onClick={onNavigate}
+        aria-current={pathname === path ? "page" : undefined}>{label}</a>)}</nav>
+    </div></footer>
+  </div>;
 }

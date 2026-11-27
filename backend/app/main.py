@@ -14,7 +14,7 @@ from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.triggers.cron import CronTrigger
 from fastapi import FastAPI, Header, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import db, seo
@@ -80,7 +80,7 @@ async def lifespan(_app: FastAPI):
     scheduler.shutdown(wait=False)
 
 
-app = FastAPI(title="Wingcraft Trip Briefing", lifespan=lifespan)
+app = FastAPI(title=seo.SITE_NAME, lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -360,6 +360,14 @@ def policy_document(request: Request) -> HTMLResponse:
 
 for slug in seo.POLICIES:
     app.add_api_route(f"/{slug}", policy_document, methods=["GET", "HEAD"], include_in_schema=False)
+
+@app.api_route("/favicon.svg", methods=["GET", "HEAD"], include_in_schema=False)
+def favicon() -> FileResponse:
+    path = STATIC_DIR / "favicon.svg"
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="Icon not built")
+    return FileResponse(path, media_type="image/svg+xml")
+
 
 # Only registered documents and built assets are public, not an arbitrary SPA fallback.
 assets_dir = STATIC_DIR / "assets"

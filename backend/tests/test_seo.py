@@ -230,3 +230,15 @@ def test_build_shell_replaces_marked_head_and_preserves_assets(api, tmp_path, mo
     _, rendered = get_document(api, "/city/jp-fukuoka")
     assert "/assets/test-build.js" in rendered and "trip:head:" not in rendered
     assert '<div id="root"></div>' not in rendered
+
+
+def test_serves_only_approved_favicon_asset(api, tmp_path, monkeypatch):
+    frontend = Path(__file__).resolve().parents[2] / "frontend"
+    monkeypatch.setattr(main, "STATIC_DIR", tmp_path)
+    assert api.get("/favicon.svg").status_code == 404
+    icon = (frontend / "public" / "favicon.svg").read_bytes()
+    (tmp_path / "favicon.svg").write_bytes(icon)
+    (tmp_path / "index.html").write_text((frontend / "index.html").read_text())
+    response = api.get("/favicon.svg")
+    assert response.headers["content-type"] == "image/svg+xml" and response.content == icon
+    assert 'href="/favicon.svg"' in api.get("/").text

@@ -34,16 +34,16 @@ def section(heading, text, *links):
 POLICIES = {
     "about": {
         "heading": "서비스 소개",
-        "description": "Trip Briefing 서비스의 목적, 여행 정보 편집 기준과 문의 방법을 안내합니다.",
+        "description": f"{SITE_NAME} 서비스의 목적, 여행 정보 편집 기준과 문의 방법을 안내합니다.",
         "sections": (
-            section("무엇을 제공하나요?", "Trip Briefing은 출발지와 여행지의 시차, 날씨, 환율, 전압, 입국 절차, 여행경보를 한곳에서 비교하는 한국어 여행 준비 도구입니다."),
+            section("무엇을 제공하나요?", f"{SITE_NAME}은 출발지와 여행지의 시차, 날씨, 환율, 전압, 입국 절차, 여행경보를 한곳에서 비교하는 한국어 여행 준비 도구입니다."),
             section("편집 기준", "자동 수집 데이터와 사람이 원문을 대조한 정보를 구분합니다. 입국 안내는 적용 여권과 방문 목적을 확인하고, 일부 지역에 적용되는 여행경보를 도시 전체 경보로 단정하지 않습니다.", ("출처와 갱신 기준", "/sources")),
             section("문의 및 정정", "서비스 오류나 정보 정정은 프로젝트 문의 경로를 이용해 주세요. 도시 URL, 해당 항목, 확인한 공식 원문을 알려주시면 검토에 도움이 됩니다. 게시물이 공개될 수 있으므로 여권 번호, 연락처, 예약 정보는 올리지 마세요.", ("프로젝트 이슈·문의 (GitHub)", ISSUES_URL)),
         ),
     },
     "sources": {
         "heading": "데이터 출처와 갱신 기준",
-        "description": "Trip Briefing의 날씨·환율·경보·공휴일 출처, 갱신 시각과 검수일의 차이, 오류 정정 방법을 안내합니다.",
+        "description": f"{SITE_NAME}의 날씨·환율·경보·공휴일 출처, 갱신 시각과 검수일의 차이, 오류 정정 방법을 안내합니다.",
         "sections": (
             section("데이터 제공 기관", "날씨와 예보, 환율, 공휴일, 여행경보는 아래 기관에서 수집합니다. 국가별 입국 조건과 원문 링크는 도시별 브리핑을 참고하세요. 외교부 경보 자동 수집은 키가 설정된 경우 사용하며, 미국 국무부 경보와 별도로 표시합니다.", *SOURCES),
             section("수집 시각과 편집 검수일", "자동 수집은 기본 매일 오전 6시 30분(한국 시간)에 시도합니다. 공급자가 제공한 기준 시각과 서버 수집 시각은 다를 수 있습니다. 편집 검수일은 특정 항목의 원문을 대조한 날짜로, 발효일이나 전체 DB 갱신일이 아닙니다. 미검수·미지원·조회 실패는 확인 완료로 처리하지 않습니다."),
@@ -52,17 +52,17 @@ POLICIES = {
     },
     "privacy": {
         "heading": "개인정보처리방침",
-        "description": "Trip Briefing의 브라우저 저장 항목과 서버 요청, 제휴 링크 및 광고 쿠키에 관한 안내입니다.",
+        "description": f"{SITE_NAME}의 브라우저 저장 항목과 서버 요청, 제휴 링크 및 광고 쿠키에 관한 안내입니다.",
         "sections": (
             section("이 브라우저에 저장하는 정보", "출발국, 선택한 여행지, 즐겨찾기, 도시별 체크리스트(직접 작성한 항목과 체크 상태 포함)를 브라우저 localStorage에 저장합니다. 다른 기기로 동기화하지 않으며 브라우저 설정에서 이 사이트의 저장 데이터를 삭제할 수 있습니다."),
-            section("서버 요청과 개인정보", "회원가입이나 개인정보 입력 양식을 제공하지 않으며, 이름·이메일·여권정보를 서비스 서버에 수집·저장하지 않습니다. 즐겨찾기와 체크리스트는 서버에 보내지 않습니다. 브리핑을 조회할 때는 도시 ID와 출발국 코드가 요청에 포함됩니다. 통신 및 보안·장애 대응 과정의 접속 로그에는 IP 주소 등 기술 정보가 남을 수 있습니다."),
-            section("제휴 서비스와 광고 쿠키", "제휴 링크를 열거나 제휴 배너가 로드되면 제휴사가 브라우저 정보와 이용 내역을 자체 방침에 따라 처리하거나 쿠키를 사용할 수 있습니다. 향후 Google 광고를 표시하면 Google 및 광고 파트너가 광고 게재·측정·맞춤 설정을 위해 쿠키나 유사 식별자를 사용할 수 있습니다. 광고 활성화 전 적용되는 동의·선택 절차를 제공하며, 브라우저의 쿠키 설정과 Google 광고 설정에서 선택을 변경할 수 있습니다.", ("Google 광고에 관한 개인정보 안내", "https://policies.google.com/technologies/ads?hl=ko"), ("Google 광고 설정", "https://myadcenter.google.com/")),
+            section("서버 요청과 개인정보", "회원가입이나 개인정보 입력 양식을 제공하지 않으며, 이름·이메일·여권정보를 서비스 서버에 수집·저장하지 않습니다. 즐겨찾기, 체크리스트와 화면에서 선택한 여권 발급국은 서버에 보내지 않습니다. 브리핑을 조회할 때는 도시 ID와 출발국 코드가 요청에 포함됩니다. 통신 및 보안·장애 대응 과정의 접속 로그에는 IP 주소 등 기술 정보가 남을 수 있습니다."),
+            section("제휴 서비스와 광고 쿠키", "준비물의 제휴 링크를 열면 제휴사가 브라우저 정보와 이용 내역을 자체 방침에 따라 처리하거나 쿠키를 사용할 수 있습니다. 향후 Google 광고를 표시하면 Google 및 광고 파트너가 광고 게재·측정·맞춤 설정을 위해 쿠키나 유사 식별자를 사용할 수 있습니다. 광고 활성화 전 적용되는 동의·선택 절차를 제공하며, 브라우저의 쿠키 설정과 Google 광고 설정에서 선택을 변경할 수 있습니다.", ("Google 광고에 관한 개인정보 안내", "https://policies.google.com/technologies/ads?hl=ko"), ("Google 광고 설정", "https://myadcenter.google.com/")),
             section("문의", "일반적인 개인정보 처리 문의 방법은 서비스 소개를 참고하세요. 외부 문의 게시물에 개인정보를 포함하지 마세요.", ("문의 방법", "/about")),
         ),
     },
     "terms": {
         "heading": "이용조건 및 제휴 안내",
-        "description": "Trip Briefing의 이용조건, 여행 정보의 한계와 쿠팡 파트너스 수수료 고지 원칙입니다.",
+        "description": f"{SITE_NAME}의 이용조건, 여행 정보의 한계와 쿠팡 파트너스 수수료 고지 원칙입니다.",
         "sections": (
             section("참고용 여행 정보", "이 서비스는 여행 준비를 돕는 참고자료이며 법률·의료 조언이나 입국 가능 여부에 관한 공식 판정이 아닙니다. 여권 종류, 방문 목적, 체류 기간, 경유지에 따라 조건이 달라질 수 있습니다."),
             section("최종 확인과 이용 범위", "정보는 변경되거나 갱신이 늦을 수 있고, 환율은 결제·환전 수수료를 반영하지 않습니다. 신청·결제·출발 전에는 관련 정부 기관, 대사관, 항공사 등 최종 권한이 있는 곳의 최신 원문을 확인하세요. 정상적인 서비스 이용을 방해하거나 출처를 오인시키는 방식으로 정보를 사용하지 마세요.", ("데이터 출처 확인", "/sources")),
@@ -96,7 +96,7 @@ def page_meta(title, description, path, schema_builder, *, og_type="website") ->
 
 def home_meta() -> dict:
     return page_meta(
-        "Trip Briefing — 여행지 시차·날씨·환율·입국 정보",
+        f"{SITE_NAME} — 여행지 시차·날씨·환율·입국 정보",
         f"{len(DESTINATIONS)}개 여행지의 시차, 날씨, 전압, 입국 준비와 여행경보를 확인하세요. 출발지와 여행지를 선택해 한곳에서 비교할 수 있습니다.",
         "/", lambda _, url: [{"@type": "WebSite", "name": SITE_NAME, "url": url, "inLanguage": "ko"}],
     )
@@ -209,7 +209,7 @@ def render_html(static_dir: Path, meta: dict, body: str) -> str:
     before, start, marked = template.partition(HEAD_START)
     _, end, after = marked.partition(HEAD_END)
     if not (start and end) or ROOT not in after:
-        raise RuntimeError("Frontend index template does not match the Trip Briefing build; rebuild frontend")
+        raise RuntimeError("Frontend index template does not match the public document build; rebuild frontend")
     title, description, canonical, og_type = (escape(meta[k]) for k in ("title", "description", "canonical", "og_type"))
     schema = json.dumps(meta["schema"], ensure_ascii=False).replace("<", "\\u003c")
     head = f'''
@@ -245,7 +245,7 @@ def llms_text() -> str:
     cities = [f"- [{d['city_name_ko']} — {d['country_name_ko']}]({base}{city_path(d)})" for d in DESTINATIONS]
     sources = ", ".join(label.split(" — ")[0] for label, _ in SOURCES)
     return "\n".join([
-        "# Trip Briefing", "", "> 출발지와 여행지의 시차·날씨·전압·입국·안전 정보를 비교하는 한국어 여행 준비 서비스.",
+        f"# {SITE_NAME}", "", "> 출발지와 여행지의 시차·날씨·전압·입국·안전 정보를 비교하는 한국어 여행 준비 서비스.",
         "", f"{sources}에서 수집합니다. 기본 매일 오전 6시 30분(한국 시간)에 갱신을 시도합니다. "
         "입국·안전 정보의 원문 검수일은 자동 수집 시각과 별도이며, 미검수나 조회 실패를 표시합니다.",
         "", "## 서비스 및 정책", "", f"- [도시 목록]({base}/)", *policies, "", "## 도시별 브리핑", "", *cities, "",
