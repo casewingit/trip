@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import type { TripBriefingResponse } from "../types";
 import { formatTimeInZone, getOffsetMinutes } from "../utils/time";
 
-const HOURS = Array.from({length: 24}, (_, i) => i);
 const pad = (number: number) => String(number).padStart(2, "0");
 const wrapClock = (minutes: number) => ((minutes % 1440) + 1440) % 1440;
 
@@ -33,13 +32,11 @@ export function ClockModule({ origin, destination }: Pick<TripBriefingResponse, 
       <dt>{city.name} <small>{clocks[i]?.dateStr ?? "날짜 확인 불가"}</small></dt>
       <dd>{clocks[i] ? <time dateTime={now.toISOString()}>{clocks[i].time.slice(0, 2)}<span className="tb-colon">:</span>{clocks[i].time.slice(3)}</time> : "—"}</dd>
     </div>)}</dl>
-    {diff !== null && <details onToggle={event => setCompare(event.currentTarget.open)}><summary>24시간 비교</summary>
+    {diff !== null && <details className="tb-clock-details" onToggle={event => setCompare(event.currentTarget.open)}><summary>24시간 비교</summary>
       {compare && <div className="tb-hour-compare">
-        <label className="tb-label">{origin.city_ko} 기준 시간<input type="range" min="0" max="23" step="1" value={referenceHour} aria-valuetext={`${referenceHour}시`} onChange={e => setHour(Number(e.target.value))} /></label>
-        <div className="tb-hour-track" aria-hidden="true">{HOURS.map(h => <span key={h} data-selected={h === referenceHour || undefined} />)}</div>
+        <p className="tb-hour-readout"><strong>{origin.city_ko} {pad(referenceHour)}:00</strong> → {destination.city_name_ko} {localDay < 0 ? "전날 " : localDay > 0 ? "다음 날 " : ""}{pad(Math.floor(localMinutes / 60))}:{pad(localMinutes % 60)}</p>
+        <input type="range" min="0" max="23" step="1" value={referenceHour} aria-label={`${origin.city_ko} 기준 시간`} aria-valuetext={`${referenceHour}시`} onChange={e => setHour(Number(e.target.value))} />
         <div className="tb-hour-scale" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div>
-        <p><strong>{origin.city_ko} {pad(referenceHour)}:00</strong> → {destination.city_name_ko} {localDay < 0 ? "전날 " : localDay > 0 ? "다음 날 " : ""}{pad(Math.floor(localMinutes / 60))}:{pad(localMinutes % 60)}</p>
-        <p>현재 시차 기준 (일광절약시간 반영)</p>
       </div>}
     </details>}
   </section>;

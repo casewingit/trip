@@ -229,7 +229,7 @@ export default function App() {
             <div className="tb-cover-title">
               <p className="tb-kicker">
                 <CountryFlag code={currentBriefing.destination.country_code} size="md" />
-                <span>{currentBriefing.destination.country_name_ko} 편</span>
+                <span>{currentBriefing.destination.country_name_ko}</span>
               </p>
               <div className="tb-cover-title-row">
                 <h1 className="tb-title" tabIndex={-1}>{currentBriefing.destination.city_name_ko} 여행 준비</h1>
@@ -252,9 +252,7 @@ export default function App() {
             </label>
           </div>
           <div className="tb-cover-description">
-            <p>{currentBriefing.origin.city_ko} 출발 기준, 현지 시간부터 입국 조건까지</p>
             {sync && <p className="tb-label tb-sync">{sync.schedule_label}, {lastSync ? `최근 ${formatSyncTimeKst(lastSync).replace(/ KST$/, "")}${sync.latest?.status === "partial" ? " (일부)" : ""}` : "최근 수집 기록 없음"}</p>}
-            <a href="/sources" onClick={onNavigate} className="tb-link">{cityRevision ? `문서 기준 ${cityRevision} 출처` : "자료 출처와 기준일"}</a>
             <div className="tb-module-jumps" role="group" aria-label="자주 찾는 도구">
               {visible.includes("currency") && <a href="#module-currency">환율 계산 ↓</a>}
               {visible.includes("holidays") && <a href="#module-holidays">공휴일 ↓</a>}
@@ -263,12 +261,12 @@ export default function App() {
         </div>
         <div className="tb-module-grid" data-default-order={isDefaultOrder || undefined} aria-label="여행 도구">{visible.map((id, index) => <Fragment key={id}>
           <div className={`tb-module${id === "clock" ? " tb-module-clock" : ""}`} id={`module-${id}`} data-module={id}>{modules[id]}</div>
-          {!editing && visible.length > index + 1 && (index === 1 || index === 3) &&
+          {!editing && visible.length > index + 1 && (index === 1 || index === 4) &&
             <ReservedAd client={bootstrap.ads.adsense_client} slot={bootstrap.ads.adsense_slot} />}
         </Fragment>)}</div>
         <aside className="tb-sources-note" aria-label="브리핑 이용 안내">
           {hiddenCount > 0 && <p className="tb-label">숨긴 모듈 {hiddenCount}개 <button type="button" className="tb-link" aria-haspopup="dialog" onClick={() => setEditing(true)}>화면 구성에서 다시 켜기</button></p>}
-          <p className="tb-label">원문의 발효일과 검수, 수집 시각은 다를 수 있습니다. <a href="/sources" onClick={onNavigate} className="tb-link">데이터 출처와 갱신 기준</a></p>
+          <p className="tb-label">날씨(Open-Meteo), 환율(결제 및 환전 수수료 제외), 현지 물가와 운임은 참고 자료입니다. {cityRevision ? `문서 기준 ${cityRevision}, ` : ""}<a href="/sources" onClick={onNavigate} className="tb-link">데이터 출처와 갱신 기준</a></p>
         </aside>
       </>}
       {editing && <LayoutEditorModal layout={layout} onClose={() => setEditing(false)} onSave={next => {

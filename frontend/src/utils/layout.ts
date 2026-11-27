@@ -15,8 +15,8 @@ export const LAYOUT_KEY = "wingcraft_trip_layout_v1";
 export const DEFAULT_ORDER = Object.keys(MODULES) as ModuleId[];
 export const PRESETS: {name: string; order: ModuleId[]}[] = [
   {name: "기본 추천", order: DEFAULT_ORDER},
-  {name: "출국 준비", order: ["entry_safety", "packing", "living", "guide", "weather", "holidays", "clock", "currency"]},
-  {name: "현지 여행", order: ["clock", "currency", "weather", "guide", "holidays", "living", "entry_safety", "packing"]},
+  {name: "출국 준비", order: ["entry_safety", "weather", "clock", "currency", "holidays", "living", "packing", "guide"]},
+  {name: "현지 여행", order: ["clock", "currency", "weather", "holidays", "entry_safety", "living", "packing", "guide"]},
 ];
 
 const validIds = (value: unknown): ModuleId[] => Array.isArray(value)

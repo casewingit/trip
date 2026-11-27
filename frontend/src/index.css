@@ -70,6 +70,8 @@ input[type=checkbox]{accent-color:var(--tb-brand)}
 .tb-state[data-state=visaFree]{--dot:var(--tb-free)}.tb-state[data-state=eta]{--dot:var(--tb-eta)}.tb-state[data-state=visa]{--dot:var(--tb-visa)}
 .tb-decision {padding:24px}
 .tb-decision p.tb-judgment {font:var(--tb-judgment);color:var(--tb-ink);margin-top:4px}
+.tb-entry-summary {margin-top:8px;font-size:15.5px;line-height:1.65;color:var(--tb-ink)}
+.tb-entry-links {margin-top:12px}
 .tb-decision .tb-label,.tb-commerce .tb-label {color:var(--tb-body)}
 .tb-details {border-top:var(--tb-rule);margin-top:16px;padding-top:12px}
 .tb-details summary {color:var(--tb-ink);font-weight:600}
@@ -184,11 +186,9 @@ input[type=checkbox]{accent-color:var(--tb-brand)}
 .tb-time-row {padding:10px 0}
 .tb-time-row small {display:inline;margin-left:8px;font-size:13px}
 .tb-book .tb-times :focus-visible {outline-color:white}
-.tb-hour-compare {padding-top:16px}
+.tb-hour-compare {padding-top:14px}
+.tb-hour-readout {font-size:15px;color:var(--tb-wash);margin:0 0 8px}
 .tb-hour-compare input {display:block;width:100%;accent-color:#c9adff;cursor:pointer;margin:6px 0}
-.tb-hour-track {display:grid;grid-template-columns:repeat(24,1fr);gap:2px}
-.tb-hour-track span {height:10px;background:#687381;border-radius:2px}
-.tb-hour-track span[data-selected] {background:#D8C1FF}
 .tb-hour-scale {display:flex;justify-content:space-between;font:12px var(--tb-mono);margin-top:4px;color:var(--tb-wash)}
 .tb-weather-heading {gap:8px 14px;position:relative}
 .tb-weather-now {display:flex;gap:14px;align-items:center;margin:14px 0 12px}
@@ -214,6 +214,9 @@ input[type=checkbox]{accent-color:var(--tb-brand)}
 .tb-fx-rate {font-size:18px;font-variant-numeric:tabular-nums}
 .tb-converter input {font-variant-numeric:tabular-nums}
 .tb-fx-presets,.tb-editor-presets {display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.tb-fx-preset {background:var(--tb-paper);border:1px solid rgba(0,27,55,.14);color:var(--tb-ink);font-weight:600;box-shadow:0 1px 2px rgba(0,27,55,.04)}
+.tb-fx-preset:hover {background:#F8FAFC;border-color:rgba(0,27,55,.28);color:var(--tb-ink)}
+.tb-fx-preset[aria-pressed=true] {background:#F3EEFF;border-color:rgba(124,58,237,.4);color:var(--tb-brand)}
 .tb-holiday-list {margin-top:14px}
 .tb-holiday-list li {display:flex;align-items:baseline;gap:14px;padding:9px 0}
 .tb-holiday-list li + li {border-top:var(--tb-rule)}
@@ -255,7 +258,11 @@ body:has(.tb-layout-editor[open],.tb-directory[open]) {overflow:hidden}
 /* Option B: Reading, checklist & practical guide modules sit on pure white paper under a crisp 2px Toss section rule. */
 .tb-module:is([data-module=living],[data-module=packing],[data-module=guide]) {background:var(--tb-paper);border-radius:0;border-top:2px solid var(--tb-ink);padding:28px 4px 12px}
 .tb-module:is([data-module=living],[data-module=packing],[data-module=guide]) :is(.tb-decision,.tb-commerce) {background:var(--tb-wash)}
-@media(min-width:1024px){.tb-module[data-module=guide] {grid-column:1/-1}}
+@media(min-width:1024px){
+  .tb-module[data-module=guide] {grid-column:1/-1}
+  .tb-module[data-module=living]:has(+ .tb-module[data-module=packing]),
+  .tb-module[data-module=packing]:has(+ .tb-module[data-module=living]) {grid-column:1}
+}
 .tb-guide-header {gap:8px 16px;margin-bottom:24px}
 .tb-guide-columns {display:grid;grid-template-columns:minmax(0,1fr);gap:28px 40px}
 @media(min-width:1024px){.tb-guide-columns {grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -293,7 +300,7 @@ body:has(.tb-layout-editor[open],.tb-directory[open]) {overflow:hidden}
   .tb-ticker-track {animation:none}
   .tb-ticker-clone,.tb-ticker-toggle {display:none}
 }
-@media(min-width:1024px){.tb-module[data-module=clock]:first-child {align-self:stretch;display:grid}.tb-module[data-module=clock]:first-child .tb-times {display:flex;flex-direction:column}.tb-module[data-module=clock]:first-child dl {margin:auto 0}.tb-module[data-module=clock]:first-child .tb-time-row {padding:12px 0}.tb-module[data-module=clock]:first-child summary {margin-top:12px}}
+@media(min-width:1024px){.tb-module[data-module=clock]:first-child {align-self:stretch;display:grid}.tb-module[data-module=clock]:first-child .tb-times {display:flex;flex-direction:column;justify-content:flex-start}.tb-module[data-module=clock]:first-child dl {margin:24px 0 18px}.tb-module[data-module=clock]:first-child .tb-time-row {padding:12px 0}.tb-module[data-module=clock]:first-child .tb-clock-details {margin-top:6px}}
 @media(max-width:1023px){.tb-module-jumps:not(:empty){display:flex;flex-wrap:wrap;gap:14px}.tb-module-jumps a {text-decoration:underline;text-underline-offset:.18em}}
 @media(max-width:639px){
   .tb-header-bar {min-height:56px;gap:8px}

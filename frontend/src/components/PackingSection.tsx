@@ -88,7 +88,6 @@ export function PackingSection({ destination, pinFit, electricalFit, gear, discl
   };
   return <section aria-labelledby="tb-check-heading">
     <div className="tb-inline-between"><h2 className="tb-sub" id="tb-check-heading">출국 체크리스트</h2><span className="tb-label">{items.filter(it => it.checked).length}/{items.length} 준비 완료</span></div>
-    <p>준비한 항목에 체크하세요. 상품은 아직 준비하지 않은 항목에서 추천을 선택할 때만 보입니다.</p>
     <ul className="tb-checklist">{items.map(item => <li key={item.id}>
       <label><input type="checkbox" checked={item.checked} onChange={() => toggle(item)} /><span>{item.label}</span></label>
       {!item.checked && matches(tagFor(item)) && <button className="tb-link tb-rec-toggle" type="button" aria-pressed={chosen.includes(item.id)} aria-label={`${item.label} 추천 ${chosen.includes(item.id) ? "숨기기" : "보기"}`} onClick={() => setChosen(prev => prev.includes(item.id) ? prev.filter(id => id !== item.id) : [...prev,item.id])}>추천 {chosen.includes(item.id) ? "숨기기" : "보기"}</button>}

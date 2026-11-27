@@ -15,7 +15,6 @@ export function CityGuideSection({
         <h2 id="tb-guide-heading" className="tb-sub">
           공항 이동과 체감 물가
         </h2>
-        <span className="tb-label">편집 참고 {guide.as_of} (시기별 변동 가능)</span>
       </div>
 
       <div className="tb-guide-columns">
@@ -64,7 +63,6 @@ export function CityGuideSection({
                 <li key={anchor.item} className="tb-price-card">
                   <span className="tb-price-item">{anchor.item}</span>
                   <strong className="tb-price-range">{anchor.range}</strong>
-                  <span className="tb-price-basis">{anchor.basis}</span>
                 </li>
               ))}
             </ul>
