@@ -9,6 +9,7 @@ import { EntryDecision } from "./components/EntryDecision";
 import { CurrencyExchange, LocalEssentials, LocalHolidays, LocalWeather, MOFA, SafetyBrief } from "./components/TravelConditions";
 import { CityGuideSection } from "./components/CityGuideSection";
 import { PackingSection } from "./components/PackingSection";
+import { CoupangBottomBanner, TravelPartnersStrip } from "./components/AffiliateBlocks";
 import { ReservedAd } from "./components/ReservedAd";
 import { BrandMark } from "./components/BrandMark";
 import { BRAND_DOMAIN, BRAND_TAGLINE } from "./config/brand";
@@ -195,6 +196,7 @@ export default function App() {
   const visible = layout.order.filter(id => !layout.hidden.includes(id) || (id === "safety" && safetyOverride === destId));
   const isDefaultOrder = visible.length === DEFAULT_ORDER.length && visible.every((id, i) => id === DEFAULT_ORDER[i]);
   const hiddenCount = layout.order.length - visible.length;
+  const firstEditorialIdx = visible.findIndex(id => id === "living" || id === "packing" || id === "guide");
   const sync = bootstrap?.sync;
   const lastSync = sync?.latest?.finished_at;
   const openSafety = (event: MouseEvent<HTMLAnchorElement>) => {
@@ -273,10 +275,30 @@ export default function App() {
           </div>
         </div>
         <div className="tb-module-grid" data-default-order={isDefaultOrder || undefined} aria-label="여행 도구">{visible.map((id, index) => <Fragment key={id}>
+          {!editing && firstEditorialIdx === index && currentBriefing.travel_partners.length > 0 && (
+            <TravelPartnersStrip
+              partners={currentBriefing.travel_partners}
+              disclosure={currentBriefing.coupang_disclosure}
+              cityId={currentBriefing.destination.id}
+            />
+          )}
           <div className={`tb-module${id === "clock" ? " tb-module-clock" : ""}`} id={`module-${id}`} data-module={id}>{modules[id]}</div>
           {!editing && visible.length > index + 1 && (index === 1 || index === 5) &&
             <ReservedAd client={bootstrap.ads.adsense_client} slot={bootstrap.ads.adsense_slot} />}
-        </Fragment>)}</div>
+        </Fragment>)}
+        {!editing && firstEditorialIdx === -1 && currentBriefing.travel_partners.length > 0 && (
+          <TravelPartnersStrip
+            partners={currentBriefing.travel_partners}
+            disclosure={currentBriefing.coupang_disclosure}
+            cityId={currentBriefing.destination.id}
+          />
+        )}</div>
+        {!editing && (
+          <CoupangBottomBanner
+            banner={bootstrap.ads.coupang_banner}
+            disclosure={currentBriefing.coupang_disclosure}
+          />
+        )}
         <aside className="tb-sources-note" aria-label="브리핑 이용 안내">
           {hiddenCount > 0 && <p className="tb-label">숨긴 모듈 {hiddenCount}개 <button type="button" className="tb-link" aria-haspopup="dialog" onClick={() => setEditing(true)}>화면 구성에서 다시 켜기</button></p>}
           <p className="tb-label">날씨(<a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" className="tb-link">Open-Meteo</a>), 환율(<a href="https://www.exchangerate-api.com/" target="_blank" rel="noopener noreferrer" className="tb-link">ExchangeRate-API</a>, 결제 및 환전 수수료 제외), 현지 물가와 운임은 참고 자료입니다. {cityRevision ? `문서 기준 ${cityRevision}, ` : ""}<a href="/sources" onClick={onNavigate} className="tb-link">데이터 출처와 갱신 기준</a></p>

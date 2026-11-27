@@ -114,6 +114,22 @@ input[type=checkbox]{accent-color:var(--tb-brand)}
 .tb-ad-box {margin:8px auto 0;background:var(--tb-wash)}
 @container tb-slot (min-width:320px){.tb-ad-inner{display:block}.tb-ad-box{width:320px;height:100px}}
 @media(min-width:1024px){@container tb-slot (min-width:728px){.tb-ad-box{width:728px;height:90px}}}
+.tb-partners-strip {grid-column:1/-1;padding:8px 0 4px}
+.tb-partners-head {display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px 16px;margin-bottom:14px}
+.tb-partners-title {font:700 16px/1.4 var(--tb-sans);color:var(--tb-ink)}
+.tb-partners-disclosure {font-size:13px;line-height:1.5;color:var(--tb-muted)}
+.tb-partners-grid {display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+@media(min-width:768px){.tb-partners-grid {grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
+.tb-partner-card {display:flex;flex-direction:column;justify-content:space-between;gap:16px;border-radius:18px;background:var(--tb-wash);padding:22px 24px;text-decoration:none;transition:background-color .15s ease}
+.tb-partner-card:hover {background:#EAECEF}
+.tb-partner-badge {display:inline-block;padding:3px 9px;border-radius:6px;background:var(--tb-paper);color:var(--tb-body);font-size:12.5px;font-weight:600;line-height:1.4}
+.tb-partner-card h3 {margin-top:12px;font-size:16.5px;font-weight:700;line-height:1.45;color:var(--tb-ink)}
+.tb-partner-card p {margin-top:6px;font-size:14px;line-height:1.55;color:var(--tb-muted)}
+.tb-partner-cta {font-size:15px;font-weight:600;color:var(--tb-brand);text-decoration:underline;text-underline-offset:.19em}
+.tb-partner-card:hover .tb-partner-cta {color:var(--tb-hover)}
+.tb-coupang-banner {margin-top:36px;border-radius:var(--tb-card);background:var(--tb-wash);padding:20px 24px}
+.tb-coupang-frame {overflow:hidden;border-radius:14px;background:var(--tb-paper)}
+.tb-coupang-frame iframe {display:block;width:100%;height:100%;border:0}
 .tb-load {margin:var(--tb-space) 0}
 .tb-load .tb-action {margin-top:8px}
 .tb-footer {margin-top:var(--tb-section-before);border-top:var(--tb-rule)}
