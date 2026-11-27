@@ -230,7 +230,7 @@ input[type=checkbox]{accent-color:var(--tb-brand)}
 .tb-fx-actions {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 14px;margin-top:12px}
 .tb-fx-presets,.tb-editor-presets {display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .tb-fx-actions .tb-fx-presets {margin-top:0}
-.tb-fx-track {font:var(--tb-label);font-size:14px;white-space:nowrap}
+.tb-fx-track {white-space:nowrap}
 .tb-fx-preset {background:var(--tb-paper);border:1px solid rgba(0,27,55,.14);color:var(--tb-ink);font-weight:600;box-shadow:0 1px 2px rgba(0,27,55,.04)}
 .tb-fx-preset:hover {background:#F8FAFC;border-color:rgba(0,27,55,.28);color:var(--tb-ink)}
 .tb-fx-preset[aria-pressed=true] {background:#F3EEFF;border-color:rgba(124,58,237,.4);color:var(--tb-brand)}
