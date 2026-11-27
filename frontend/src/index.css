@@ -227,7 +227,7 @@ input[type=checkbox]{accent-color:var(--tb-brand)}
 .tb-module-source {margin-top:16px;color:var(--tb-muted);font-size:14px;line-height:1.55}
 .tb-fx-rate {font-size:18px;font-variant-numeric:tabular-nums}
 .tb-converter input {font-variant-numeric:tabular-nums}
-.tb-fx-actions {display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:10px 14px;margin-top:12px}
+.tb-fx-actions {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 14px;margin-top:12px}
 .tb-fx-presets,.tb-editor-presets {display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .tb-fx-actions .tb-fx-presets {margin-top:0}
 .tb-fx-track {white-space:nowrap}
