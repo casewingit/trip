@@ -1,7 +1,7 @@
 export const MODULES = {
   clock: "두 도시 시계",
-  weather: "날씨와 7일 예보",
   currency: "환율 계산기",
+  weather: "날씨와 7일 예보",
   entry: "입국 조건",
   holidays: "다가오는 현지 공휴일",
   safety: "여행경보와 긴급 연락처",

@@ -305,7 +305,7 @@ body:has(.tb-layout-editor[open],.tb-directory[open]) {overflow:hidden}
   .tb-ticker-track {animation:none}
   .tb-ticker-clone,.tb-ticker-toggle {display:none}
 }
-@media(min-width:1024px){.tb-module[data-module=clock]:first-child {align-self:stretch;display:grid}.tb-module[data-module=clock]:first-child .tb-times {display:flex;flex-direction:column;justify-content:flex-start}.tb-module[data-module=clock]:first-child dl {margin:24px 0 18px}.tb-module[data-module=clock]:first-child .tb-time-row {padding:12px 0}.tb-module[data-module=clock]:first-child .tb-clock-details {margin-top:6px}}
+@media(min-width:1024px){.tb-module[data-module=clock]:first-child {align-self:start;display:grid}.tb-module[data-module=clock]:first-child .tb-times {display:flex;flex-direction:column;justify-content:flex-start}.tb-module[data-module=clock]:first-child dl {margin:16px 0 14px}.tb-module[data-module=clock]:first-child .tb-time-row {padding:8px 0}.tb-module[data-module=clock]:first-child .tb-clock-details {margin-top:4px}}
 @media(max-width:1023px){.tb-module-jumps:not(:empty){display:flex;flex-wrap:wrap;gap:14px}.tb-module-jumps a {text-decoration:underline;text-underline-offset:.18em}}
 @media(max-width:639px){
   .tb-header-bar {min-height:56px;gap:8px}
@@ -335,6 +335,6 @@ body:has(.tb-layout-editor[open],.tb-directory[open]) {overflow:hidden}
 
 @media (min-width:1024px) {
   .tb-module-grid[data-default-order] {align-items:stretch}
-  .tb-module-grid[data-default-order] > :is([data-module=currency],[data-module=living],[data-module=packing],[data-module=guide]) {align-self:start}
+  .tb-module-grid[data-default-order] > :is([data-module=clock],[data-module=currency],[data-module=living],[data-module=packing],[data-module=guide]) {align-self:start}
 }
 @media (max-width:367px) {.tb-ad {display:none}}
