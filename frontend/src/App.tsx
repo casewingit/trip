@@ -184,7 +184,7 @@ export default function App() {
   const regionalLevels = advisory?.mofa_state === "regional" && advisory.mofa_feed.state === "available"
     ? [3, 4].filter(level => advisory.mofa_feed.records.some(record => String(record.alarm_lvl) === String(level))) : [];
   const regionalLabel = regionalLevels.map(level => level === 3 ? "출국권고" : "여행금지").join(", ");
-  const visible = layout.order.filter(id => !layout.hidden.includes(id) || (id === "entry_safety" && safetyOverride === destId));
+  const visible = layout.order.filter(id => !layout.hidden.includes(id) || (id === "safety" && safetyOverride === destId));
   const isDefaultOrder = visible.length === DEFAULT_ORDER.length && visible.every((id, i) => id === DEFAULT_ORDER[i]);
   const hiddenCount = layout.order.length - visible.length;
   const sync = bootstrap?.sync;
@@ -198,17 +198,17 @@ export default function App() {
     clock: <ClockModule key={`${destId}/${originCode}`} origin={currentBriefing.origin} destination={currentBriefing.destination} />,
     weather: <LocalWeather key={destId} weather={currentBriefing.weather} destination={currentBriefing.destination} />,
     currency: <CurrencyExchange key={`${destId}/${originCode}`} fx={currentBriefing.fx} />,
-    entry_safety: <section id="entry" aria-labelledby="tb-entry-safety-title">
-      <h2 className="tb-sub" id="tb-entry-safety-title">입국 조건과 여행경보</h2>
+    entry: <section id="entry" aria-labelledby="tb-entry-title">
+      <h2 className="tb-sub" id="tb-entry-title">입국 조건</h2>
       <EntryDecision trip={currentBriefing} origins={bootstrap.origins} destinations={bootstrap.destinations} passport={passport}
         onPassport={setPassport} onOrigin={code => handleSelectOrigin(code, true)} onDestination={id => navigate(cityHref(id), true)} />
-      <SafetyBrief trip={currentBriefing} />
     </section>,
     holidays: <LocalHolidays trip={currentBriefing} />,
+    safety: <SafetyBrief trip={currentBriefing} />,
     living: <LocalEssentials trip={currentBriefing} />,
     packing: <PackingSection key={`${destId}/${originCode}`} destination={currentBriefing.destination} pinFit={currentBriefing.pin_fit}
       electricalFit={currentBriefing.electrical_fit} gear={currentBriefing.recommended_gear} disclosure={currentBriefing.coupang_disclosure} />,
-    guide: <CityGuideSection destination={currentBriefing.destination} guide={currentBriefing.city_guide} />,
+    guide: <CityGuideSection destination={currentBriefing.destination} guide={currentBriefing.city_guide} fx={currentBriefing.fx} />,
   } : null;
 
   return <div className="tb-book">
@@ -261,7 +261,7 @@ export default function App() {
         </div>
         <div className="tb-module-grid" data-default-order={isDefaultOrder || undefined} aria-label="여행 도구">{visible.map((id, index) => <Fragment key={id}>
           <div className={`tb-module${id === "clock" ? " tb-module-clock" : ""}`} id={`module-${id}`} data-module={id}>{modules[id]}</div>
-          {!editing && visible.length > index + 1 && (index === 1 || index === 4) &&
+          {!editing && visible.length > index + 1 && (index === 1 || index === 5) &&
             <ReservedAd client={bootstrap.ads.adsense_client} slot={bootstrap.ads.adsense_slot} />}
         </Fragment>)}</div>
         <aside className="tb-sources-note" aria-label="브리핑 이용 안내">

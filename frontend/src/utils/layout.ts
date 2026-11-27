@@ -2,8 +2,9 @@ export const MODULES = {
   clock: "두 도시 시계",
   weather: "날씨와 7일 예보",
   currency: "환율 계산기",
-  entry_safety: "입국 조건과 여행경보",
+  entry: "입국 조건",
   holidays: "다가오는 현지 공휴일",
+  safety: "여행경보와 긴급 연락처",
   living: "전압, 플러그와 생활",
   packing: "출국 체크리스트",
   guide: "공항 이동과 체감 물가",
@@ -15,17 +16,24 @@ export const LAYOUT_KEY = "wingcraft_trip_layout_v1";
 export const DEFAULT_ORDER = Object.keys(MODULES) as ModuleId[];
 export const PRESETS: {name: string; order: ModuleId[]}[] = [
   {name: "기본 추천", order: DEFAULT_ORDER},
-  {name: "출국 준비", order: ["entry_safety", "weather", "clock", "currency", "holidays", "living", "packing", "guide"]},
-  {name: "현지 여행", order: ["clock", "currency", "weather", "holidays", "entry_safety", "living", "packing", "guide"]},
+  {name: "출국 준비", order: ["entry", "safety", "weather", "holidays", "clock", "currency", "living", "packing", "guide"]},
+  {name: "현지 여행", order: ["clock", "currency", "weather", "safety", "holidays", "entry", "living", "packing", "guide"]},
 ];
 
-const validIds = (value: unknown): ModuleId[] => Array.isArray(value)
-  ? [...new Set(value.filter((id): id is ModuleId => typeof id === "string" && Object.hasOwn(MODULES, id)))] : [];
+function migrateIds(value: unknown): ModuleId[] {
+  if (!Array.isArray(value)) return [];
+  const expanded: string[] = [];
+  for (const id of value) {
+    if (id === "entry_safety") expanded.push("entry", "safety");
+    else if (typeof id === "string") expanded.push(id);
+  }
+  return [...new Set(expanded.filter((id): id is ModuleId => Object.hasOwn(MODULES, id)))];
+}
 
 function normalize(value: unknown): ModuleLayout {
   const saved = value && typeof value === "object" ? value as Partial<ModuleLayout> : {};
-  const order = [...new Set([...validIds(saved.order), ...DEFAULT_ORDER])];
-  const hidden = validIds(saved.hidden);
+  const order = [...new Set([...migrateIds(saved.order), ...DEFAULT_ORDER])];
+  const hidden = migrateIds(saved.hidden);
   return {order, hidden: hidden.length < order.length ? hidden : hidden.filter(id => id !== order[0])};
 }
 

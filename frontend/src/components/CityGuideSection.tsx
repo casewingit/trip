@@ -1,11 +1,49 @@
-import type { CityGuide, DestinationDetail } from "../types";
+import type { CityGuide, DestinationDetail, FxInfo } from "../types";
+
+const intFmt = new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 0 });
+const decFmt = new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 1 });
+
+function roundOriginValue(value: number, currency: string): string {
+  if (currency === "KRW") {
+    const step = value >= 1000 ? 100 : 10;
+    const rounded = Math.max(step, Math.round(value / step) * step);
+    return `${intFmt.format(rounded)}원`;
+  }
+  if (currency === "JPY") {
+    const rounded = Math.max(10, Math.round(value / 10) * 10);
+    return `${intFmt.format(rounded)}엔`;
+  }
+  if (value >= 10) return intFmt.format(Math.round(value));
+  return decFmt.format(Math.round(value * 10) / 10);
+}
+
+function formatConvertedRange(rangeText: string, fx: FxInfo | null): string | null {
+  if (!fx || !Number.isFinite(fx.one_dest_in_origin) || fx.one_dest_in_origin <= 0) return null;
+  if (fx.dest_currency === fx.origin_currency) return null;
+  const match = rangeText
+    .trim()
+    .match(/^([A-Z]{3})\s+([\d,]+(?:\.\d+)?)(?:\s*~\s*([\d,]+(?:\.\d+)?))?$/);
+  if (!match || match[1] !== fx.dest_currency) return null;
+
+  const low = Number(match[2].replace(/,/g, "")) * fx.one_dest_in_origin;
+  const high = match[3] ? Number(match[3].replace(/,/g, "")) * fx.one_dest_in_origin : null;
+  if (!Number.isFinite(low) || (high !== null && !Number.isFinite(high))) return null;
+
+  const prefix = fx.origin_currency === "KRW" || fx.origin_currency === "JPY" ? "" : fx.origin_symbol;
+  const lowStr = `${prefix}${roundOriginValue(low, fx.origin_currency)}`;
+  if (high === null) return `약 ${lowStr}`;
+  const highStr = `${prefix}${roundOriginValue(high, fx.origin_currency)}`;
+  return lowStr === highStr ? `약 ${lowStr}` : `약 ${lowStr}~${highStr}`;
+}
 
 export function CityGuideSection({
   destination,
   guide,
+  fx,
 }: {
   destination: DestinationDetail;
   guide: CityGuide | null;
+  fx: FxInfo | null;
 }) {
   if (!guide) return null;
 
@@ -59,12 +97,16 @@ export function CityGuideSection({
           <div className="tb-guide-block">
             <h3 className="tb-guide-sub">현지 체감 물가 참고</h3>
             <ul className="tb-price-grid">
-              {guide.price_anchors.map((anchor) => (
-                <li key={anchor.item} className="tb-price-card">
-                  <span className="tb-price-item">{anchor.item}</span>
-                  <strong className="tb-price-range">{anchor.range}</strong>
-                </li>
-              ))}
+              {guide.price_anchors.map((anchor) => {
+                const converted = formatConvertedRange(anchor.range, fx);
+                return (
+                  <li key={anchor.item} className="tb-price-card">
+                    <span className="tb-price-item">{anchor.item}</span>
+                    <strong className="tb-price-range">{anchor.range}</strong>
+                    {converted && <span className="tb-price-converted">{converted}</span>}
+                  </li>
+                );
+              })}
             </ul>
           </div>
 

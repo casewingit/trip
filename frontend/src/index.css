@@ -223,10 +223,13 @@ input[type=checkbox]{accent-color:var(--tb-brand)}
 .tb-holiday-list time {flex:none;border-radius:8px;background:var(--tb-paper);padding:3px 9px;color:var(--tb-ink);font:var(--tb-label);font-variant-numeric:tabular-nums}
 #entry > section:first-of-type {margin-top:12px}
 #entry .tb-conditions {margin:16px 0 20px}
-#safety.tb-block {margin-top:32px;padding-top:24px}
-#entry > section .tb-sub {font-size:20px;line-height:1.5}
-#entry .tb-decision details p + p,#safety .tb-details p + p {margin-top:10px}
 #safety {scroll-margin-top:16px}
+.tb-safety-link {margin-top:10px}
+.tb-emergency-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;margin-top:18px;padding-top:16px;border-top:var(--tb-rule)}
+.tb-emergency-grid > div {min-width:0}
+.tb-emergency-grid dt {font-size:13px;font-weight:600;color:var(--tb-muted);line-height:1.4}
+.tb-emergency-grid dd {font-size:15px;font-weight:600;color:var(--tb-ink);font-variant-numeric:tabular-nums;margin-top:2px;line-height:1.45}
+.tb-emergency-grid a {color:var(--tb-brand);text-decoration:underline;text-underline-offset:.19em}
 .tb-sources-note {border-top:var(--tb-rule);margin-top:44px;padding-top:20px}
 .tb-sources-note p + p {margin-top:10px}
 
@@ -286,7 +289,7 @@ body:has(.tb-layout-editor[open],.tb-directory[open]) {overflow:hidden}
 .tb-price-card {background:var(--tb-wash);border-radius:14px;padding:16px 18px;display:grid;gap:5px;align-content:start}
 .tb-price-item {font-size:13.5px;color:var(--tb-muted);line-height:1.45}
 .tb-price-range {font-size:17px;font-weight:700;color:var(--tb-ink);font-variant-numeric:tabular-nums;line-height:1.35}
-.tb-price-basis {font-size:12.5px;color:var(--tb-muted)}
+.tb-price-converted {font:400 13.5px/1.45 var(--tb-sans);color:var(--tb-muted);font-variant-numeric:tabular-nums}
 .tb-faq-list {border-top:var(--tb-rule)}
 .tb-faq-item {border-bottom:var(--tb-rule);padding:14px 0}
 .tb-faq-item summary {font-weight:600;color:var(--tb-ink);font-size:15.5px;line-height:1.5;list-style:none;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
@@ -314,6 +317,7 @@ body:has(.tb-layout-editor[open],.tb-directory[open]) {overflow:hidden}
   .tb-cover-description {font-size:15px;line-height:1.55;gap:6px 14px}.tb-cover-description a {font-size:14px}
   .tb-module-grid {gap:16px}.tb-module,.tb-times {padding:22px 20px}.tb-module-clock {padding:0}
   .tb-module:is([data-module=living],[data-module=packing],[data-module=guide]) {padding:24px 0 8px}
+  .tb-emergency-grid {grid-template-columns:minmax(0,1fr)}
   .tb-price-grid {grid-template-columns:minmax(0,1fr)}
   .tb-module .tb-sub {font-size:21px;line-height:1.45}.tb-time-row {padding:8px 0}.tb-times dl {margin:12px 0 14px}
   .tb-weather-now {margin:10px 0}.tb-temp {font-size:38px}.tb-weather-heading .tb-aqi {font-size:13px}.tb-weather-readings {gap:4px 12px;font-size:14px}
@@ -327,20 +331,8 @@ body:has(.tb-layout-editor[open],.tb-directory[open]) {overflow:hidden}
 }
 @media(max-width:355px){.tb-weather-readings {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.tb-module .tb-converter {grid-template-columns:minmax(0,1fr)}.tb-converter > span {display:none}}
 
-/* Let the two short tools share the height of the long entry module when no ad
-   divides that row. Reading and tab order stay left-to-right, then down. */
 @media (min-width:1024px) {
-  .tb-module-grid[data-default-order]:not(:has(> .tb-ad)) {
-    grid-template-areas:"clock weather" "currency entry" "holidays entry" "living packing" "guide guide";
-    grid-template-rows:auto auto 1fr auto auto;
-  }
-  .tb-module-grid[data-default-order]:not(:has(> .tb-ad)) > [data-module=clock] {grid-area:clock}
-  .tb-module-grid[data-default-order]:not(:has(> .tb-ad)) > [data-module=weather] {grid-area:weather}
-  .tb-module-grid[data-default-order]:not(:has(> .tb-ad)) > [data-module=currency] {grid-area:currency}
-  .tb-module-grid[data-default-order]:not(:has(> .tb-ad)) > [data-module=entry_safety] {grid-area:entry}
-  .tb-module-grid[data-default-order]:not(:has(> .tb-ad)) > [data-module=holidays] {grid-area:holidays}
-  .tb-module-grid[data-default-order]:not(:has(> .tb-ad)) > [data-module=living] {grid-area:living}
-  .tb-module-grid[data-default-order]:not(:has(> .tb-ad)) > [data-module=packing] {grid-area:packing}
-  .tb-module-grid[data-default-order]:not(:has(> .tb-ad)) > [data-module=guide] {grid-area:guide}
+  .tb-module-grid[data-default-order] {align-items:stretch}
+  .tb-module-grid[data-default-order] > :is([data-module=living],[data-module=packing],[data-module=guide]) {align-self:start}
 }
 @media (max-width:367px) {.tb-ad {display:none}}

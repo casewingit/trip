@@ -6,20 +6,18 @@ import { WeatherIcon } from "./WeatherIcon";
 export const MOFA = "https://www.0404.go.kr/ntnSafetyInfo/list";
 export function SafetyBrief({ trip }: {trip: TripBriefingResponse}) {
   const {advisory: a, destination: d} = trip;
-  return <section className="tb-block" id="safety" tabIndex={-1} aria-labelledby="tb-safety-heading">
-    <h3 id="tb-safety-heading" className="tb-sub">여행경보와 안전</h3>
+  return <section id="safety" tabIndex={-1} aria-labelledby="tb-safety-heading">
+    <h2 id="tb-safety-heading" className="tb-sub">여행경보와 긴급 연락처</h2>
     <p className="tb-safety" data-level={a?.mofa_level ?? "unknown"} data-state={a?.mofa_state ?? "unavailable"}>{a?.mofa_label ?? "공식 경보 확인 필요"}</p>
     {a?.mofa_summary && <p>{a.mofa_summary}</p>}
     {d.safety_review && <p className="tb-label">{d.safety_review.summary}</p>}
-    <p><a className="tb-link" href={d.safety_review?.official_sources[0] ?? MOFA} target="_blank" rel="noopener noreferrer">외교부 지역별 경보 지도 ↗</a></p>
-    <details className="tb-details"><summary>긴급 연락처</summary>
-      <dl className="tb-data">
-        <div><dt>경찰</dt><dd>{d.emergency.police}</dd></div>
-        <div><dt>구급/소방</dt><dd>{d.emergency.ambulance}</dd></div>
-        <div><dt>영사관/대사관</dt><dd>{d.emergency.embassy}</dd></div>
-        <div><dt>외교부 영사콜센터</dt><dd><a href="tel:+82232100404">+82-2-3210-0404</a></dd></div>
-      </dl>
-    </details>
+    <p className="tb-safety-link"><a className="tb-link" href={d.safety_review?.official_sources[0] ?? MOFA} target="_blank" rel="noopener noreferrer">외교부 지역별 경보 지도 ↗</a></p>
+    <dl className="tb-emergency-grid" aria-label="현지 긴급 연락처">
+      <div><dt>경찰</dt><dd>{d.emergency.police}</dd></div>
+      <div><dt>구급/소방</dt><dd>{d.emergency.ambulance}</dd></div>
+      <div><dt>영사관/대사관</dt><dd>{d.emergency.embassy}</dd></div>
+      <div><dt>외교부 영사콜센터</dt><dd><a href="tel:+82232100404">+82-2-3210-0404</a></dd></div>
+    </dl>
   </section>;
 }
 
