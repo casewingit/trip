@@ -150,6 +150,38 @@ export interface PublicHoliday {
   name: string;
 }
 
+export interface AirportTransfer {
+  airport: string;
+  mode: string;
+  duration: string;
+  fare: string;
+  note: string;
+}
+
+export interface PriceAnchor {
+  item: string;
+  range: string;
+  basis: string;
+}
+
+export interface LocalPitfall {
+  when: string;
+  tip: string;
+}
+
+export interface CityFaq {
+  q: string;
+  a: string;
+}
+
+export interface CityGuide {
+  as_of: string;
+  airport_transfers: AirportTransfer[];
+  price_anchors: PriceAnchor[];
+  local_pitfalls: LocalPitfall[];
+  faqs: CityFaq[];
+}
+
 export interface GearItem {
   id: string;
   name: string;
@@ -228,6 +260,7 @@ export interface TripBriefingResponse {
   fx: FxInfo | null;
   advisory: TravelAdvisory | null;
   holidays: PublicHoliday[];
+  city_guide: CityGuide | null;
   recommended_gear: GearItem[];
   coupang_disclosure: string;
   travel_partners: TravelPartner[];

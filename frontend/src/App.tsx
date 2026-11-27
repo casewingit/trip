@@ -7,6 +7,7 @@ import { ClockModule } from "./components/ClockModule";
 import { LayoutEditorModal } from "./components/LayoutEditorModal";
 import { EntryDecision } from "./components/EntryDecision";
 import { CurrencyExchange, LocalEssentials, LocalHolidays, LocalWeather, MOFA, SafetyBrief } from "./components/TravelConditions";
+import { CityGuideSection } from "./components/CityGuideSection";
 import { PackingSection } from "./components/PackingSection";
 import { ReservedAd } from "./components/ReservedAd";
 import { BrandMark } from "./components/BrandMark";
@@ -207,6 +208,7 @@ export default function App() {
     living: <LocalEssentials trip={currentBriefing} />,
     packing: <PackingSection key={`${destId}/${originCode}`} destination={currentBriefing.destination} pinFit={currentBriefing.pin_fit}
       electricalFit={currentBriefing.electrical_fit} gear={currentBriefing.recommended_gear} disclosure={currentBriefing.coupang_disclosure} />,
+    guide: <CityGuideSection destination={currentBriefing.destination} guide={currentBriefing.city_guide} />,
   } : null;
 
   return <div className="tb-book">

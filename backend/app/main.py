@@ -18,6 +18,7 @@ from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, Red
 from fastapi.staticfiles import StaticFiles
 
 from . import db, seo
+from .city_guides import CITY_GUIDES
 from .reliability import advisory_view, power_view
 from .seed_data import DESTINATION_MAP, DESTINATIONS, ORIGIN_COUNTRIES, ORIGIN_MAP
 from .sync_service import is_db_stale, sync_all_data
@@ -261,6 +262,7 @@ async def get_trip_briefing(
         "fx": fx_info,
         "advisory": advisory,
         "holidays": holidays["holidays"] if holidays else [],
+        "city_guide": CITY_GUIDES.get(dest["id"]),
         "recommended_gear": recommended_gear,
         "coupang_disclosure": affiliates.get("coupang_disclosure", ""),
         "travel_partners": affiliates.get("travel_partners", []),

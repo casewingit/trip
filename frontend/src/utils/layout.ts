@@ -6,6 +6,7 @@ export const MODULES = {
   holidays: "다가오는 현지 공휴일",
   living: "전압, 플러그와 생활",
   packing: "출국 체크리스트",
+  guide: "공항 이동과 체감 물가",
 } as const;
 
 export type ModuleId = keyof typeof MODULES;
@@ -14,8 +15,8 @@ export const LAYOUT_KEY = "wingcraft_trip_layout_v1";
 export const DEFAULT_ORDER = Object.keys(MODULES) as ModuleId[];
 export const PRESETS: {name: string; order: ModuleId[]}[] = [
   {name: "기본 추천", order: DEFAULT_ORDER},
-  {name: "출국 준비", order: ["entry_safety", "packing", "living", "weather", "holidays", "clock", "currency"]},
-  {name: "현지 여행", order: ["clock", "currency", "weather", "holidays", "living", "entry_safety", "packing"]},
+  {name: "출국 준비", order: ["entry_safety", "packing", "living", "guide", "weather", "holidays", "clock", "currency"]},
+  {name: "현지 여행", order: ["clock", "currency", "weather", "guide", "holidays", "living", "entry_safety", "packing"]},
 ];
 
 const validIds = (value: unknown): ModuleId[] => Array.isArray(value)

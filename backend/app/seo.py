@@ -9,6 +9,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from xml.etree.ElementTree import Element, SubElement, tostring
 
+from .city_guides import CITY_GUIDES
 from .reliability import power_view
 from .seed_data import DESTINATIONS
 
@@ -167,6 +168,30 @@ def city_body(dest: dict, advisory: dict, origin: dict) -> str:
     current = escape(advisory["mofa_label"])
     if advisory["mofa_summary"]:
         current += f' — {escape(advisory["mofa_summary"])}'
+    guide = CITY_GUIDES.get(dest["id"])
+    guide_html = ""
+    if guide:
+        transfers = "".join(
+            f'<li><strong>{escape(t["airport"])}</strong>: {escape(t["mode"])}, {escape(t["duration"])}, {escape(t["fare"])}. {escape(t["note"])}</li>'
+            for t in guide["airport_transfers"]
+        )
+        prices = "".join(
+            f'<li><strong>{escape(p["item"])}</strong>: {escape(p["range"])} ({escape(p["basis"])})</li>'
+            for p in guide["price_anchors"]
+        )
+        pitfalls = "".join(
+            f'<li><strong>{escape(tip["when"])}</strong>: {escape(tip["tip"])}</li>'
+            for tip in guide["local_pitfalls"]
+        )
+        faqs = "".join(
+            f'<dt>{escape(qa["q"])}</dt><dd>{escape(qa["a"])}</dd>'
+            for qa in guide["faqs"]
+        )
+        guide_html = (
+            f'<section><h2>공항 이동과 체감 물가 ({escape(guide["as_of"])} 참고)</h2>'
+            f'<ul>{transfers}</ul><ul>{prices}</ul><ul>{pitfalls}</ul></section>'
+            f'<section><h2>{city} 여행 자주 묻는 질문</h2><dl>{faqs}</dl></section>'
+        )
     return document_body(f'''
         <nav aria-label="현재 위치">{link("도시 목록", "/")} / <span aria-current="page">{city}</span></nav>
         <h1>{city} 여행 준비</h1>
@@ -179,6 +204,7 @@ def city_body(dest: dict, advisory: dict, origin: dict) -> str:
         <p>{link("외교부 지역별 경보 지도", safety_url)}</p>
         <p>생활 및 여행 참고사항 (공식 경보와 별도)</p>
         <ul>{''.join(f'<li>{escape(note)}</li>' for note in dest["safety_notes"])}</ul></section>
+        {guide_html}
         <nav aria-label="주요 여행지"><h2>주요 여행지</h2>
         {city_index(d for d in DESTINATIONS if d["popular"] and d["id"] != dest["id"])}</nav>
     ''')
