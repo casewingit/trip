@@ -85,14 +85,27 @@ export function CurrencyExchange({fx}: Pick<TripBriefingResponse, "fx">) {
         <span aria-hidden="true">⇄</span>
         <label>출발지 통화 ({fx.origin_currency})<input className="tb-input" type="text" inputMode="decimal" value={amount.side === "origin" ? amount.value : convert(amount.value, fx.one_dest_in_origin)} onChange={e => setAmount({side:"origin", value:e.target.value})} /></label>
       </div>
-      <div className="tb-fx-presets" role="group" aria-label="현지 지출 빠른 입력">{[10, 30, 50, 100].map(multiplier => {
-        const value = fx.unit * multiplier;
-        return <button type="button" key={value} className="tb-chip tb-fx-preset" aria-pressed={amount.side === "dest" && amount.value === String(value)}
-          onClick={() => {
-            trackEvent("fx_preset_click", { currency: fx.dest_currency, amount: value });
-            setAmount({side: "dest", value: String(value)});
-          }}>{fx.dest_symbol}{money.format(value)}</button>;
-      })}</div>
+      <div className="tb-fx-actions">
+        <div className="tb-fx-presets" role="group" aria-label="현지 지출 빠른 입력">{[10, 30, 50, 100].map(multiplier => {
+          const value = fx.unit * multiplier;
+          return <button type="button" key={value} className="tb-chip tb-fx-preset" aria-pressed={amount.side === "dest" && amount.value === String(value)}
+            onClick={() => {
+              trackEvent("fx_preset_click", { currency: fx.dest_currency, amount: value });
+              setAmount({side: "dest", value: String(value)});
+            }}>{fx.dest_symbol}{money.format(value)}</button>;
+        })}</div>
+        {fx.dest_currency !== fx.origin_currency && (
+          <a
+            href={`https://www.google.com/finance/quote/${encodeURIComponent(fx.dest_currency)}-${encodeURIComponent(fx.origin_currency)}?hl=ko`}
+            className="tb-link tb-fx-track"
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => trackEvent("fx_track_click", { from: fx.dest_currency, to: fx.origin_currency })}
+          >
+            환율 추적하기 ↗
+          </a>
+        )}
+      </div>
     </> : <p>환율을 확인할 수 없습니다.</p>}
   </section>;
 }
