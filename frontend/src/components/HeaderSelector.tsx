@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import type { DestinationCompact, OriginCountry } from "../types";
 import { formatSyncTimeKst, getWeatherMeta } from "../utils/time";
+import { cityHref, type FollowLink } from "../utils/routes";
 
 interface Props {
   origins: OriginCountry[];
@@ -21,7 +22,7 @@ interface Props {
   lastSyncAt: string | null;
   scheduleLabel: string;
   onSelectOrigin: (code: string) => void;
-  onSelectDest: (id: string) => void;
+  onNavigate: FollowLink;
   onToggleFavorite: (id: string) => void;
 }
 
@@ -36,7 +37,7 @@ export function HeaderSelector({
   lastSyncAt,
   scheduleLabel,
   onSelectOrigin,
-  onSelectDest,
+  onNavigate,
   onToggleFavorite,
 }: Props) {
   const [destModalOpen, setDestModalOpen] = useState(false);
@@ -233,10 +234,10 @@ export function HeaderSelector({
               const active = d.id === selectedDest;
               const fav = favorites.includes(d.id);
               return (
-                <button
+                <a
                   key={d.id}
-                  type="button"
-                  onClick={() => onSelectDest(d.id)}
+                  href={cityHref(d.id)}
+                  onClick={onNavigate}
                   className={`flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition ${
                     active
                       ? "bg-sky-600 text-white shadow-xs"
@@ -261,7 +262,7 @@ export function HeaderSelector({
                       {Math.round(d.temp)}°
                     </span>
                   )}
-                </button>
+                </a>
               );
             })}
             <button
@@ -350,59 +351,53 @@ export function HeaderSelector({
                   return (
                     <div
                       key={d.id}
-                      onClick={() => {
-                        onSelectDest(d.id);
-                        setDestModalOpen(false);
-                        setQuery("");
-                      }}
-                      className={`group flex cursor-pointer items-center justify-between rounded-2xl border p-3.5 transition ${
+                      className={`group flex items-center rounded-2xl border transition ${
                         active
                           ? "border-sky-500 bg-sky-50/70"
                           : "border-slate-200/80 bg-white hover:border-slate-300 hover:bg-slate-50"
                       }`}
                     >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <span className="text-2xl leading-none">{d.flag}</span>
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-1.5">
-                            <span className="truncate text-sm font-bold text-slate-900">
-                              {d.city_name_ko}
-                            </span>
-                            <span className="text-xs text-slate-400">{d.country_name_ko}</span>
-                          </div>
-                          <div className="mt-0.5 flex items-center gap-2 text-xs text-slate-500">
-                            <span>{d.region}</span>
-                            <span>·</span>
-                            <span>{d.currency_code}</span>
-                            <span>{d.safety_label}</span>
+                      <a
+                        href={cityHref(d.id)}
+                        onClick={(event) => {
+                          if (onNavigate(event)) {
+                            setDestModalOpen(false);
+                            setQuery("");
+                          }
+                        }}
+                        className="flex min-w-0 flex-1 items-center justify-between gap-2.5 rounded-xl p-3.5 pr-2"
+                      >
+                        <div className="flex min-w-0 items-center gap-3">
+                          <span className="text-2xl leading-none">{d.flag}</span>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5">
+                              <span className="truncate text-sm font-bold text-slate-900">{d.city_name_ko}</span>
+                              <span className="text-xs text-slate-400">{d.country_name_ko}</span>
+                            </div>
+                            <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-slate-500">
+                              <span>{d.region}</span>
+                              <span>·</span>
+                              <span>{d.currency_code}</span>
+                              <span>{d.safety_label}</span>
+                            </div>
                           </div>
                         </div>
-                      </div>
-
-                      <div className="flex items-center gap-2.5 shrink-0">
                         {d.temp !== null && (
-                          <div className="text-right">
-                            <span className="text-sm font-semibold tabular-nums text-slate-800">
-                              {wMeta.emoji} {Math.round(d.temp)}°
-                            </span>
-                          </div>
+                          <span className="shrink-0 text-sm font-semibold tabular-nums text-slate-800">
+                            {wMeta.emoji} {Math.round(d.temp)}°
+                          </span>
                         )}
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onToggleFavorite(d.id);
-                          }}
-                          className="rounded-lg p-1 text-slate-300 hover:bg-slate-200/60 hover:text-amber-500"
-                          title="즐겨찾기"
-                        >
-                          <Star
-                            className={`h-4 w-4 ${
-                              fav ? "fill-amber-400 text-amber-400" : ""
-                            }`}
-                          />
-                        </button>
-                      </div>
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => onToggleFavorite(d.id)}
+                        className="mr-3.5 shrink-0 rounded-lg p-1 text-slate-300 hover:bg-slate-200/60 hover:text-amber-500"
+                        title="즐겨찾기"
+                        aria-label={`${d.city_name_ko} 즐겨찾기`}
+                        aria-pressed={fav}
+                      >
+                        <Star className={`h-4 w-4 ${fav ? "fill-amber-400 text-amber-400" : ""}`} />
+                      </button>
                     </div>
                   );
                 })

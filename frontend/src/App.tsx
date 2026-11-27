@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Database, RefreshCw } from "lucide-react";
 import type { BootstrapResponse, TripBriefingResponse } from "./types";
 import { HeaderSelector } from "./components/HeaderSelector";
@@ -12,6 +12,8 @@ import { TravelGearCard } from "./components/TravelGearCard";
 import { AdSlotCard } from "./components/AdSlotCard";
 import { CoupangBottomBanner } from "./components/CoupangBottomBanner";
 import { formatSyncTimeKst } from "./utils/time";
+import { PolicyPage } from "./components/PolicyPage";
+import { applyPageMeta, cityAt, followLocalLink, isPolicyPath, POLICY_LINKS, type FollowLink } from "./utils/routes";
 
 const STORAGE_ORIGIN_KEY = "wingcraft_trip_origin";
 const STORAGE_DEST_KEY = "wingcraft_trip_dest";
@@ -37,92 +39,109 @@ function readFavorites(): string[] {
 }
 
 export default function App() {
-  const [originCode, setOriginCode] = useState<string>(() =>
-    readStorage(STORAGE_ORIGIN_KEY, "KR")
-  );
-  const [destId, setDestId] = useState<string>(() =>
-    readStorage(STORAGE_DEST_KEY, "jp-tokyo")
-  );
-  const [favorites, setFavorites] = useState<string[]>(() => readFavorites());
-
+  const [route, setRoute] = useState(() => new URL(window.location.href));
+  const pathname = route.pathname;
+  const queryOrigin = route.searchParams.get("from");
+  const [savedOrigin, setSavedOrigin] = useState(() => readStorage(STORAGE_ORIGIN_KEY, "KR"));
+  const [savedDest, setSavedDest] = useState(() => readStorage(STORAGE_DEST_KEY, "jp-tokyo"));
+  const [favorites, setFavorites] = useState(readFavorites);
   const [bootstrap, setBootstrap] = useState<BootstrapResponse | null>(null);
   const [briefing, setBriefing] = useState<TripBriefingResponse | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string | null>(null);
+  const [bootstrapError, setBootstrapError] = useState<string | null>(null);
+  const [tripError, setTripError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
-  const loadBootstrap = useCallback(async () => {
-    try {
-      const resp = await fetch("/api/bootstrap");
-      if (!resp.ok) throw new Error("초기 데이터를 불러오지 못했습니다.");
-      const data: BootstrapResponse = await resp.json();
-      setBootstrap(data);
+  const policyPath = isPolicyPath(pathname) ? pathname : null;
+  const isBriefing = !policyPath;
+  const explicitCity = cityAt(pathname);
+  const requestedOrigin = queryOrigin ?? savedOrigin;
+  const originCode = bootstrap?.origins.some((o) => o.code === requestedOrigin) ? requestedOrigin : "KR";
+  const destId = explicitCity ?? (bootstrap?.destinations.some((d) => d.id === savedDest) ? savedDest : "jp-tokyo");
+  const canLoadTrip = isBriefing && !!bootstrap;
+  // Do not display or apply metadata from the last city while its successor loads.
+  const currentBriefing = briefing?.destination.id === destId && briefing.origin.code === originCode ? briefing : null;
 
-      // Validate saved selections exist
-      if (!data.origins.some((o) => o.code === originCode) && data.origins[0]) {
-        setOriginCode(data.origins[0].code);
-      }
-      if (!data.destinations.some((d) => d.id === destId) && data.destinations[0]) {
-        setDestId(data.destinations[0].id);
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "네트워크 오류");
-    }
-  }, []);
-
-  const loadBriefing = useCallback(async (from: string, to: string) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const resp = await fetch(
-        `/api/trip?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`
-      );
-      if (!resp.ok) throw new Error("여행지 브리핑을 불러오지 못했습니다.");
-      const data: TripBriefingResponse = await resp.json();
-      setBriefing(data);
-      document.title = `${data.destination.city_name_ko} (${data.destination.country_name_ko}) 여행 브리핑 — Trip Briefing`;
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "불러오기 실패");
-    } finally {
-      setLoading(false);
-    }
+  useEffect(() => {
+    const onPopState = () => setRoute(new URL(window.location.href));
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
   }, []);
 
   useEffect(() => {
-    loadBootstrap();
-  }, [loadBootstrap]);
-
-  useEffect(() => {
-    loadBriefing(originCode, destId);
-  }, [originCode, destId, loadBriefing]);
-
-  // If DB was still populating on very first startup, auto-retry once after 4s
-  useEffect(() => {
-    if (briefing && !briefing.weather) {
-      const t = setTimeout(() => {
-        loadBootstrap();
-        loadBriefing(originCode, destId);
-      }, 4500);
-      return () => clearTimeout(t);
+    if (!isBriefing || bootstrap) return;
+    const controller = new AbortController();
+    setBootstrapError(null);
+    async function load() {
+      try {
+        const resp = await fetch("/api/bootstrap", { signal: controller.signal });
+        if (!resp.ok) throw new Error("초기 데이터를 불러오지 못했습니다.");
+        const data: BootstrapResponse = await resp.json();
+        if (!controller.signal.aborted) setBootstrap(data);
+      } catch (err) {
+        if (!controller.signal.aborted) setBootstrapError(err instanceof Error ? err.message : "네트워크 오류");
+      }
     }
-  }, [briefing, originCode, destId, loadBootstrap, loadBriefing]);
+    void load();
+    return () => controller.abort();
+  }, [isBriefing, bootstrap, attempt]);
+
+  useEffect(() => {
+    if (!canLoadTrip) return;
+    const controller = new AbortController();
+    let retry: ReturnType<typeof setTimeout> | undefined;
+    setTripError(null);
+    async function load(allowRetry: boolean) {
+      try {
+        const params = new URLSearchParams({ from: originCode, to: destId });
+        const resp = await fetch(`/api/trip?${params}`, { signal: controller.signal });
+        if (!resp.ok) throw new Error("여행지 브리핑을 불러오지 못했습니다.");
+        const data: TripBriefingResponse = await resp.json();
+        if (controller.signal.aborted) return;
+        setBriefing(data);
+        // Startup may have an empty weather table. Retry only once per selection.
+        if (!data.weather && allowRetry) retry = setTimeout(() => void load(false), 4500);
+      } catch (err) {
+        if (!controller.signal.aborted && allowRetry) setTripError(err instanceof Error ? err.message : "불러오기 실패");
+      }
+    }
+    void load(true);
+    return () => { controller.abort(); clearTimeout(retry); };
+  }, [canLoadTrip, originCode, destId, attempt]);
+
+  const meta = pathname === "/" ? bootstrap?.page_meta : currentBriefing?.page_meta;
+  useEffect(() => {
+    if (meta?.path === pathname) applyPageMeta(meta);
+  }, [pathname, meta]);
 
   const handleSelectOrigin = (code: string) => {
-    setOriginCode(code);
+    if (queryOrigin !== null) {
+      const next = new URL(window.location.href);
+      next.searchParams.delete("from");
+      window.history.replaceState(window.history.state, "", next);
+      setRoute(next);
+    }
+    setSavedOrigin(code);
     try {
       localStorage.setItem(STORAGE_ORIGIN_KEY, code);
     } catch {
-      // ignore
+      // Local storage can be unavailable.
     }
   };
 
-  const handleSelectDest = (id: string) => {
-    setDestId(id);
-    try {
-      localStorage.setItem(STORAGE_DEST_KEY, id);
-    } catch {
-      // ignore
+  const onNavigate: FollowLink = (event) => followLocalLink(event, (path) => {
+    const id = cityAt(path);
+    if (id) {
+      setSavedDest(id);
+      try { localStorage.setItem(STORAGE_DEST_KEY, id); } catch { /* optional storage */ }
     }
-  };
+    if (pathname !== path) {
+      const next = new URL(path, window.location.origin);
+      if (queryOrigin && cityAt(path)) next.searchParams.set("from", originCode);
+      window.history.pushState(null, "", next);
+      setRoute(next);
+      if (isPolicyPath(path) || policyPath) window.scrollTo(0, 0);
+    }
+  });
 
   const handleToggleFavorite = (id: string) => {
     setFavorites((prev) => {
@@ -136,30 +155,33 @@ export default function App() {
     });
   };
 
+  const error = bootstrapError ?? tripError;
+
   return (
     <div className="min-h-screen bg-[#F6F8FB] text-slate-900">
-      {bootstrap && (
+      {isBriefing && bootstrap && (
         <HeaderSelector
           origins={bootstrap.origins}
           destinations={bootstrap.destinations}
           selectedOrigin={originCode}
           selectedDest={destId}
           favorites={favorites}
-          lastSyncAt={bootstrap.sync.latest?.finished_at || briefing?.last_sync_at || null}
+          lastSyncAt={bootstrap.sync.latest?.finished_at || currentBriefing?.last_sync_at || null}
           scheduleLabel={bootstrap.sync.schedule_label}
           onSelectOrigin={handleSelectOrigin}
-          onSelectDest={handleSelectDest}
+          onNavigate={onNavigate}
           onToggleFavorite={handleToggleFavorite}
         />
       )}
 
+      {policyPath ? <PolicyPage key={policyPath} path={policyPath} onNavigate={onNavigate} /> : (
       <main className="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:px-6 sm:py-8">
         {error && (
           <div className="flex items-center justify-between rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
             <span>{error}</span>
             <button
               type="button"
-              onClick={() => loadBriefing(originCode, destId)}
+              onClick={() => setAttempt((count) => count + 1)}
               className="inline-flex items-center gap-1 rounded-lg bg-white px-3 py-1 text-xs font-semibold text-rose-700 shadow-2xs"
             >
               <RefreshCw className="h-3.5 w-3.5" />
@@ -168,7 +190,7 @@ export default function App() {
           </div>
         )}
 
-        {!briefing && loading ? (
+        {!currentBriefing && !error ? (
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
             {[0, 1, 2, 3].map((i) => (
               <div
@@ -178,24 +200,31 @@ export default function App() {
             ))}
           </div>
         ) : (
-          briefing && (
+          currentBriefing && (
             <>
               {/* Destination Hero Heading */}
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                  <div className="flex items-center gap-2 text-xs font-semibold text-sky-700">
-                    <span>{briefing.destination.region}</span>
+                  <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-sky-700">
+                    {explicitCity && (
+                      <nav aria-label="현재 위치" className="flex items-center gap-1">
+                        <a href="/" onClick={onNavigate} className="underline underline-offset-2">도시 목록</a>
+                        <span aria-hidden="true">/</span>
+                        <span aria-current="page">{currentBriefing.destination.city_name_ko}</span>
+                      </nav>
+                    )}
+                    <span>{currentBriefing.destination.region}</span>
                     <span>·</span>
-                    <span>{briefing.destination.country_name_en}</span>
+                    <span>{currentBriefing.destination.country_name_en}</span>
                     <span>·</span>
                     <span className="text-slate-400">내 설정 자동 저장됨</span>
                   </div>
                   <h1 className="mt-1 flex items-center gap-2.5 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-                    <span>{briefing.destination.flag}</span>
+                    <span>{currentBriefing.destination.flag}</span>
                     <span>
-                      {briefing.destination.country_name_ko}{" "}
+                      {currentBriefing.destination.country_name_ko}{" "}
                       <span className="text-slate-400 font-normal">/</span>{" "}
-                      {briefing.destination.city_name_ko}
+                      {currentBriefing.destination.city_name_ko}
                     </span>
                   </h1>
                 </div>
@@ -205,7 +234,7 @@ export default function App() {
                   <span>
                     DB 기준:{" "}
                     <strong className="text-slate-700">
-                      {formatSyncTimeKst(briefing.last_sync_at)}
+                      {formatSyncTimeKst(currentBriefing.last_sync_at)}
                     </strong>
                   </span>
                 </div>
@@ -214,12 +243,12 @@ export default function App() {
               {/* Row 1: Live Clock & Weather */}
               <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
                 <ClockCompareCard
-                  origin={briefing.origin}
-                  destination={briefing.destination}
+                  origin={currentBriefing.origin}
+                  destination={currentBriefing.destination}
                 />
                 <WeatherCard
-                  destination={briefing.destination}
-                  weather={briefing.weather}
+                  destination={currentBriefing.destination}
+                  weather={currentBriefing.weather}
                 />
               </div>
 
@@ -227,32 +256,32 @@ export default function App() {
               <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
                 <div className="lg:col-span-7">
                   <SafetyCard
-                    destination={briefing.destination}
-                    advisory={briefing.advisory}
+                    destination={currentBriefing.destination}
+                    advisory={currentBriefing.advisory}
                   />
                 </div>
                 <div className="lg:col-span-5">
-                  <CurrencyCard fx={briefing.fx} />
+                  <CurrencyCard fx={currentBriefing.fx} />
                 </div>
               </div>
 
               {/* Row 3: Practical Essentials Grid */}
               <PracticalInfoGrid
-                origin={briefing.origin}
-                destination={briefing.destination}
-                pinFit={briefing.pin_fit}
-                electricalFit={briefing.electrical_fit}
-                flight={briefing.flight_from_origin}
-                holidayState={briefing.holidays_state}
-                holidays={briefing.holidays}
+                origin={currentBriefing.origin}
+                destination={currentBriefing.destination}
+                pinFit={currentBriefing.pin_fit}
+                electricalFit={currentBriefing.electrical_fit}
+                flight={currentBriefing.flight_from_origin}
+                holidayState={currentBriefing.holidays_state}
+                holidays={currentBriefing.holidays}
               />
 
               {/* Row 4: Optional Individual Coupang Gear Cards (only shown when configured) */}
-              {briefing.recommended_gear.length > 0 && (
+              {currentBriefing.recommended_gear.length > 0 && (
                 <TravelGearCard
-                  destination={briefing.destination}
-                  items={briefing.recommended_gear}
-                  disclosure={briefing.coupang_disclosure}
+                  destination={currentBriefing.destination}
+                  items={currentBriefing.recommended_gear}
+                  disclosure={currentBriefing.coupang_disclosure}
                 />
               )}
 
@@ -260,9 +289,9 @@ export default function App() {
               <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
                 <div className="lg:col-span-7">
                   <ChecklistCard
-                    destination={briefing.destination}
-                    pinFit={briefing.pin_fit}
-                    electricalFit={briefing.electrical_fit}
+                    destination={currentBriefing.destination}
+                    pinFit={currentBriefing.pin_fit}
+                    electricalFit={currentBriefing.electrical_fit}
                   />
                 </div>
                 <div className="flex flex-col justify-between gap-4 lg:col-span-5">
@@ -291,10 +320,10 @@ export default function App() {
               </div>
 
               {/* Optional Travel Partners / AdSense */}
-              {(briefing.travel_partners.length > 0 ||
+              {(currentBriefing.travel_partners.length > 0 ||
                 (bootstrap?.ads.adsense_client && bootstrap?.ads.adsense_slot)) && (
                 <AdSlotCard
-                  partners={briefing.travel_partners}
+                  partners={currentBriefing.travel_partners}
                   adsenseClient={bootstrap?.ads.adsense_client}
                   adsenseSlot={bootstrap?.ads.adsense_slot}
                 />
@@ -306,6 +335,7 @@ export default function App() {
           )
         )}
       </main>
+      )}
 
       <footer className="mt-10 border-t border-slate-200/80 bg-white/70 py-7">
         <div className="mx-auto max-w-6xl space-y-2 px-4 text-center text-xs text-slate-400 sm:px-6">
@@ -316,7 +346,13 @@ export default function App() {
             데이터 출처: Open-Meteo(날씨·대기질), ExchangeRate-API(환율), US State Dept &
             외교부 해외안전여행(안전), Nager.Date(공휴일) · 매일 오전 자동 수집
           </p>
-          {bootstrap?.ads.coupang_disclosure && (
+          <nav aria-label="서비스 안내" className="flex flex-wrap justify-center gap-x-4 gap-y-2 text-slate-600">
+            {Object.entries(POLICY_LINKS).map(([path, label]) => (
+              <a key={path} href={path} onClick={onNavigate} aria-current={pathname === path ? "page" : undefined}
+                className="underline-offset-2 hover:underline aria-[current=page]:font-semibold">{label}</a>
+            ))}
+          </nav>
+          {isBriefing && bootstrap?.ads.coupang_disclosure && (
             <p className="pt-1 text-xs font-medium text-slate-500">
               {bootstrap.ads.coupang_disclosure}
             </p>

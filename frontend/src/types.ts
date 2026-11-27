@@ -177,7 +177,23 @@ export interface CoupangBannerConfig {
   height: number;
 }
 
+export interface PageMeta {
+  path: string;
+  title: string;
+  description: string;
+  canonical: string;
+  og_type: string;
+  schema: Record<string, unknown>;
+}
+
+export interface PolicyContent {
+  heading: string;
+  sections: { heading: string; text: string; links: [string, string][] }[];
+  page_meta: PageMeta;
+}
+
 export interface BootstrapResponse {
+  page_meta: PageMeta;
   origins: OriginCountry[];
   destinations: DestinationCompact[];
   sync: {
@@ -200,6 +216,7 @@ export interface BootstrapResponse {
 }
 
 export interface TripBriefingResponse {
+  page_meta: PageMeta;
   origin: OriginCountry;
   destination: DestinationDetail;
   plug_compatible: boolean;

@@ -14,10 +14,10 @@ from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.triggers.cron import CronTrigger
 from fastapi import FastAPI, Header, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import db
+from . import db, seo
 from .reliability import advisory_view, power_view
 from .seed_data import DESTINATION_MAP, DESTINATIONS, ORIGIN_COUNTRIES, ORIGIN_MAP
 from .sync_service import is_db_stale, sync_all_data
@@ -135,6 +135,7 @@ async def bootstrap(response: Response) -> dict[str, Any]:
         )
 
     return {
+        "page_meta": seo.home_meta(),
         "origins": ORIGIN_COUNTRIES,
         "destinations": destinations_compact,
         "sync": {
@@ -171,7 +172,7 @@ async def get_trip_briefing(
     advisory = {"country_code": code, "fetched_at": None, "us_level": None, "us_title": None,
                 "us_link": None, "us_updated_at": None, **(us or {}),
                 "us_state": "not_applicable" if code in ("US", "GU") else "available" if us and us["us_level"] else "unavailable",
-                **advisory_view(code, db.get_advisory_feeds(), bool(os.getenv("MOFA_API_KEY", "").strip()))}
+                **current_mofa(code)}
     holidays = db.get_holidays(dest["country_code"])
     fx_row = db.get_exchange_rates("USD")
     latest_sync = db.get_latest_sync_log()
@@ -241,6 +242,7 @@ async def get_trip_briefing(
     recommended_gear = [item for _, item in scored_gear[:6]]
 
     return {
+        "page_meta": seo.city_meta(dest),
         "origin": origin,
         "destination": {**dest, "plug_note": {
             "compatible": "핀 규격 일치. 전압과 주파수는 기기 라벨을 확인하세요.",
@@ -299,34 +301,67 @@ async def trigger_manual_sync(
     return result
 
 
-# Serve built frontend assets
-if STATIC_DIR.exists():
-    assets_dir = STATIC_DIR / "assets"
-    if assets_dir.exists():
-        app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="assets")
+def current_mofa(code: str) -> dict:
+    return advisory_view(code, db.get_advisory_feeds(), bool(os.getenv("MOFA_API_KEY", "").strip()))
 
 
-@app.api_route("/{full_path:path}", methods=["GET", "HEAD"], response_class=HTMLResponse)
-async def spa_fallback(full_path: str):
-    if full_path.startswith("api/"):
-        raise HTTPException(status_code=404, detail="API endpoint not found")
+@app.get("/api/policies/{slug}")
+async def get_policy(slug: str) -> dict:
+    if slug not in seo.POLICIES:
+        raise HTTPException(status_code=404, detail="Unknown policy")
+    return seo.policy_page(slug)
 
-    # Direct static file check (favicon, robots.txt, manifest, etc.)
-    candidate = (STATIC_DIR / full_path).resolve()
-    if (
-        full_path
-        and STATIC_DIR.exists()
-        and str(candidate).startswith(str(STATIC_DIR.resolve()))
-        and candidate.is_file()
-    ):
-        return FileResponse(candidate)
 
-    index_file = STATIC_DIR / "index.html"
-    if not index_file.exists():
-        return HTMLResponse(
-            "<h1>Trip Briefing Backend Running</h1><p>Frontend build not found.</p>",
-            status_code=200,
-        )
+@app.api_route("/sitemap.xml", methods=["GET", "HEAD"], include_in_schema=False)
+async def sitemap() -> Response:
+    return Response(seo.sitemap_xml(), media_type="application/xml")
 
-    html = index_file.read_text(encoding="utf-8")
-    return HTMLResponse(content=html)
+
+@app.api_route("/robots.txt", methods=["GET", "HEAD"], include_in_schema=False)
+async def robots() -> PlainTextResponse:
+    return PlainTextResponse(f"User-agent: *\nAllow: /\n\nSitemap: {seo.public_base_url()}/sitemap.xml\n")
+
+
+@app.api_route("/llms.txt", methods=["GET", "HEAD"], include_in_schema=False)
+async def llms() -> PlainTextResponse:
+    return PlainTextResponse(seo.llms_text())
+
+
+@app.api_route("/ads.txt", methods=["GET", "HEAD"], include_in_schema=False)
+async def ads_txt() -> PlainTextResponse:
+    content = os.getenv("ADS_TXT_CONTENT", "")
+    return PlainTextResponse(content) if content.strip() else PlainTextResponse("Not found\n", status_code=404)
+
+
+@app.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)
+def home_document() -> HTMLResponse:
+    return HTMLResponse(seo.render_html(STATIC_DIR, seo.home_meta(), seo.home_body()))
+
+
+@app.api_route("/city/{dest_id}", methods=["GET", "HEAD"], include_in_schema=False)
+@app.api_route("/city/{dest_id}/", methods=["GET", "HEAD"], include_in_schema=False)
+def city_document(dest_id: str, request: Request) -> Response:
+    dest = DESTINATION_MAP.get(dest_id.lower())
+    if dest is None:
+        raise HTTPException(status_code=404, detail="Unknown destination")
+    canonical_path = seo.city_path(dest)
+    if request.url.path != canonical_path:
+        query = f"?{request.url.query}" if request.url.query else ""
+        return RedirectResponse(canonical_path + query, status_code=301)
+    origin = ORIGIN_MAP.get(request.query_params.get("from"), ORIGIN_MAP["KR"])
+    body = seo.city_body(dest, current_mofa(dest["country_code"]), origin)
+    return HTMLResponse(seo.render_html(STATIC_DIR, seo.city_meta(dest), body))
+
+
+def policy_document(request: Request) -> HTMLResponse:
+    page = seo.policy_page(request.url.path.lstrip("/"))
+    return HTMLResponse(seo.render_html(STATIC_DIR, page["page_meta"], seo.policy_body(page)))
+
+
+for slug in seo.POLICIES:
+    app.add_api_route(f"/{slug}", policy_document, methods=["GET", "HEAD"], include_in_schema=False)
+
+# Only registered documents and built assets are public, not an arbitrary SPA fallback.
+assets_dir = STATIC_DIR / "assets"
+if assets_dir.is_dir():
+    app.mount("/assets", StaticFiles(directory=assets_dir), name="assets")
