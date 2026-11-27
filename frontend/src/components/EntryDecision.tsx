@@ -19,8 +19,8 @@ export function EntryDecision({trip, origins, destinations, passport, onPassport
   // The current API has editorial reference text, not verified itinerary verdicts
   // or reviewed action URLs. Do not infer a verdict or reuse an application URL.
   return <section aria-labelledby="tb-entry-heading">
-    <h3 className="tb-sub" id="tb-entry-heading">입국 조건</h3>
-    <p>출발지와 도착지, 여권 발급국을 각각 선택하세요. 여권 번호는 필요하지 않습니다.</p>
+    <h3 className="sr-only" id="tb-entry-heading">입국 조건</h3>
+    <p>출발지·도착지·여권 발급국을 각각 선택하세요.</p>
     <div className="tb-conditions">
       <label>출발지<select className="tb-field" value={trip.origin.code} onChange={e => onOrigin(e.target.value)}>{origins.map(o => <option key={o.code} value={o.code}>{o.name_ko}</option>)}</select></label>
       <label>도착지<select className="tb-field" value={d.id} onChange={e => onDestination(e.target.value)}>{destinations.map(city => <option key={city.id} value={city.id}>{city.city_name_ko}</option>)}</select></label>

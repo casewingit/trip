@@ -87,7 +87,7 @@ export function PackingSection({ destination, pinFit, electricalFit, gear, discl
     setText("");
   };
   return <section aria-labelledby="tb-check-heading">
-    <div className="tb-inline-between"><h3 className="tb-sub" id="tb-check-heading">출국 체크리스트</h3><span className="tb-label">{items.filter(it => it.checked).length}/{items.length} 준비 완료</span></div>
+    <div className="tb-inline-between"><h2 className="tb-sub" id="tb-check-heading">출국 체크리스트</h2><span className="tb-label">{items.filter(it => it.checked).length}/{items.length} 준비 완료</span></div>
     <p>준비한 항목에 체크하세요. 상품은 아직 준비하지 않은 항목에서 추천을 선택할 때만 보입니다.</p>
     <ul className="tb-checklist">{items.map(item => <li key={item.id}>
       <label><input type="checkbox" checked={item.checked} onChange={() => toggle(item)} /><span>{item.label}</span></label>
@@ -95,7 +95,7 @@ export function PackingSection({ destination, pinFit, electricalFit, gear, discl
     </li>)}</ul>
     {recs.length > 0 && <aside className="tb-soft tb-commerce" aria-label="선택한 준비물의 제휴 추천">
       <p className="tb-label" data-disclosure>{disclosure || FALLBACK_DISCLOSURE}</p>
-      <ul>{recs.map(item => <li key={item.id}><h4>{item.name}</h4>
+      <ul>{recs.map(item => <li key={item.id}><h3>{item.name}</h3>
         <p>{item.tags.includes("adapter") ? "선택한 플러그 규격에 맞는지 확인하세요. 핀 어댑터는 변압기가 아닙니다." : item.tags.includes("water_filter") ? "샤워용 필터입니다. 식수 기준은 현지 안내를 따르세요." : "이동 중 휴대품을 정리할 때 쓰는 물품입니다. 수납 규격을 확인하세요."}</p>
         <a href={item.url} className="tb-link" target="_blank" rel="sponsored noopener noreferrer">쿠팡에서 상품 확인 ↗</a>
       </li>)}</ul>

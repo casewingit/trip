@@ -1,19 +1,25 @@
 import { useRef, useState } from "react";
-import { Search, Star, X } from "lucide-react";
-import type { DestinationCompact } from "../types";
+import { PanelsTopLeft, Search, Star, X } from "lucide-react";
+import type { BootstrapResponse, DestinationCompact } from "../types";
 import { BRAND_TAGLINE } from "../config/brand";
 import { cityHref, type FollowLink } from "../utils/routes";
 import { BrandMark } from "./BrandMark";
+import { formatSyncTimeKst } from "../utils/time";
 
 interface Props {
   destinations: DestinationCompact[];
+  origins: BootstrapResponse["origins"];
+  originCode: string;
+  sync?: BootstrapResponse["sync"];
   selectedDest: string;
+  onOrigin: (code: string) => void;
+  onConfigure: () => void;
   favorites: string[];
   onNavigate: FollowLink;
   onToggleFavorite: (id: string) => void;
 }
 
-export function HeaderSelector({ destinations, selectedDest, favorites, onNavigate, onToggleFavorite }: Props) {
+export function HeaderSelector({ destinations, origins, originCode, sync, selectedDest, favorites, onNavigate, onToggleFavorite, onOrigin, onConfigure }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
@@ -23,20 +29,38 @@ export function HeaderSelector({ destinations, selectedDest, favorites, onNaviga
     [d.city_name_ko, d.city_name_en, d.country_name_ko, d.country_name_en, d.region].some(name => name.toLowerCase().includes(term)))
     .sort((a, b) => Number(favorites.includes(b.id)) - Number(favorites.includes(a.id)) || Number(b.popular) - Number(a.popular));
   const current = destinations.find(d => d.id === selectedDest);
-  const quick = [...destinations].sort((a, b) => Number(favorites.includes(b.id)) - Number(favorites.includes(a.id)) || Number(b.popular) - Number(a.popular)).slice(0, 2);
+  const rank = (id: string) => id === selectedDest ? -1 : favorites.includes(id) ? favorites.indexOf(id) : favorites.length;
+  const quick = [...destinations].filter(d => d.id === selectedDest || favorites.includes(d.id) || d.popular)
+    .sort((a, b) => rank(a.id) - rank(b.id));
+  const last = sync?.latest?.finished_at;
   const close = () => dialog.current?.close();
+  const open = () => {dialog.current?.showModal();input.current?.focus();};
   return (
     <header className="tb-header">
-      <div className="tb-wrap tb-header-bar">
-        <BrandMark onNavigate={onNavigate} />
-        <div className="tb-header-tools">
-          <span className="tb-header-tagline">{BRAND_TAGLINE}</span>
-          {current && <nav className="tb-quick" aria-label="빠른 도시 이동">{quick.map(d =>
-            <a key={d.id} href={cityHref(d.id)} onClick={onNavigate} aria-current={d.id === selectedDest ? "page" : undefined}>{d.city_name_ko}</a>)}</nav>}
-          {current && <button type="button" className="tb-search" aria-haspopup="dialog" onClick={() => {
-            dialog.current?.showModal(); input.current?.focus();
-          }}><Search size={17} aria-hidden="true" /> <span>도시 찾기</span></button>}
+      <div className="tb-wrap">
+        <div className="tb-header-bar">
+          <BrandMark onNavigate={onNavigate} />
+          {current ? <>
+            <div className="tb-journey" role="group" aria-label="여행지 설정">
+              <select className="tb-field" aria-label="출발국" value={originCode} onChange={event => onOrigin(event.target.value)}>
+                {origins.map(origin => <option key={origin.code} value={origin.code}>{origin.name_ko}</option>)}
+              </select>
+              <span aria-hidden="true" className="tb-label">→</span>
+              <button type="button" className="tb-search" aria-label={`도시 선택 · ${current.city_name_ko}`} aria-haspopup="dialog" onClick={open}><Search size={16} aria-hidden="true" />{current.city_name_ko}</button>
+              <button type="button" className="tb-icon" aria-label={`${current.city_name_ko} 즐겨찾기`} aria-pressed={favorites.includes(current.id)} onClick={() => onToggleFavorite(current.id)}>
+                <Star size={18} fill={favorites.includes(current.id) ? "currentColor" : "none"} aria-hidden="true" />
+              </button>
+            </div>
+            <button type="button" className="tb-search tb-configure" aria-haspopup="dialog" onClick={onConfigure}><PanelsTopLeft size={17} aria-hidden="true" />화면 구성</button>
+          </> : <span className="tb-header-tagline">{BRAND_TAGLINE}</span>}
         </div>
+        {current && <div className="tb-header-status">
+          <nav className="tb-quick" aria-label="인기·즐겨찾기 도시">{quick.map(d =>
+            <a key={d.id} className="tb-chip" href={cityHref(d.id)} onClick={onNavigate} aria-current={d.id === selectedDest ? "page" : undefined}>
+              {d.city_name_ko}{typeof d.temp === "number" && Number.isFinite(d.temp) && <span>{Math.round(d.temp)}°</span>}
+            </a>)}</nav>
+          {sync && <p className="tb-label tb-sync">{sync.schedule_label} · {last ? `최근 ${formatSyncTimeKst(last).replace(/ KST$/, "")}${sync.latest?.status === "partial" ? " (일부)" : ""}` : "최근 수집 기록 없음"}</p>}
+        </div>}
       </div>
       {current && <dialog ref={dialog} className="tb-directory" aria-labelledby="tb-directory-title" onClose={() => {setQuery("");setOnlyFavorites(false);}} onClick={event => {if(event.target === dialog.current) close();}}>
         <div className="tb-directory-inner">

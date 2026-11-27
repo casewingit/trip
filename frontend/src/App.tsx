@@ -1,15 +1,19 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState, type MouseEvent, type ReactNode } from "react";
+import { AlertTriangle } from "lucide-react";
 import type { BootstrapResponse, TripBriefingResponse } from "./types";
 import { HeaderSelector } from "./components/HeaderSelector";
-import { BriefSection, BriefingCover } from "./components/BriefingCover";
+import { ClockModule } from "./components/ClockModule";
+import { LayoutEditorModal } from "./components/LayoutEditorModal";
 import { EntryDecision } from "./components/EntryDecision";
-import { CurrencyExchange, LocalEssentials, LocalWeather, SafetyBrief } from "./components/TravelConditions";
+import { CurrencyExchange, LocalEssentials, LocalHolidays, LocalWeather, MOFA, SafetyBrief } from "./components/TravelConditions";
 import { PackingSection } from "./components/PackingSection";
 import { ReservedAd } from "./components/ReservedAd";
 import { BrandMark } from "./components/BrandMark";
 import { BRAND_DOMAIN, BRAND_TAGLINE } from "./config/brand";
 import { PolicyPage } from "./components/PolicyPage";
 import { applyPageMeta, cityAt, cityHref, followLocalLink, isPolicyPath, POLICY_LINKS, type FollowLink } from "./utils/routes";
+
+import { DEFAULT_ORDER, readLayout, saveLayout, type ModuleId } from "./utils/layout";
 
 const STORAGE_ORIGIN_KEY = "wingcraft_trip_origin";
 const STORAGE_DEST_KEY = "wingcraft_trip_dest";
@@ -35,6 +39,9 @@ function readFavorites(): string[] {
 }
 
 export default function App() {
+  const [layout, setLayout] = useState(readLayout);
+  const [editing, setEditing] = useState(false);
+  const [safetyOverride, setSafetyOverride] = useState<string | null>(null);
   const [route, setRoute] = useState(() => new URL(window.location.href));
   const pathname = route.pathname;
   const queryOrigin = route.searchParams.get("from");
@@ -59,7 +66,7 @@ export default function App() {
   const currentBriefing = briefing?.destination.id === destId && briefing.origin.code === originCode ? briefing : null;
 
   useEffect(() => {
-    const onPopState = () => {setFocusRequest(null);setRoute(new URL(window.location.href));};
+    const onPopState = () => {setFocusRequest(null);setSafetyOverride(null);setEditing(false);setRoute(new URL(window.location.href));};
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
@@ -110,8 +117,8 @@ export default function App() {
     if (meta?.path === pathname) applyPageMeta(meta);
   }, [pathname, meta]);
 
-  const handleSelectOrigin = (code: string) => {
-    setFocusRequest("entry");
+  const handleSelectOrigin = (code: string, keepSection = false) => {
+    if (keepSection) setFocusRequest("entry");
     if (queryOrigin !== null) {
       const next = new URL(window.location.href);
       next.searchParams.delete("from");
@@ -133,6 +140,7 @@ export default function App() {
       try { localStorage.setItem(STORAGE_DEST_KEY, id); } catch { /* optional storage */ }
     }
     if (pathname === path) return;
+    setSafetyOverride(null);
     const next = new URL(path, window.location.origin);
     if (queryOrigin && id) next.searchParams.set("from", originCode);
     window.history.pushState(null, "", next);
@@ -144,11 +152,12 @@ export default function App() {
     }
   };
   const onNavigate: FollowLink = (event) => followLocalLink(event, path => navigate(path));
-  const [focusRequest, setFocusRequest] = useState<"title" | "entry" | null>(null);
+  const [focusRequest, setFocusRequest] = useState<"title" | "entry" | "safety" | null>(null);
   useEffect(() => {
     if (!focusRequest || (!policyPath && !currentBriefing)) return;
-    const target = document.querySelector<HTMLElement>(focusRequest === "entry" ? "#entry select" : "main h1");
+    const target = document.querySelector<HTMLElement>(focusRequest === "entry" ? "#entry select" : focusRequest === "safety" ? "#safety" : "main h1");
     target?.focus();
+    if (focusRequest === "safety") target?.scrollIntoView({block: "start"});
     setFocusRequest(null);
   }, [policyPath, currentBriefing, focusRequest]);
 
@@ -165,35 +174,77 @@ export default function App() {
   };
 
   const error = bootstrapError ?? tripError;
+  const citySchema = currentBriefing?.page_meta.schema["@graph"];
+  const cityRevision = Array.isArray(citySchema) && typeof citySchema[0]?.dateModified === "string" ? citySchema[0].dateModified : null;
+  const advisory = currentBriefing?.advisory;
+  const high = advisory?.mofa_state === "available" && (advisory.mofa_level === 3 || advisory.mofa_level === 4);
+  const regionalLevels = advisory?.mofa_state === "regional" && advisory.mofa_feed.state === "available"
+    ? [3, 4].filter(level => advisory.mofa_feed.records.some(record => String(record.alarm_lvl) === String(level))) : [];
+  const regionalLabel = regionalLevels.map(level => level === 3 ? "출국권고" : "여행금지").join("·");
+  const visible = layout.order.filter(id => !layout.hidden.includes(id) || (id === "entry_safety" && safetyOverride === destId));
+  const isDefaultOrder = visible.length === DEFAULT_ORDER.length && visible.every((id, i) => id === DEFAULT_ORDER[i]);
+  const hiddenCount = layout.order.length - visible.length;
+  const openSafety = (event: MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    setSafetyOverride(destId);
+    setFocusRequest("safety");
+  };
+  const modules: Record<ModuleId, ReactNode> | null = currentBriefing && bootstrap ? {
+    clock: <ClockModule key={`${destId}/${originCode}`} origin={currentBriefing.origin} destination={currentBriefing.destination} />,
+    weather: <LocalWeather key={destId} weather={currentBriefing.weather} destination={currentBriefing.destination} />,
+    currency: <CurrencyExchange key={`${destId}/${originCode}`} fx={currentBriefing.fx} />,
+    entry_safety: <section id="entry" aria-labelledby="tb-entry-safety-title">
+      <h2 className="tb-sub" id="tb-entry-safety-title">입국 조건과 여행경보</h2>
+      <EntryDecision trip={currentBriefing} origins={bootstrap.origins} destinations={bootstrap.destinations} passport={passport}
+        onPassport={setPassport} onOrigin={code => handleSelectOrigin(code, true)} onDestination={id => navigate(cityHref(id), true)} />
+      <SafetyBrief trip={currentBriefing} />
+    </section>,
+    holidays: <LocalHolidays trip={currentBriefing} />,
+    living: <LocalEssentials trip={currentBriefing} />,
+    packing: <PackingSection key={`${destId}/${originCode}`} destination={currentBriefing.destination} pinFit={currentBriefing.pin_fit}
+      electricalFit={currentBriefing.electrical_fit} gear={currentBriefing.recommended_gear} disclosure={currentBriefing.coupang_disclosure} />,
+  } : null;
 
   return <div className="tb-book">
-    <HeaderSelector destinations={isBriefing ? bootstrap?.destinations ?? [] : []}
+    <HeaderSelector destinations={isBriefing ? bootstrap?.destinations ?? [] : []} origins={bootstrap?.origins ?? []}
+      originCode={originCode} onOrigin={handleSelectOrigin} sync={bootstrap?.sync} onConfigure={() => setEditing(true)}
       selectedDest={destId} favorites={favorites} onNavigate={onNavigate} onToggleFavorite={handleToggleFavorite} />
     {policyPath ? <PolicyPage key={policyPath} path={policyPath} onNavigate={onNavigate} /> : <main className="tb-wrap" id="tb-main">
       {error && <div className="tb-soft tb-load" role="alert"><p>{error}</p><button type="button" className="tb-action" onClick={() => setAttempt(count => count + 1)}>다시 시도</button></div>}
       {!currentBriefing && !error && <p className="tb-load tb-label" role="status">여행 브리핑을 불러오는 중입니다.</p>}
-      {currentBriefing && bootstrap && <>
-        <BriefingCover trip={currentBriefing} explicitCity={!!explicitCity} onNavigate={onNavigate} />
-        <BriefSection id="entry" chapter="01 / 출국 전" title="조건과 안전">
-          <EntryDecision trip={currentBriefing} origins={bootstrap.origins} destinations={bootstrap.destinations} passport={passport}
-            onPassport={setPassport} onOrigin={handleSelectOrigin} onDestination={id => navigate(cityHref(id), true)} />
-          <SafetyBrief trip={currentBriefing} />
-        </BriefSection>
-        <BriefSection id="local" chapter="02 / 현지에서" title="날씨와 생활">
-          <LocalWeather weather={currentBriefing.weather} destination={currentBriefing.destination} />
-          <CurrencyExchange key={`${destId}/${originCode}`} fx={currentBriefing.fx} />
-          <LocalEssentials trip={currentBriefing} />
-        </BriefSection>
-        <BriefSection id="packing" chapter={`03 / ${BRAND_TAGLINE}`} title="준비물 챙기기">
-          <PackingSection key={`${destId}/${originCode}`} destination={currentBriefing.destination} pinFit={currentBriefing.pin_fit}
-            electricalFit={currentBriefing.electrical_fit} gear={currentBriefing.recommended_gear} disclosure={currentBriefing.coupang_disclosure} />
-        </BriefSection>
-        <aside className="tb-sources-note tb-prose" aria-label="브리핑 이용 안내">
-          <h2 className="tb-sub">출발 전 한 번 더 확인하세요</h2>
-          <p>원문의 발효일과 이 수첩의 검수·수집 시각은 다를 수 있습니다. <a href="/sources" onClick={onNavigate} className="tb-link">데이터 출처와 갱신 기준</a>을 확인하세요.</p>
+      {currentBriefing && bootstrap && modules && <>
+        {(high || regionalLabel) && <aside className="tb-alert" aria-label="여행 안전 경보">
+          <AlertTriangle size={19} aria-hidden="true" />
+          <p><strong>{high ? advisory.mofa_label : `일부 지역 ${regionalLabel} · 적용 범위 확인`}</strong><span> · {currentBriefing.destination.country_name_ko}</span></p>
+          <div><a href="#safety" onClick={openSafety}>안전 모듈 보기</a><a href={MOFA}>외교부 0404 원문 ↗</a></div>
+        </aside>}
+        <div className="tb-cover">
+          <div className="tb-cover-title">
+            <p className="tb-kicker">{currentBriefing.destination.country_name_ko} 편</p>
+            <h1 className="tb-title" tabIndex={-1}>{currentBriefing.destination.city_name_ko} 여행 준비</h1>
+          </div>
+          <div className="tb-cover-description">
+            <p>{currentBriefing.origin.city_ko} 출발 기준 · 현지 시간부터 입국 조건까지</p>
+            <a href="/sources" onClick={onNavigate} className="tb-link">{cityRevision ? <>문서 기준 {cityRevision} · 출처</> : "자료 출처·기준일"}</a>
+            <div className="tb-module-jumps" role="group" aria-label="자주 찾는 도구">
+              {visible.includes("currency") && <a href="#module-currency">환율 계산 ↓</a>}
+              {visible.includes("holidays") && <a href="#module-holidays">공휴일 ↓</a>}
+            </div>
+          </div>
+        </div>
+        <div className="tb-module-grid" data-default-order={isDefaultOrder || undefined} aria-label="여행 도구">{visible.map((id, index) => <Fragment key={id}>
+          <div className={`tb-module${id === "clock" ? " tb-module-clock" : ""}`} id={`module-${id}`} data-module={id}>{modules[id]}</div>
+          {!editing && visible.length > index + 1 && (index === 1 || index === 3) &&
+            <ReservedAd client={bootstrap.ads.adsense_client} slot={bootstrap.ads.adsense_slot} />}
+        </Fragment>)}</div>
+        <aside className="tb-sources-note" aria-label="브리핑 이용 안내">
+          {hiddenCount > 0 && <p className="tb-label">숨긴 모듈 {hiddenCount}개 · <button type="button" className="tb-link" aria-haspopup="dialog" onClick={() => setEditing(true)}>화면 구성에서 다시 켜기</button></p>}
+          <p className="tb-label">원문의 발효일과 검수·수집 시각은 다를 수 있습니다. <a href="/sources" onClick={onNavigate} className="tb-link">데이터 출처와 갱신 기준</a></p>
         </aside>
-        <ReservedAd client={bootstrap.ads.adsense_client} slot={bootstrap.ads.adsense_slot} />
       </>}
+      {editing && <LayoutEditorModal layout={layout} onClose={() => setEditing(false)} onSave={next => {
+        setSafetyOverride(null);setLayout(saveLayout(next));
+      }} />}
     </main>}
     <footer className="tb-footer"><div className={policyPath ? "document-shell tb-footer-grid" : "tb-wrap tb-footer-grid"}>
       <div><BrandMark onNavigate={onNavigate} /><p className="tb-label">{BRAND_TAGLINE} · {BRAND_DOMAIN}</p></div>
