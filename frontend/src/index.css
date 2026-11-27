@@ -51,10 +51,11 @@ input[type=checkbox]{accent-color:var(--tb-brand)}
 .tb-times {background:var(--tb-ink);color:var(--tb-paper)}
 .tb-times .tb-label,.tb-times small {color:var(--tb-wash)}
 .tb-times dl {margin:16px 0}
-.tb-time-row {display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px solid var(--tb-muted)}
+.tb-time-row {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px solid var(--tb-muted)}
 .tb-time-row small {display:block;font-size:12px;line-height:1.4}
 @media(min-width:1200px){.tb-time-row small {display:inline;margin-left:6px}}
-.tb-times dd {flex:none;font:var(--tb-clock);font-variant-numeric:tabular-nums;text-align:right}
+.tb-times dd {flex:none;display:inline-flex;align-items:center;gap:10px;font:var(--tb-clock);font-variant-numeric:tabular-nums;text-align:right}
+.tb-tod-icon {flex:none;display:block}
 .tb-colon {opacity:.48}
 .tb-times summary {font:var(--tb-label)}
 .tb-times details p {font:var(--tb-label);color:var(--tb-wash);margin-top:8px}
@@ -176,6 +177,7 @@ input[type=checkbox]{accent-color:var(--tb-brand)}
 .tb-module {min-width:0;border-radius:var(--tb-card);background:var(--tb-wash);padding:32px 36px;scroll-margin-top:16px}
 .tb-module .tb-sub {line-height:1.45}
 .tb-module h2 + *, .tb-module .tb-inline-between + * {margin-top:12px}
+.tb-module .tb-inline-between > h2 + * {margin-top:0}
 .tb-module :is(.tb-decision,.tb-commerce) {background:var(--tb-paper)}
 .tb-module-clock {padding:0;background:var(--tb-ink)}
 .tb-times {padding:32px 36px}
@@ -333,6 +335,6 @@ body:has(.tb-layout-editor[open],.tb-directory[open]) {overflow:hidden}
 
 @media (min-width:1024px) {
   .tb-module-grid[data-default-order] {align-items:stretch}
-  .tb-module-grid[data-default-order] > :is([data-module=living],[data-module=packing],[data-module=guide]) {align-self:start}
+  .tb-module-grid[data-default-order] > :is([data-module=currency],[data-module=living],[data-module=packing],[data-module=guide]) {align-self:start}
 }
 @media (max-width:367px) {.tb-ad {display:none}}

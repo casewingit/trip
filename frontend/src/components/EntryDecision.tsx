@@ -24,7 +24,7 @@ export function EntryDecision({trip, origins, destinations, passport, onPassport
       <label>출발지<select className="tb-field" value={trip.origin.code} onChange={e => onOrigin(e.target.value)}>{origins.map(o => <option key={o.code} value={o.code}>{o.name_ko}</option>)}</select></label>
       <label>도착지<select className="tb-field" value={d.id} onChange={e => onDestination(e.target.value)}>{destinations.map(city => <option key={city.id} value={city.id}>{city.city_name_ko}</option>)}</select></label>
       <label>여권 발급국<select className="tb-field" value={passport} onChange={e => onPassport(e.target.value)}>
-        <option value="">대한민국 (기본 참고)</option><option value="KR">대한민국</option><option value="US">미국</option><option value="JP">일본</option><option value="GB">영국</option><option value="TW">대만</option><option value="OTHER">그 밖의 국가/지역</option>
+        <option value="">대한민국 (기본)</option><option value="KR">대한민국</option><option value="US">미국</option><option value="JP">일본</option><option value="GB">영국</option><option value="TW">대만</option><option value="OTHER">그 밖의 국가/지역</option>
       </select></label>
     </div>
     <div className="tb-soft tb-decision">

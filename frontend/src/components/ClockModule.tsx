@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { TripBriefingResponse } from "../types";
 import { formatTimeInZone, getOffsetMinutes } from "../utils/time";
+import { TimeOfDayIcon } from "./WeatherIcon";
 
 const pad = (number: number) => String(number).padStart(2, "0");
 const wrapClock = (minutes: number) => ((minutes % 1440) + 1440) % 1440;
@@ -30,7 +31,7 @@ export function ClockModule({ origin, destination }: Pick<TripBriefingResponse, 
     <div className="tb-inline-between tb-clock-heading"><h2 id="tb-clock-title" className="tb-sub">두 도시 시계</h2><span className="tb-label">{delta}</span></div>
     <dl>{cities.map((city, i) => <div className="tb-time-row" key={city.zone + i}>
       <dt>{city.name} <small>{clocks[i]?.dateStr ?? "날짜 확인 불가"}</small></dt>
-      <dd>{clocks[i] ? <time dateTime={now.toISOString()}>{clocks[i].time.slice(0, 2)}<span className="tb-colon">:</span>{clocks[i].time.slice(3)}</time> : "—"}</dd>
+      <dd>{clocks[i] ? <><time dateTime={now.toISOString()}>{clocks[i].time.slice(0, 2)}<span className="tb-colon">:</span>{clocks[i].time.slice(3)}</time><TimeOfDayIcon hour={clocks[i].hour24} size={22} /></> : "—"}</dd>
     </div>)}</dl>
     {diff !== null && <details className="tb-clock-details" onToggle={event => setCompare(event.currentTarget.open)}><summary>24시간 비교</summary>
       {compare && <div className="tb-hour-compare">

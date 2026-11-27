@@ -295,3 +295,114 @@ export function WeatherIcon({ code, size = 32 }: { code?: number | null; size?: 
     </svg>
   );
 }
+
+type DayPhase = "dawn" | "day" | "dusk" | "night";
+
+function classifyHour(hour: number): { phase: DayPhase; label: string } {
+  if (hour >= 6 && hour < 9) return { phase: "dawn", label: "아침" };
+  if (hour >= 9 && hour < 17) return { phase: "day", label: "낮" };
+  if (hour >= 17 && hour < 20) return { phase: "dusk", label: "저녁" };
+  return { phase: "night", label: "밤" };
+}
+
+export function TimeOfDayIcon({ hour, size = 22 }: { hour?: number | null; size?: number }) {
+  const uid = useId().replace(/:/g, "");
+  if (hour == null) return null;
+  const { phase, label } = classifyHour(hour);
+  const sunId = `${uid}_tod_sun`;
+  const duskId = `${uid}_tod_dusk`;
+  const moonId = `${uid}_tod_moon`;
+
+  return (
+    <svg
+      className="tb-tod-icon"
+      width={size}
+      height={size}
+      viewBox="0 0 64 64"
+      role="img"
+      aria-label={label}
+      focusable="false"
+    >
+      <title>{label}</title>
+      {phase === "day" && (
+        <>
+          <defs>
+            <radialGradient id={sunId} cx="38%" cy="32%" r="68%">
+              <stop offset="0%" stopColor="#FFE066" />
+              <stop offset="55%" stopColor="#FFB800" />
+              <stop offset="100%" stopColor="#F59E0B" />
+            </radialGradient>
+          </defs>
+          <circle cx="32" cy="32" r="14.5" fill={`url(#${sunId})`} />
+          <g stroke="#FBBF24" strokeWidth="3.4" strokeLinecap="round">
+            <line x1="32" y1="8" x2="32" y2="12.5" />
+            <line x1="32" y1="51.5" x2="32" y2="56" />
+            <line x1="8" y1="32" x2="12.5" y2="32" />
+            <line x1="51.5" y1="32" x2="56" y2="32" />
+            <line x1="15" y1="15" x2="18.2" y2="18.2" />
+            <line x1="45.8" y1="45.8" x2="49" y2="49" />
+            <line x1="49" y1="15" x2="45.8" y2="18.2" />
+            <line x1="18.2" y1="45.8" x2="15" y2="49" />
+          </g>
+        </>
+      )}
+
+      {phase === "dawn" && (
+        <>
+          <defs>
+            <linearGradient id={sunId} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#FFE066" />
+              <stop offset="100%" stopColor="#FB923C" />
+            </linearGradient>
+          </defs>
+          <path d="M18 42a14 14 0 0128 0z" fill={`url(#${sunId})`} />
+          <g stroke="#FCD34D" strokeWidth="3" strokeLinecap="round">
+            <line x1="32" y1="14" x2="32" y2="20" />
+            <line x1="17" y1="22" x2="21" y2="26" />
+            <line x1="47" y1="22" x2="43" y2="26" />
+          </g>
+          <line x1="10" y1="44" x2="54" y2="44" stroke="#94A3B8" strokeWidth="3" strokeLinecap="round" />
+          <line x1="18" y1="51" x2="46" y2="51" stroke="#64748B" strokeWidth="2.5" strokeLinecap="round" />
+        </>
+      )}
+
+      {phase === "dusk" && (
+        <>
+          <defs>
+            <linearGradient id={duskId} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#FBBF24" />
+              <stop offset="55%" stopColor="#F97316" />
+              <stop offset="100%" stopColor="#EA580C" />
+            </linearGradient>
+          </defs>
+          <path d="M18 42a14 14 0 0128 0z" fill={`url(#${duskId})`} />
+          <g stroke="#FB923C" strokeWidth="2.8" strokeLinecap="round">
+            <line x1="17" y1="24" x2="21" y2="27" />
+            <line x1="47" y1="24" x2="43" y2="27" />
+            <line x1="32" y1="16" x2="32" y2="21" />
+          </g>
+          <line x1="10" y1="44" x2="54" y2="44" stroke="#94A3B8" strokeWidth="3" strokeLinecap="round" />
+          <line x1="18" y1="51" x2="46" y2="51" stroke="#64748B" strokeWidth="2.5" strokeLinecap="round" />
+        </>
+      )}
+
+      {phase === "night" && (
+        <>
+          <defs>
+            <linearGradient id={moonId} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#FEF3C7" />
+              <stop offset="55%" stopColor="#FDE047" />
+              <stop offset="100%" stopColor="#F59E0B" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M44.5 39.2A16.5 16.5 0 0124.8 19.5a16.6 16.6 0 012.2-8.2 18.5 18.5 0 1025.7 25.7 16.6 16.6 0 01-8.2 2.2z"
+            fill={`url(#${moonId})`}
+          />
+          <circle cx="46" cy="18" r="2.2" fill="#FEF08A" />
+          <circle cx="52" cy="26" r="1.4" fill="#FDE68A" opacity="0.85" />
+        </>
+      )}
+    </svg>
+  );
+}
