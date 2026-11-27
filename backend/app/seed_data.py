@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from .entry_rules import ENTRY, SAFETY_REVIEWS
+
 # Users can pick their "home / origin country" (stored in localStorage)
 ORIGIN_COUNTRIES: list[dict[str, Any]] = [
     {
@@ -172,16 +174,11 @@ DESTINATIONS: list[dict[str, Any]] = [
         "tap_water": "음용 가능 (민감하면 생수 권장)",
         "payment_tip": "카드·트래블카드·교통카드(Suica/ICOCA) 보편화, 소규모 맛집용 소액 현금 권장",
         "emergency": {"police": "110", "ambulance": "119", "embassy": "+81-3-3455-2601"},
-        "baseline_safety": {
-            "level": 0,
-            "label": "안전 (일반)",
-            "summary": "전반적으로 치안이 매우 우수합니다. 지진·태풍 등 자연재해 알림 앱(Safety tips) 설치를 권장합니다.",
-            "cautions": [
-                "지진 발생 시 실내 낙하물 주의 및 대피 안내 확인",
-                "신주쿠·시부야 등 번화가 심야 호객행위 주의",
-                "대중교통 내 통화 자제 및 좌측 통행(도쿄 에스컬레이터 좌측 서기)",
-            ],
-        },
+        "safety_notes": [
+            "지진 발생 시 실내 낙하물 주의 및 대피 안내 확인",
+            "신주쿠·시부야 등 번화가 심야 호객행위 주의",
+            "대중교통 내 통화 자제 및 좌측 통행(도쿄 에스컬레이터 좌측 서기)",
+        ],
         "gear_tags": ["adapter", "esim", "umbrella", "powerbank"],
     },
     {
@@ -215,16 +212,11 @@ DESTINATIONS: list[dict[str, Any]] = [
         "tap_water": "음용 가능",
         "payment_tip": "카드·ICOCA 널리 사용, 도톤보리 노점·현금 전용 라멘집 대비 현금 소지 추천",
         "emergency": {"police": "110", "ambulance": "119", "embassy": "+81-6-4256-2345"},
-        "baseline_safety": {
-            "level": 0,
-            "label": "안전 (일반)",
-            "summary": "치안이 우수하지만 난바·도톤보리 인파 밀집 구역에서는 소지품에 유의하세요.",
-            "cautions": [
-                "도톤보리·신사이바시 혼잡 시간대 소지품 관리",
-                "오사카 에스컬레이터는 우측 서기 (도쿄와 반대)",
-                "여름철 고온다습해 휴대용 선풍기·수분 보충 필수",
-            ],
-        },
+        "safety_notes": [
+            "도톤보리·신사이바시 혼잡 시간대 소지품 관리",
+            "오사카 에스컬레이터는 우측 서기 (도쿄와 반대)",
+            "여름철 고온다습해 휴대용 선풍기·수분 보충 필수",
+        ],
         "gear_tags": ["adapter", "esim", "umbrella", "powerbank"],
     },
     {
@@ -258,15 +250,10 @@ DESTINATIONS: list[dict[str, Any]] = [
         "tap_water": "음용 가능",
         "payment_tip": "시내 대부분 카드 가능, 야타이(포장마차)·유후인 소상점은 현금 필수",
         "emergency": {"police": "110", "ambulance": "119", "embassy": "+81-92-771-0461"},
-        "baseline_safety": {
-            "level": 0,
-            "label": "안전 (일반)",
-            "summary": "공항에서 시내가 15분 거리로 이동이 편하고 치안이 매우 좋습니다.",
-            "cautions": [
-                "나카스 야타이 이용 전 메뉴판 가격표 확인 권장",
-                "규슈 근교 렌터카 운전 시 좌측 통행 각별히 주의",
-            ],
-        },
+        "safety_notes": [
+            "나카스 야타이 이용 전 메뉴판 가격표 확인 권장",
+            "규슈 근교 렌터카 운전 시 좌측 통행 각별히 주의",
+        ],
         "gear_tags": ["adapter", "esim", "umbrella", "powerbank"],
     },
     {
@@ -300,15 +287,10 @@ DESTINATIONS: list[dict[str, Any]] = [
         "tap_water": "음용 가능",
         "payment_tip": "시내 카드 보편화, 비에이·오타루 소규모 상점용 현금 준비",
         "emergency": {"police": "110", "ambulance": "119", "embassy": "+81-11-218-0288"},
-        "baseline_safety": {
-            "level": 0,
-            "label": "안전 (일반)",
-            "summary": "매우 안전하나 겨울철 폭설·빙판길 낙상과 항공편 지연에 대비하세요.",
-            "cautions": [
-                "겨울철 방수 방한화 및 아이젠(미끄럼 방지) 필수",
-                "폭설 시 신치토세 공항 열차 지연 가능성 체크",
-            ],
-        },
+        "safety_notes": [
+            "겨울철 방수 방한화 및 아이젠(미끄럼 방지) 필수",
+            "폭설 시 신치토세 공항 열차 지연 가능성 체크",
+        ],
         "gear_tags": ["adapter", "esim", "powerbank", "scale"],
     },
     {
@@ -342,15 +324,10 @@ DESTINATIONS: list[dict[str, Any]] = [
         "tap_water": "음용 가능 (석회질 있어 생수 선호)",
         "payment_tip": "리조트·쇼핑몰 카드 가능, 주차장·로컬 식당 현금 필요",
         "emergency": {"police": "110", "ambulance": "119", "embassy": "+81-92-771-0461"},
-        "baseline_safety": {
-            "level": 0,
-            "label": "안전 (일반)",
-            "summary": "치안이 매우 양호하며 여름~초가을 태풍 예보를 꼭 확인하세요.",
-            "cautions": [
-                "렌터카 이용 시 국제운전면허증 + 여권 원본 필수 지참",
-                "해변 스노클링 시 해파리·이안류 주의",
-            ],
-        },
+        "safety_notes": [
+            "렌터카 이용 시 국제운전면허증 + 여권 원본 필수 지참",
+            "해변 스노클링 시 해파리·이안류 주의",
+        ],
         "gear_tags": ["adapter", "esim", "sun", "waterproof"],
     },
     {
@@ -374,9 +351,6 @@ DESTINATIONS: list[dict[str, Any]] = [
         "voltage": "110V · 60Hz",
         "plug_types": ["A", "B"],
         "plug_note": "11자(A타입) 어댑터 필수",
-        "visa_summary": "대한민국 여권 무비자 90일 (온라인 입국신고서 작성 권장)",
-        "entry_link_label": "대만 온라인 입국신고서",
-        "entry_link_url": "https://niaspeedy.immigration.gov.tw/webacard/",
         "flight_hours_from_kr": "약 2시간 35분",
         "best_season": "10~4월 (선선함, 여름 매우 덥고 습함)",
         "language": "중국어 (번체)",
@@ -384,16 +358,11 @@ DESTINATIONS: list[dict[str, Any]] = [
         "tap_water": "끓여 마시거나 생수 권장",
         "payment_tip": "이지카드(EasyCard) 필수, 야시장·로컬 식당은 현금 위주",
         "emergency": {"police": "110", "ambulance": "119", "embassy": "+886-2-2758-8320"},
-        "baseline_safety": {
-            "level": 0,
-            "label": "안전 (일반)",
-            "summary": "치안이 매우 안전합니다. 잦은 비와 여름철 태풍, 간헐적 지진에 유의하세요.",
-            "cautions": [
-                "비 소식이 잦아 가벼운 접이식 우산 상시 휴대 권장",
-                "오토바이 통행이 많아 횡단보도 횡단 시 좌우 확인",
-                "지하철(MRT) 내 음식물·음료·껌 섭취 시 과태료 부과",
-            ],
-        },
+        "safety_notes": [
+            "비 소식이 잦아 가벼운 접이식 우산 상시 휴대 권장",
+            "오토바이 통행이 많아 횡단보도 횡단 시 좌우 확인",
+            "지하철(MRT) 내 음식물·음료·껌 섭취 시 과태료 부과",
+        ],
         "gear_tags": ["adapter", "umbrella", "esim", "powerbank"],
     },
     {
@@ -427,15 +396,10 @@ DESTINATIONS: list[dict[str, Any]] = [
         "tap_water": "끓이거나 생수 권장",
         "payment_tip": "옥토퍼스 카드(애플페이 연동 가능) + 트래블카드 편리, 로컬 차찬탱은 현금",
         "emergency": {"police": "999", "ambulance": "999", "embassy": "+852-2529-4141"},
-        "baseline_safety": {
-            "level": 1,
-            "label": "1단계 · 여행유의",
-            "summary": "관광지 치안은 양호하나 시위·집회 지역 접근을 피하고 현지 법규를 준수하세요.",
-            "cautions": [
-                "실내 냉방이 매우 강해 얇은 겉옷 휴대 권장",
-                "금연구역 흡연·쓰레기 투기 시 고액 벌금 주의",
-            ],
-        },
+        "safety_notes": [
+            "실내 냉방이 매우 강해 얇은 겉옷 휴대 권장",
+            "금연구역 흡연·쓰레기 투기 시 고액 벌금 주의",
+        ],
         "gear_tags": ["adapter", "esim", "umbrella", "powerbank"],
     },
     {
@@ -459,9 +423,6 @@ DESTINATIONS: list[dict[str, Any]] = [
         "voltage": "220V · 50Hz",
         "plug_types": ["A", "C", "I"],
         "plug_note": "한국 220V 호환되는 곳 많으나 멀티어댑터 지참 안전",
-        "visa_summary": "대한민국 일반여권 단기 무비자 정책 시행 여부 출국 전 최신 공지 확인 필수",
-        "entry_link_label": "외교부 해외안전여행",
-        "entry_link_url": "https://www.0404.go.kr/",
         "flight_hours_from_kr": "약 2시간",
         "best_season": "4~5월, 9~11월",
         "language": "중국어 (간체)",
@@ -469,16 +430,11 @@ DESTINATIONS: list[dict[str, Any]] = [
         "tap_water": "반드시 생수 음용",
         "payment_tip": "알리페이·위챗페이(해외카드 연동) 사실상 필수! 현금·일반 카드 거절 많음",
         "emergency": {"police": "110", "ambulance": "120", "embassy": "+86-21-6295-5000"},
-        "baseline_safety": {
-            "level": 1,
-            "label": "1단계 · 여행유의",
-            "summary": "대도시 치안은 안정적이나 인터넷 검열(로밍/VPN eSIM 필수) 및 결제 앱 사전 준비가 중요합니다.",
-            "cautions": [
-                "카카오톡·구글·인스타 사용을 위해 VPN 내장 eSIM 또는 로밍 필수",
-                "보조배터리 용량 표기가 지워진 제품은 공항 보안검색에서 압수될 수 있음",
-                "고덕지도(Amap) 또는 애플지도 활용 (구글맵 부정확)",
-            ],
-        },
+        "safety_notes": [
+            "카카오톡·구글·인스타 사용을 위해 VPN 내장 eSIM 또는 로밍 필수",
+            "중국 국내선은 3C(CCC) 인증 표시가 없거나 불명확한 보조배터리 및 리콜 대상 제품 반입 금지. 탑승 전 항공사 공지 확인",
+            "고덕지도(Amap) 또는 애플지도 활용 (구글맵 부정확)",
+        ],
         "gear_tags": ["esim", "adapter", "powerbank", "water_filter"],
     },
     # --- 동남아시아 ---
@@ -513,16 +469,11 @@ DESTINATIONS: list[dict[str, Any]] = [
         "tap_water": "반드시 생수 음용 (샤워기 필터 강력 추천)",
         "payment_tip": "그랩(Grab) 카드 연동 편리, 시장·로컬 식당은 현금(VND) 필수",
         "emergency": {"police": "113", "ambulance": "115", "embassy": "+84-236-356-6100"},
-        "baseline_safety": {
-            "level": 1,
-            "label": "1단계 · 여행유의",
-            "summary": "한국인 관광객이 많고 치안은 무난하나 오토바이 교통안전과 환전 사기에 유의하세요.",
-            "cautions": [
-                "지폐 0이 많아 계산 시 10만동 vs 1만동 구분 철저",
-                "그랩(Grab) 공식 앱 이용 (길거리 사설 택시 바가지 주의)",
-                "석회질·녹물 대비 여행용 샤워기 필터 챙기기",
-            ],
-        },
+        "safety_notes": [
+            "지폐 0이 많아 계산 시 10만동 vs 1만동 구분 철저",
+            "그랩(Grab) 공식 앱 이용 (길거리 사설 택시 바가지 주의)",
+            "석회질·녹물 대비 여행용 샤워기 필터 챙기기",
+        ],
         "gear_tags": ["water_filter", "esim", "sun", "waterproof"],
     },
     {
@@ -556,15 +507,10 @@ DESTINATIONS: list[dict[str, Any]] = [
         "tap_water": "반드시 생수 음용 (샤워기 필터 추천)",
         "payment_tip": "시내 현금(VND) + 트래블카드 ATM 출금 활용",
         "emergency": {"police": "113", "ambulance": "115", "embassy": "+84-28-3824-8531"},
-        "baseline_safety": {
-            "level": 1,
-            "label": "1단계 · 여행유의",
-            "summary": "휴양 리조트 중심이라 쾌적하나 야간 해변가 소지품과 강한 자외선에 주의하세요.",
-            "cautions": [
-                "깜란 공항 → 시내 이동 시 사전 픽업 또는 그랩 이용",
-                "호핑투어·빈원더스 방문 시 방수팩·선크림 필수",
-            ],
-        },
+        "safety_notes": [
+            "깜란 공항 → 시내 이동 시 사전 픽업 또는 그랩 이용",
+            "호핑투어·빈원더스 방문 시 방수팩·선크림 필수",
+        ],
         "gear_tags": ["water_filter", "waterproof", "sun", "esim"],
     },
     {
@@ -598,15 +544,10 @@ DESTINATIONS: list[dict[str, Any]] = [
         "tap_water": "반드시 생수 음용 (샤워기 필터 필수)",
         "payment_tip": "리조트 카드 가능, 야시장·로컬 식당 현금 필수",
         "emergency": {"police": "113", "ambulance": "115", "embassy": "+84-28-3824-8531"},
-        "baseline_safety": {
-            "level": 1,
-            "label": "1단계 · 여행유의",
-            "summary": "섬 휴양지로 평온하나 모기 기피제와 수질 대비가 필요합니다.",
-            "cautions": [
-                "열대 모기·샌드플라이 대비 기피제 지참",
-                "남부·북부 거리가 멀어 동선별 숙소 배치 추천",
-            ],
-        },
+        "safety_notes": [
+            "열대 모기·샌드플라이 대비 기피제 지참",
+            "남부·북부 거리가 멀어 동선별 숙소 배치 추천",
+        ],
         "gear_tags": ["water_filter", "waterproof", "sun", "esim"],
     },
     {
@@ -630,9 +571,6 @@ DESTINATIONS: list[dict[str, Any]] = [
         "voltage": "220V · 50Hz",
         "plug_types": ["A", "B", "C", "O"],
         "plug_note": "한국 220V 플러그 대부분 그대로 꽂힘",
-        "visa_summary": "대한민국 여권 무비자 90일 (TDAC 온라인 입국카드 사전 작성 확인)",
-        "entry_link_label": "태국 디지털 입국카드(TDAC)",
-        "entry_link_url": "https://tdac.immigration.go.th/",
         "flight_hours_from_kr": "약 5시간 40분",
         "best_season": "11~2월 (건기·선선함)",
         "language": "태국어",
@@ -640,16 +578,11 @@ DESTINATIONS: list[dict[str, Any]] = [
         "tap_water": "반드시 생수 음용 (샤워기 필터 추천)",
         "payment_tip": "백화점·호텔 카드 가능, 야시장·길거리 음식·팁용 현금 필수",
         "emergency": {"police": "191 (관광경찰 1155)", "ambulance": "1669", "embassy": "+66-2-247-7537"},
-        "baseline_safety": {
-            "level": 1,
-            "label": "1단계 · 여행유의",
-            "summary": "방콕 시내 관광지는 안전하나 대마 성분 식품 오섭취와 툭툭·택시 바가지를 주의하세요.",
-            "cautions": [
-                "대마(Cannabis) 잎 마크가 있는 음료·젤리·간식 절대 섭취 금지 (국내법 처벌)",
-                "이동 시 그랩(Grab) 또는 볼트(Bolt) 앱 추천",
-                "왕궁·사원 방문 시 민소매·반바지 입장 제한",
-            ],
-        },
+        "safety_notes": [
+            "대마(Cannabis) 잎 마크가 있는 음료·젤리·간식 절대 섭취 금지 (국내법 처벌)",
+            "이동 시 그랩(Grab) 또는 볼트(Bolt) 앱 추천",
+            "왕궁·사원 방문 시 민소매·반바지 입장 제한",
+        ],
         "gear_tags": ["water_filter", "esim", "sun", "umbrella"],
     },
     {
@@ -673,9 +606,6 @@ DESTINATIONS: list[dict[str, Any]] = [
         "voltage": "220V · 50Hz",
         "plug_types": ["A", "B", "C", "O"],
         "plug_note": "한국 220V 대부분 호환",
-        "visa_summary": "대한민국 여권 무비자 90일 (TDAC 확인)",
-        "entry_link_label": "태국 디지털 입국카드(TDAC)",
-        "entry_link_url": "https://tdac.immigration.go.th/",
         "flight_hours_from_kr": "약 5시간 50분",
         "best_season": "11~1월 (2~4월 화전 시즌 미세먼지 매우 심함 주의)",
         "language": "태국어",
@@ -683,15 +613,10 @@ DESTINATIONS: list[dict[str, Any]] = [
         "tap_water": "반드시 생수 음용",
         "payment_tip": "현금 + GLN QR결제 매우 편리",
         "emergency": {"police": "191 (관광경찰 1155)", "ambulance": "1669", "embassy": "+66-2-247-7537"},
-        "baseline_safety": {
-            "level": 1,
-            "label": "1단계 · 여행유의",
-            "summary": "여유롭고 안전하지만 2~4월 건기 화전으로 대기질(AQI)이 매우 나쁠 수 있으니 수치를 꼭 확인하세요.",
-            "cautions": [
-                "2~4월 방문 시 KF94 마스크 필수 (위 실시간 대기질 확인)",
-                "대마 성분 포함 식품·음료 섭취 주의",
-            ],
-        },
+        "safety_notes": [
+            "2~4월 방문 시 KF94 마스크 필수 (위 실시간 대기질 확인)",
+            "대마 성분 포함 식품·음료 섭취 주의",
+        ],
         "gear_tags": ["water_filter", "esim", "sun", "powerbank"],
     },
     {
@@ -725,16 +650,11 @@ DESTINATIONS: list[dict[str, Any]] = [
         "tap_water": "음용 가능 (수질 매우 깨끗함)",
         "payment_tip": "컨택리스 트래블카드로 지하철·버스·상점 거의 100% 결제 가능",
         "emergency": {"police": "999", "ambulance": "995", "embassy": "+65-6256-1188"},
-        "baseline_safety": {
-            "level": 0,
-            "label": "안전 (일반)",
-            "summary": "세계 최고 수준의 치안을 자랑하지만 껌 반입·전자담배 금지 등 벌금 규정이 매우 엄격합니다.",
-            "cautions": [
-                "전자담배 소지·반입 전면 불법 (적발 시 고액 벌금)",
-                "스콜성 소나기가 잦아 작은 우산 필수, 실내 냉방 매우 강함",
-                "입국 3일 전 SG Arrival Card 무료 온라인 작성 (유료 대행 사이트 주의)",
-            ],
-        },
+        "safety_notes": [
+            "전자담배 소지·반입 전면 불법 (적발 시 고액 벌금)",
+            "스콜성 소나기가 잦아 작은 우산 필수, 실내 냉방 매우 강함",
+            "입국 3일 전 SG Arrival Card 무료 온라인 작성 (유료 대행 사이트 주의)",
+        ],
         "gear_tags": ["adapter", "umbrella", "esim", "sun"],
     },
     {
@@ -768,16 +688,11 @@ DESTINATIONS: list[dict[str, Any]] = [
         "tap_water": "반드시 생수 음용 (샤워기 필터 필수)",
         "payment_tip": "리조트 외 로컬·투어·시장 현금(PHP) 비중 높음",
         "emergency": {"police": "911", "ambulance": "911", "embassy": "+63-32-231-1516"},
-        "baseline_safety": {
-            "level": 1,
-            "label": "1단계 · 여행유의",
-            "summary": "막탄 리조트·주요 관광지는 무난하나 야간 외출 자제 및 소지품 관리에 각별히 주의하세요.",
-            "cautions": [
-                "출국 72시간 내 eTravel 무료 등록 필수 (QR 캡처)",
-                "시내 야간 도보 이동 자제, 그랩(Grab) 이용 권장",
-                "호핑·캐녀닝 시 아쿠아슈즈 및 방수팩 필수",
-            ],
-        },
+        "safety_notes": [
+            "출국 72시간 내 eTravel 무료 등록 필수 (QR 캡처)",
+            "시내 야간 도보 이동 자제, 그랩(Grab) 이용 권장",
+            "호핑·캐녀닝 시 아쿠아슈즈 및 방수팩 필수",
+        ],
         "gear_tags": ["water_filter", "waterproof", "adapter", "sun"],
     },
     {
@@ -801,9 +716,6 @@ DESTINATIONS: list[dict[str, Any]] = [
         "voltage": "230V · 50Hz",
         "plug_types": ["C", "F"],
         "plug_note": "한국과 동일한 220V(C/F타입) 그대로 사용 가능!",
-        "visa_summary": "도착비자(e-VOA) 30일 유료(50만 루피아) + 발리 관광세(15만 루피아) + 전자세관신고서(ECD) 필요",
-        "entry_link_label": "인도네시아 e-VOA 공식",
-        "entry_link_url": "https://evisa.imigrasi.go.id/",
         "flight_hours_from_kr": "약 7시간",
         "best_season": "4~10월 (건기)",
         "language": "인도네시아어, 영어",
@@ -811,16 +723,11 @@ DESTINATIONS: list[dict[str, Any]] = [
         "tap_water": "절대 음용 금지 (양치도 생수 권장 · 발리벨리 주의)",
         "payment_tip": "트래블카드 + 고젝/그랩 카드 연동 편리, 소규모 와룽은 현금",
         "emergency": {"police": "110", "ambulance": "118", "embassy": "+62-361-445-5057"},
-        "baseline_safety": {
-            "level": 1,
-            "label": "1단계 · 여행유의",
-            "summary": "관광지 치안은 양호하나 '발리벨리(수인성 장염)'와 오토바이 날치기, 교통 체증을 유의하세요.",
-            "cautions": [
-                "샤워기 필터 + 지사제·유산균 상비약 강력 추천",
-                "입국 전 e-VOA · 전자세관신고서(ECD) · 발리 관광세(Love Bali) 사전 준비",
-                "우붓 원숭이 숲에서는 선글라스·휴대폰 단단히 보관",
-            ],
-        },
+        "safety_notes": [
+            "샤워기 필터 + 지사제·유산균 상비약 강력 추천",
+            "비자·무료 통합신고·관광세는 별도 절차이므로 각 공식 경로 확인",
+            "우붓 원숭이 숲에서는 선글라스·휴대폰 단단히 보관",
+        ],
         "gear_tags": ["water_filter", "sun", "waterproof", "esim"],
     },
     {
@@ -854,15 +761,10 @@ DESTINATIONS: list[dict[str, Any]] = [
         "tap_water": "반드시 생수 음용 (샤워기 필터 추천)",
         "payment_tip": "그랩 이동 매우 저렴, 야시장·호핑투어 현금(MYR) 준비",
         "emergency": {"police": "999", "ambulance": "999", "embassy": "+60-3-4251-2336"},
-        "baseline_safety": {
-            "level": 1,
-            "label": "1단계 · 여행유의",
-            "summary": "코타키나발루 시내·리조트는 평온하나 사바주 동부 해안(셈포르나 등)은 여행경보 3단계이므로 접근 금지하세요.",
-            "cautions": [
-                "도착 3일 전 MDAC 무료 온라인 등록 필수",
-                "반딧불 투어 시 모기 기피제·긴팔 얇은 옷 추천",
-            ],
-        },
+        "safety_notes": [
+            "도착일 포함 3일 이내 MDAC 무료 온라인 등록 필수",
+            "반딧불 투어 시 모기 기피제·긴팔 얇은 옷 추천",
+        ],
         "gear_tags": ["adapter", "water_filter", "waterproof", "sun"],
     },
     # --- 유럽 ---
@@ -887,9 +789,6 @@ DESTINATIONS: list[dict[str, Any]] = [
         "voltage": "230V · 50Hz",
         "plug_types": ["C", "E"],
         "plug_note": "한국 220V(C타입) 대부분 그대로 사용 가능 (접지핀 주의, 얇은 핀 권장)",
-        "visa_summary": "솅겐 협약 무비자 90일 (향후 ETIAS 시행 일정 출국 전 확인)",
-        "entry_link_label": "EU ETIAS 공식 안내",
-        "entry_link_url": "https://travel-europe.europa.eu/etias_en",
         "flight_hours_from_kr": "약 13시간 30분",
         "best_season": "5~6월, 9~10월",
         "language": "프랑스어",
@@ -897,16 +796,11 @@ DESTINATIONS: list[dict[str, Any]] = [
         "tap_water": "음용 가능 (석회질 있어 생수 선호)",
         "payment_tip": "트래블카드·애플페이 거의 모든 곳 사용 가능 (현금 소액만)",
         "emergency": {"police": "17 (통합 112)", "ambulance": "15 (통합 112)", "embassy": "+33-1-4753-0101"},
-        "baseline_safety": {
-            "level": 1,
-            "label": "1단계 · 여행유의",
-            "summary": "에펠탑·루브르·지하철 1호선 등에서 조직적 소매치기와 설문조사 사기가 매우 빈번합니다.",
-            "cautions": [
-                "스마트폰 스트랩 + 앞면 밀착 크로스백(도난방지) 필수",
-                "지하철 문 닫히기 직전 휴대폰 낚아채기 주의",
-                "몽마르트르 팔찌 강매·서명 요구에는 단호히 무시하고 이동",
-            ],
-        },
+        "safety_notes": [
+            "스마트폰 스트랩 + 앞면 밀착 크로스백(도난방지) 필수",
+            "지하철 문 닫히기 직전 휴대폰 낚아채기 주의",
+            "몽마르트르 팔찌 강매·서명 요구에는 단호히 무시하고 이동",
+        ],
         "gear_tags": ["pickpocket", "long_flight", "esim", "scale"],
     },
     {
@@ -930,9 +824,6 @@ DESTINATIONS: list[dict[str, Any]] = [
         "voltage": "230V · 50Hz",
         "plug_types": ["G"],
         "plug_note": "영국식 3핀(G타입) 멀티어댑터 필수!",
-        "visa_summary": "대한민국 여권 영국 전자여행허가(UK ETA) 사전 승인 필수 (최대 6개월 체류)",
-        "entry_link_label": "영국 UK ETA 공식 신청",
-        "entry_link_url": "https://www.gov.uk/guidance/apply-for-an-electronic-travel-authorisation-eta",
         "flight_hours_from_kr": "약 14시간",
         "best_season": "5~9월",
         "language": "영어",
@@ -940,16 +831,11 @@ DESTINATIONS: list[dict[str, Any]] = [
         "tap_water": "음용 가능 (경수이므로 생수 추천)",
         "payment_tip": "현금 없는 사회 수준! 컨택리스 트래블카드·애플페이로 튜브/버스 모두 결제",
         "emergency": {"police": "999 (비긴급 101)", "ambulance": "999", "embassy": "+44-20-7227-5500"},
-        "baseline_safety": {
-            "level": 1,
-            "label": "1단계 · 여행유의",
-            "summary": "전반적으로 안전하나 옥스퍼드 스트리트·소호 등에서 전기자전거 휴대폰 날치기가 늘고 있습니다.",
-            "cautions": [
-                "출국 전 영국 UK ETA 공식 앱/사이트에서 사전 승인 필수",
-                "인도 가장자리에서 휴대폰을 들고 걷지 않기 (스트랩 추천)",
-                "변덕스러운 비에 대비해 방수 바람막이·접이식 우산 필수",
-            ],
-        },
+        "safety_notes": [
+            "ETA가 필요한 여행자는 영국 정부 공식 경로 이용",
+            "인도 가장자리에서 휴대폰을 들고 걷지 않기 (스트랩 추천)",
+            "변덕스러운 비에 대비해 방수 바람막이·접이식 우산 필수",
+        ],
         "gear_tags": ["adapter", "pickpocket", "long_flight", "umbrella"],
     },
     {
@@ -973,9 +859,6 @@ DESTINATIONS: list[dict[str, Any]] = [
         "voltage": "230V · 50Hz",
         "plug_types": ["C", "F", "L"],
         "plug_note": "한국 220V 대부분 호환되나 3구 L타입 콘센트 대비 멀티어댑터 권장",
-        "visa_summary": "솅겐 협약 무비자 90일",
-        "entry_link_label": "EU ETIAS 공식 안내",
-        "entry_link_url": "https://travel-europe.europa.eu/etias_en",
         "flight_hours_from_kr": "약 13시간 15분",
         "best_season": "4~6월, 9~10월",
         "language": "이탈리아어",
@@ -983,16 +866,11 @@ DESTINATIONS: list[dict[str, Any]] = [
         "tap_water": "시내 나소니(식수대) 물 음용 가능",
         "payment_tip": "카드 결제 보편화, 도시세(숙박세) 및 젤라또용 소액 현금 준비",
         "emergency": {"police": "112", "ambulance": "118 (통합 112)", "embassy": "+39-06-802461"},
-        "baseline_safety": {
-            "level": 1,
-            "label": "1단계 · 여행유의",
-            "summary": "테르미니역·트레비 분수·콜로세움 등 주요 관광지 소매치기 주의가 필요합니다.",
-            "cautions": [
-                "테르미니역 주변 야간 이동 주의 및 가방 앞쪽 착용",
-                "식당 착석 시 가방을 의자 등받이에 걸지 말고 무릎 위에 보관",
-                "기차 탑승 전 종이 티켓은 반드시 펀칭(개찰) 필수",
-            ],
-        },
+        "safety_notes": [
+            "테르미니역 주변 야간 이동 주의 및 가방 앞쪽 착용",
+            "식당 착석 시 가방을 의자 등받이에 걸지 말고 무릎 위에 보관",
+            "기차 탑승 전 종이 티켓은 반드시 펀칭(개찰) 필수",
+        ],
         "gear_tags": ["pickpocket", "long_flight", "adapter", "esim"],
     },
     {
@@ -1016,9 +894,6 @@ DESTINATIONS: list[dict[str, Any]] = [
         "voltage": "230V · 50Hz",
         "plug_types": ["C", "F"],
         "plug_note": "한국 220V(C/F타입) 그대로 사용 가능!",
-        "visa_summary": "솅겐 협약 무비자 90일",
-        "entry_link_label": "EU ETIAS 공식 안내",
-        "entry_link_url": "https://travel-europe.europa.eu/etias_en",
         "flight_hours_from_kr": "약 13시간 40분",
         "best_season": "4~6월, 9~10월",
         "language": "스페인어, 카탈루냐어",
@@ -1026,16 +901,11 @@ DESTINATIONS: list[dict[str, Any]] = [
         "tap_water": "석회질 많아 생수 음용 권장",
         "payment_tip": "카드·애플페이 거의 100% 가능",
         "emergency": {"police": "112", "ambulance": "112", "embassy": "+34-93-487-3153"},
-        "baseline_safety": {
-            "level": 1,
-            "label": "1단계 · 여행유의",
-            "summary": "람블라스 거리·고딕 지구·해변 등에서 소매치기 발생률이 유럽 내에서도 높은 편입니다.",
-            "cautions": [
-                "해변에서 짐을 두고 물에 들어가지 않기",
-                "식당 야외 테이블 위에 스마트폰 올려두지 않기",
-                "여권 원본은 호텔 금고, 사본과 사진 휴대 권장",
-            ],
-        },
+        "safety_notes": [
+            "해변에서 짐을 두고 물에 들어가지 않기",
+            "식당 야외 테이블 위에 스마트폰 올려두지 않기",
+            "여권 원본은 호텔 금고, 사본과 사진 휴대 권장",
+        ],
         "gear_tags": ["pickpocket", "long_flight", "sun", "esim"],
     },
     {
@@ -1059,9 +929,6 @@ DESTINATIONS: list[dict[str, Any]] = [
         "voltage": "230V · 50Hz",
         "plug_types": ["C", "J"],
         "plug_note": "한국 얇은 2핀은 꽂히지만 두꺼운 접지 플러그는 안 맞음 → 스위스 J타입 멀티어댑터 필수",
-        "visa_summary": "솅겐 협약 무비자 90일",
-        "entry_link_label": "스위스 관광청",
-        "entry_link_url": "https://www.myswitzerland.com/ko/",
         "flight_hours_from_kr": "약 13시간 30분 (취리히 기준)",
         "best_season": "6~9월(하이킹), 12~3월(스키)",
         "language": "독일어, 프랑스어, 이탈리아어",
@@ -1069,15 +936,10 @@ DESTINATIONS: list[dict[str, Any]] = [
         "tap_water": "음용 가능 (알프스 식수 매우 깨끗함)",
         "payment_tip": "트래블카드·SBB 앱 결제 매우 편리 (유로보다 스위스 프랑 결제 유리)",
         "emergency": {"police": "117 (통합 112)", "ambulance": "144", "embassy": "+41-31-356-2444"},
-        "baseline_safety": {
-            "level": 0,
-            "label": "안전 (일반)",
-            "summary": "치안이 매우 우수합니다. 산악 지역 급격한 날씨 변화와 고산병에 유의하세요.",
-            "cautions": [
-                "융프라우·체르마트 등 고지대는 한여름에도 경량 패딩·선글라스 필수",
-                "스위스 EU 비회원국이므로 유럽 eSIM 구매 시 '스위스 포함' 여부 꼭 확인!",
-            ],
-        },
+        "safety_notes": [
+            "융프라우·체르마트 등 고지대는 한여름에도 경량 패딩·선글라스 필수",
+            "스위스 EU 비회원국이므로 유럽 eSIM 구매 시 '스위스 포함' 여부 꼭 확인!",
+        ],
         "gear_tags": ["adapter", "long_flight", "esim", "sun"],
     },
     {
@@ -1101,9 +963,6 @@ DESTINATIONS: list[dict[str, Any]] = [
         "voltage": "230V · 50Hz",
         "plug_types": ["C", "E"],
         "plug_note": "한국 220V 플러그 대부분 그대로 사용 가능",
-        "visa_summary": "솅겐 협약 무비자 90일",
-        "entry_link_label": "EU ETIAS 공식 안내",
-        "entry_link_url": "https://travel-europe.europa.eu/etias_en",
         "flight_hours_from_kr": "약 12시간 30분",
         "best_season": "5~6월, 9~10월, 12월(크리스마스 마켓)",
         "language": "체코어",
@@ -1111,15 +970,10 @@ DESTINATIONS: list[dict[str, Any]] = [
         "tap_water": "음용 가능",
         "payment_tip": "카드 보편화 (결제 시 반드시 'CZK 현지통화' 선택! EUR 선택 시 수수료 손해)",
         "emergency": {"police": "158 (통합 112)", "ambulance": "155", "embassy": "+420-234-090-411"},
-        "baseline_safety": {
-            "level": 0,
-            "label": "안전 (일반)",
-            "summary": "동유럽에서 치안이 매우 좋은 편이나 트램 무임승차 단속과 길거리 사설 환전소를 주의하세요.",
-            "cautions": [
-                "트램·지하철 티켓은 탑승 직후 노란 기계에 펀칭(또는 PID Lítačka 앱 사전 활성화) 필수",
-                "구시가지 사설 환전소 수수료 사기 주의 → 카드 결제 권장",
-            ],
-        },
+        "safety_notes": [
+            "트램·지하철 티켓은 탑승 직후 노란 기계에 펀칭(또는 PID Lítačka 앱 사전 활성화) 필수",
+            "구시가지 사설 환전소 수수료 사기 주의 → 카드 결제 권장",
+        ],
         "gear_tags": ["pickpocket", "long_flight", "esim", "scale"],
     },
     {
@@ -1143,9 +997,6 @@ DESTINATIONS: list[dict[str, Any]] = [
         "voltage": "230V · 50Hz",
         "plug_types": ["C", "F"],
         "plug_note": "한국 220V(C/F타입)과 100% 동일!",
-        "visa_summary": "솅겐 협약 무비자 90일",
-        "entry_link_label": "EU ETIAS 공식 안내",
-        "entry_link_url": "https://travel-europe.europa.eu/etias_en",
         "flight_hours_from_kr": "약 13시간",
         "best_season": "5~9월, 12월(크리스마스 마켓)",
         "language": "독일어",
@@ -1153,15 +1004,10 @@ DESTINATIONS: list[dict[str, Any]] = [
         "tap_water": "음용 가능 (석회질 있어 생수 선호)",
         "payment_tip": "대부분 카드 가능하나 일부 소규모 빵집·식당은 현금 전용",
         "emergency": {"police": "110 (통합 112)", "ambulance": "112", "embassy": "+49-69-9567-520"},
-        "baseline_safety": {
-            "level": 1,
-            "label": "1단계 · 여행유의",
-            "summary": "전반적으로 안전하나 프랑크푸르트 중앙역 인근(반호프스피어텔) 야간 보행은 피하세요.",
-            "cautions": [
-                "일요일은 마트·쇼핑몰 대부분 휴무 (역사 내 마트만 영업)",
-                "중앙역 주변 야간 이동 시 대로변·택시 이용 권장",
-            ],
-        },
+        "safety_notes": [
+            "일요일은 마트·쇼핑몰 대부분 휴무 (역사 내 마트만 영업)",
+            "중앙역 주변 야간 이동 시 대로변·택시 이용 권장",
+        ],
         "gear_tags": ["long_flight", "esim", "pickpocket", "scale"],
     },
     {
@@ -1195,15 +1041,10 @@ DESTINATIONS: list[dict[str, Any]] = [
         "tap_water": "반드시 생수 음용",
         "payment_tip": "카드 결제 보편화, 물가 변동 커서 가격표 사전 확인 필수",
         "emergency": {"police": "112", "ambulance": "112", "embassy": "+90-212-368-8368"},
-        "baseline_safety": {
-            "level": 1,
-            "label": "1단계 · 여행유의",
-            "summary": "이스탄불·카파도키아 관광지는 활기차나 호객·택시 바가지 및 동남부 국경지역 접근 금지(3단계)에 유의하세요.",
-            "cautions": [
-                "택시는 Uber 또는 BiTaksi 앱 호출 권장 (미터기 확인)",
-                "구두닦이 솔 떨어뜨리기·술집 바가지 호객 주의",
-            ],
-        },
+        "safety_notes": [
+            "택시는 Uber 또는 BiTaksi 앱 호출 권장 (미터기 확인)",
+            "구두닦이 솔 떨어뜨리기·술집 바가지 호객 주의",
+        ],
         "gear_tags": ["long_flight", "pickpocket", "esim", "sun"],
     },
     # --- 미주 / 대양주 / 중동 ---
@@ -1228,9 +1069,6 @@ DESTINATIONS: list[dict[str, Any]] = [
         "voltage": "120V · 60Hz",
         "plug_types": ["A", "B"],
         "plug_note": "11자(A/B타입) 어댑터 필수! 헤어드라이기 등 고전력 220V 전용 기기 사용 불가",
-        "visa_summary": "ESTA(전자여행허가) 사전 승인 필수 (유효기간 2년, 최대 90일 체류)",
-        "entry_link_label": "미국 ESTA 공식 신청",
-        "entry_link_url": "https://esta.cbp.dhs.gov/",
         "flight_hours_from_kr": "약 14시간 30분",
         "best_season": "4~6월, 9~11월",
         "language": "영어",
@@ -1238,16 +1076,11 @@ DESTINATIONS: list[dict[str, Any]] = [
         "tap_water": "음용 가능",
         "payment_tip": "애플페이·트래블카드(OMNY 지하철 터치 결제) 거의 100% 가능",
         "emergency": {"police": "911", "ambulance": "911", "embassy": "+1-646-674-6000"},
-        "baseline_safety": {
-            "level": 1,
-            "label": "1단계 · 여행유의",
-            "summary": "맨해튼 주요 관광지는 유동인구가 많으나 심야 지하철·외곽 지역 이동에 주의하세요.",
-            "cautions": [
-                "최소 출발 72시간 전 ESTA 공식 사이트에서 승인 완료 필수",
-                "심야 시간 지하철보다 우버(Uber)/리프트(Lyft) 이용 권장",
-                "미국의 의료비는 매우 비싸므로 여행자보험 가입 필수!",
-            ],
-        },
+        "safety_notes": [
+            "비자면제프로그램 이용 시 출발 전 ESTA 승인 여부 확인",
+            "심야 시간 지하철보다 우버(Uber)/리프트(Lyft) 이용 권장",
+            "미국의 의료비는 매우 비싸므로 여행자보험 가입 필수!",
+        ],
         "gear_tags": ["adapter", "long_flight", "esim", "scale"],
     },
     {
@@ -1271,9 +1104,6 @@ DESTINATIONS: list[dict[str, Any]] = [
         "voltage": "120V · 60Hz",
         "plug_types": ["A", "B"],
         "plug_note": "11자(A/B타입) 어댑터 필수",
-        "visa_summary": "ESTA(전자여행허가) 사전 승인 필수",
-        "entry_link_label": "미국 ESTA 공식 신청",
-        "entry_link_url": "https://esta.cbp.dhs.gov/",
         "flight_hours_from_kr": "약 11시간 20분",
         "best_season": "연중 쾌적 (5~10월 맑고 건조)",
         "language": "영어",
@@ -1281,15 +1111,10 @@ DESTINATIONS: list[dict[str, Any]] = [
         "tap_water": "음용 가능 (생수 선호)",
         "payment_tip": "카드·애플페이 100% 수준",
         "emergency": {"police": "911", "ambulance": "911", "embassy": "+1-213-385-9300"},
-        "baseline_safety": {
-            "level": 1,
-            "label": "1단계 · 여행유의",
-            "summary": "다운타운 스키드로우(Skid Row) 등 노숙인 밀집 구역 진입을 피하고 차량 내 귀중품을 절대 두지 마세요.",
-            "cautions": [
-                "렌터카 주차 시 차 안에 가방·캐리어 보이는 상태로 방치 금지 (차량 털이 주의)",
-                "일교차가 크고 햇볕이 강해 선글라스·얇은 겉옷 필수",
-            ],
-        },
+        "safety_notes": [
+            "렌터카 주차 시 차 안에 가방·캐리어 보이는 상태로 방치 금지 (차량 털이 주의)",
+            "일교차가 크고 햇볕이 강해 선글라스·얇은 겉옷 필수",
+        ],
         "gear_tags": ["adapter", "long_flight", "sun", "esim"],
     },
     {
@@ -1313,9 +1138,6 @@ DESTINATIONS: list[dict[str, Any]] = [
         "voltage": "120V · 60Hz",
         "plug_types": ["A", "B"],
         "plug_note": "11자(A/B타입) 어댑터 필수",
-        "visa_summary": "ESTA(전자여행허가) 사전 승인 필수",
-        "entry_link_label": "미국 ESTA 공식 신청",
-        "entry_link_url": "https://esta.cbp.dhs.gov/",
         "flight_hours_from_kr": "약 8시간 10분",
         "best_season": "연중 휴양 가능 (4~10월 건기)",
         "language": "영어",
@@ -1323,15 +1145,10 @@ DESTINATIONS: list[dict[str, Any]] = [
         "tap_water": "음용 가능",
         "payment_tip": "트래블카드·애플페이 보편화",
         "emergency": {"police": "911", "ambulance": "911", "embassy": "+1-808-595-6109"},
-        "baseline_safety": {
-            "level": 0,
-            "label": "안전 (일반)",
-            "summary": "와이키키 중심가는 쾌적하나 주차된 차량 털이와 해변 소지품 도난에 유의하세요.",
-            "cautions": [
-                "산호 보호법(Reef-Safe) 선크림 사용 권장",
-                "렌터카 트렁크 포함 차 안에 귀중품 방치 금지",
-            ],
-        },
+        "safety_notes": [
+            "산호 보호법(Reef-Safe) 선크림 사용 권장",
+            "렌터카 트렁크 포함 차 안에 귀중품 방치 금지",
+        ],
         "gear_tags": ["adapter", "sun", "waterproof", "long_flight"],
     },
     {
@@ -1355,9 +1172,6 @@ DESTINATIONS: list[dict[str, Any]] = [
         "voltage": "120V · 60Hz",
         "plug_types": ["A", "B"],
         "plug_note": "11자(A/B타입) 어댑터 필수",
-        "visa_summary": "45일 이하 무비자(G-CNMI ETA 사전 등록 필수) 또는 미국 ESTA",
-        "entry_link_label": "괌 G-CNMI ETA 공식",
-        "entry_link_url": "https://g-cnmi-eta.cbp.dhs.gov/",
         "flight_hours_from_kr": "약 4시간 20분",
         "best_season": "12~5월 (건기)",
         "language": "영어",
@@ -1365,15 +1179,10 @@ DESTINATIONS: list[dict[str, Any]] = [
         "tap_water": "석회질 많아 생수 음용 (샤워기 필터 추천)",
         "payment_tip": "카드 결제 보편화, 팁·야시장용 소액 달러 지참",
         "emergency": {"police": "911", "ambulance": "911", "embassy": "+1-671-647-6488"},
-        "baseline_safety": {
-            "level": 0,
-            "label": "안전 (일반)",
-            "summary": "가족·태교 여행지로 인기가 높으며 렌터카 도난 및 여름 태풍 예보를 확인하세요.",
-            "cautions": [
-                "출발 전 G-CNMI ETA(무료) 또는 ESTA 사전 승인 필수",
-                "스노클링 시 아쿠아슈즈·래시가드·방수팩 추천",
-            ],
-        },
+        "safety_notes": [
+            "괌 전용 허가와 미국 본토용 허가의 적용 구간 구분",
+            "스노클링 시 아쿠아슈즈·래시가드·방수팩 추천",
+        ],
         "gear_tags": ["adapter", "sun", "waterproof", "water_filter"],
     },
     {
@@ -1397,9 +1206,6 @@ DESTINATIONS: list[dict[str, Any]] = [
         "voltage": "120V · 60Hz",
         "plug_types": ["A", "B"],
         "plug_note": "11자(A/B타입) 어댑터 필수",
-        "visa_summary": "캐나다 eTA(전자여행허가, CAD 7) 사전 승인 필수 (최대 6개월)",
-        "entry_link_label": "캐나다 eTA 공식 신청",
-        "entry_link_url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/eta.html",
         "flight_hours_from_kr": "약 10시간 10분",
         "best_season": "6~9월 (여름 쾌적, 겨울 비 잦음)",
         "language": "영어, 프랑스어",
@@ -1407,15 +1213,10 @@ DESTINATIONS: list[dict[str, Any]] = [
         "tap_water": "음용 가능 (수질 매우 깨끗)",
         "payment_tip": "카드·애플페이 거의 모든 곳 가능",
         "emergency": {"police": "911", "ambulance": "911", "embassy": "+1-604-681-9581"},
-        "baseline_safety": {
-            "level": 0,
-            "label": "안전 (일반)",
-            "summary": "전반적으로 매우 안전하나 차이나타운~개스타운 동쪽(East Hastings) 구역은 피하세요.",
-            "cautions": [
-                "항공 입국 전 캐나다 eTA 공식 사이트에서 승인 완료 필수",
-                "10~3월 우기에는 방수 자켓과 우산 필수",
-            ],
-        },
+        "safety_notes": [
+            "항공 입국 전 캐나다 eTA 공식 사이트에서 승인 완료 필수",
+            "10~3월 우기에는 방수 자켓과 우산 필수",
+        ],
         "gear_tags": ["adapter", "long_flight", "umbrella", "esim"],
     },
     {
@@ -1439,9 +1240,6 @@ DESTINATIONS: list[dict[str, Any]] = [
         "voltage": "230V · 50Hz",
         "plug_types": ["I"],
         "plug_note": "삼발이 팔자형(I타입) 멀티어댑터 필수!",
-        "visa_summary": "호주 ETA 앱(AustralianETA, AUD 20) 사전 승인 필수",
-        "entry_link_label": "호주 ETA 공식 안내",
-        "entry_link_url": "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/electronic-travel-authority-601",
         "flight_hours_from_kr": "약 10시간 20분",
         "best_season": "10~4월 (남반구라 한국과 계절 반대!)",
         "language": "영어",
@@ -1449,15 +1247,10 @@ DESTINATIONS: list[dict[str, Any]] = [
         "tap_water": "음용 가능",
         "payment_tip": "컨택리스 트래블카드로 대중교통(Opal) 및 상점 대부분 결제",
         "emergency": {"police": "000", "ambulance": "000", "embassy": "+61-2-9210-0200"},
-        "baseline_safety": {
-            "level": 0,
-            "label": "안전 (일반)",
-            "summary": "치안이 매우 안전합니다. 호주는 세계에서 가장 엄격한 검역 규정을 적용하니 음식물 신고를 철저히 하세요.",
-            "cautions": [
-                "라면·육포·과일·한약 등 식품류 미신고 적발 시 고액 벌금 (반드시 세관 신고!)",
-                "남반구 자외선이 매우 강해 선크림·선글라스 필수",
-            ],
-        },
+        "safety_notes": [
+            "라면·육포·과일·한약 등 식품류 미신고 적발 시 고액 벌금 (반드시 세관 신고!)",
+            "남반구 자외선이 매우 강해 선크림·선글라스 필수",
+        ],
         "gear_tags": ["adapter", "long_flight", "sun", "esim"],
     },
     {
@@ -1481,9 +1274,6 @@ DESTINATIONS: list[dict[str, Any]] = [
         "voltage": "230V · 50Hz",
         "plug_types": ["I"],
         "plug_note": "팔자형(I타입) 멀티어댑터 필수",
-        "visa_summary": "NZeTA + IVL(관광세) 사전 승인 필수 (무비자 90일)",
-        "entry_link_label": "뉴질랜드 NZeTA 공식",
-        "entry_link_url": "https://www.immigration.govt.nz/new-zealand-visas/visas/visa/nzeta",
         "flight_hours_from_kr": "약 11시간 30분",
         "best_season": "11~3월 (남반구 여름)",
         "language": "영어, 마오리어",
@@ -1491,15 +1281,10 @@ DESTINATIONS: list[dict[str, Any]] = [
         "tap_water": "음용 가능",
         "payment_tip": "카드 결제 보편화 (일부 컨택리스 소액 수수료 있음)",
         "emergency": {"police": "111", "ambulance": "111", "embassy": "+64-9-379-0818"},
-        "baseline_safety": {
-            "level": 0,
-            "label": "안전 (일반)",
-            "summary": "자연환경과 치안이 우수하나 식품·등산화 흙 등 검역이 매우 엄격합니다.",
-            "cautions": [
-                "출발 전 NZeTA 및 온라인 입국신고서(NZTD) 작성 필수",
-                "하루에 사계절이 공존할 만큼 날씨 변화가 커 방풍 자켓 권장",
-            ],
-        },
+        "safety_notes": [
+            "출발 전 NZeTA 및 온라인 입국신고서(NZTD) 작성 필수",
+            "하루에 사계절이 공존할 만큼 날씨 변화가 커 방풍 자켓 권장",
+        ],
         "gear_tags": ["adapter", "long_flight", "sun", "esim"],
     },
     {
@@ -1533,15 +1318,10 @@ DESTINATIONS: list[dict[str, Any]] = [
         "tap_water": "생수 음용 권장",
         "payment_tip": "카드·애플페이 거의 100% 가능",
         "emergency": {"police": "999", "ambulance": "998", "embassy": "+971-4-344-9200"},
-        "baseline_safety": {
-            "level": 1,
-            "label": "1단계 · 여행유의",
-            "summary": "도시 치안은 세계 최상위권이나 중동 지역 정세 뉴스 및 현지 이슬람 문화·약물 반입 규정을 꼭 확인하세요.",
-            "cautions": [
-                "마약류·일부 처방약(수면제·진통제 성분) 반입 엄격 제한 → 영문 처방전 지참",
-                "모스크·공공장소 과도한 노출 복장 및 공공장소 음주 금지",
-            ],
-        },
+        "safety_notes": [
+            "마약류·일부 처방약(수면제·진통제 성분) 반입 엄격 제한 → 영문 처방전 지참",
+            "모스크·공공장소 과도한 노출 복장 및 공공장소 음주 금지",
+        ],
         "gear_tags": ["adapter", "sun", "long_flight", "esim"],
     },
     {
@@ -1575,18 +1355,23 @@ DESTINATIONS: list[dict[str, Any]] = [
         "tap_water": "음용 가능 (정수기·생수 일반적)",
         "payment_tip": "카드·삼성페이·애플페이·카카오페이 거의 100% 가능",
         "emergency": {"police": "112", "ambulance": "119", "embassy": "관광안내 1330"},
-        "baseline_safety": {
-            "level": 0,
-            "label": "안전 (일반)",
-            "summary": "심야에도 치안이 매우 우수합니다. 봄철 미세먼지와 여름 장마·태풍을 확인하세요.",
-            "cautions": [
-                "네이버지도 또는 카카오맵 설치 추천 (해외 방문객)",
-                "봄철 미세먼지 높을 때 마스크 준비",
-            ],
-        },
+        "safety_notes": [
+            "네이버지도 또는 카카오맵 설치 추천 (해외 방문객)",
+            "봄철 미세먼지 높을 때 마스크 준비",
+        ],
         "gear_tags": ["powerbank", "umbrella", "esim"],
     },
 ]
+
+# Keep legacy text/link fields as projections of the reviewed country rule.
+for _dest in DESTINATIONS:
+    _code = _dest["country_code"]
+    _rule = ENTRY.get(_code)
+    if _rule:
+        _dest.update(visa_summary=_rule["summary"], entry_link_label=_rule["link_label"],
+                     entry_link_url=_rule["official_sources"][0])
+    _dest["entry_requirements"] = _rule or {"verified_at": None, "official_sources": []}
+    _dest["safety_review"] = SAFETY_REVIEWS.get(_code)
 
 DESTINATION_MAP: dict[str, dict[str, Any]] = {d["id"]: d for d in DESTINATIONS}
 ORIGIN_MAP: dict[str, dict[str, Any]] = {o["code"]: o for o in ORIGIN_COUNTRIES}

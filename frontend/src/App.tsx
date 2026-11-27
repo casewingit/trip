@@ -240,7 +240,10 @@ export default function App() {
               <PracticalInfoGrid
                 origin={briefing.origin}
                 destination={briefing.destination}
-                plugCompatible={briefing.plug_compatible}
+                pinFit={briefing.pin_fit}
+                electricalFit={briefing.electrical_fit}
+                flight={briefing.flight_from_origin}
+                holidayState={briefing.holidays_state}
                 holidays={briefing.holidays}
               />
 
@@ -258,7 +261,8 @@ export default function App() {
                 <div className="lg:col-span-7">
                   <ChecklistCard
                     destination={briefing.destination}
-                    plugCompatible={briefing.plug_compatible}
+                    pinFit={briefing.pin_fit}
+                    electricalFit={briefing.electrical_fit}
                   />
                 </div>
                 <div className="flex flex-col justify-between gap-4 lg:col-span-5">

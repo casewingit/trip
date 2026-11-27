@@ -6,13 +6,13 @@ interface Props {
   advisory: TravelAdvisory | null;
 }
 
-function getLevelStyle(level: number) {
+function getLevelStyle(level: number | null) {
   switch (level) {
-    case 0:
+    case null:
       return {
-        badge: "bg-emerald-50 text-emerald-700 border-emerald-200",
-        dot: "bg-emerald-500",
-        Icon: ShieldCheck,
+        badge: "bg-slate-50 text-slate-700 border-slate-200",
+        dot: "bg-slate-400",
+        Icon: AlertTriangle,
       };
     case 1:
       return {
@@ -51,7 +51,7 @@ function formatUsLevelKo(level: number | null): string {
 }
 
 export function SafetyCard({ destination, advisory }: Props) {
-  const effectiveLevel = advisory?.mofa_level ?? destination.baseline_safety.level;
+  const effectiveLevel = advisory?.mofa_level ?? null;
   const style = getLevelStyle(effectiveLevel);
   const StatusIcon = style.Icon;
 
@@ -68,18 +68,28 @@ export function SafetyCard({ destination, advisory }: Props) {
             className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${style.badge}`}
           >
             <span className={`h-2 w-2 rounded-full ${style.dot}`} />
-            {destination.baseline_safety.label}
+            {advisory?.mofa_label ?? "공식 경보 확인 필요"}
           </span>
         </div>
 
         {/* Summary */}
         <p className="mt-3.5 text-sm leading-relaxed text-slate-700">
-          {advisory?.mofa_summary || destination.baseline_safety.summary}
+          {advisory?.mofa_summary}
+          {destination.safety_review && <span className="block">원문 검수 {destination.safety_review.verified_at} · {destination.safety_review.summary}</span>}
+          <a className="text-sky-700 underline" href={destination.safety_review?.official_sources[0] ?? "https://www.0404.go.kr/ntnSafetyInfo/list"}>외교부 지역별 경보 지도</a>
         </p>
 
-        {/* Practical Cautions */}
+        {advisory && [advisory.mofa_feed, advisory.mofa_special_feed].map((feed, i) => (
+          feed.records.length > 0 && <details key={i} className="mt-2 text-xs text-slate-600">
+            <summary>{i === 0 ? "일반 경보" : "특별여행주의보"} 자료 · 수집 {feed.last_good_at?.slice(0,10)} UTC {feed.state !== "available" && "(이전 자료)"}</summary>
+            <ul>{feed.records.map((r, j) => <li key={j} className="mt-1">
+              {r.written_dt} · {r.alarm_lvl && `${r.alarm_lvl}단계 `}{[r.region_ty, r.remark, r.evacuate_region_ty, r.evacuate_rcmnd_remark, r.forbidden_region_ty, r.forbidden_rcmnd_remark].filter(Boolean).join(" · ") || "지역 원문 확인"}
+            </li>)}</ul>
+          </details>
+        ))}
+        <p className="mt-3 text-xs font-medium">생활·여행 참고사항 (공식 경보와 별도)</p>
         <ul className="mt-3.5 space-y-2">
-          {destination.baseline_safety.cautions.map((tip, i) => (
+          {destination.safety_notes.map((tip, i) => (
             <li
               key={i}
               className="flex items-start gap-2 rounded-xl bg-slate-50 px-3 py-2 text-xs leading-relaxed text-slate-600"
@@ -91,6 +101,7 @@ export function SafetyCard({ destination, advisory }: Props) {
         </ul>
 
         {/* Daily synced Global Advisory strip */}
+        {advisory?.us_state === "not_applicable" && <p className="mt-2 text-xs text-slate-500">미 국무부 해외경보 대상 아님</p>}
         {advisory?.us_level && (
           <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/70 bg-slate-50/50 px-3.5 py-2.5 text-xs">
             <div className="flex items-center gap-2">
@@ -98,7 +109,7 @@ export function SafetyCard({ destination, advisory }: Props) {
                 US State Dept
               </span>
               <span className="font-semibold text-slate-700">
-                {formatUsLevelKo(advisory.us_level)}
+                {formatUsLevelKo(advisory.us_level)} · {advisory.us_updated_at || "발표일 미확인"}
               </span>
             </div>
             <div className="flex items-center gap-3">
@@ -112,14 +123,7 @@ export function SafetyCard({ destination, advisory }: Props) {
                   원문 <ExternalLink className="h-3 w-3" />
                 </a>
               )}
-              <a
-                href="https://www.0404.go.kr/dev/country.mofa?idx=&hash=&chkvalue=no1&stext=&group_idx="
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 font-medium text-slate-600 hover:text-slate-900 hover:underline"
-              >
-                외교부 0404 <ExternalLink className="h-3 w-3" />
-              </a>
+
             </div>
           </div>
         )}

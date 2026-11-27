@@ -126,8 +126,13 @@ async def fetch_us_travel_advisories(client: httpx.AsyncClient) -> int:
         # Build lookup from lowercase country name -> set of country codes
         name_to_codes: dict[str, set[str]] = {}
         for d in DESTINATIONS:
+            if d["country_code"] in ("US", "GU"):
+                continue  # US State Dept covers foreign destinations only.
             advisory_name = d.get("us_advisory_name", d["country_name_en"]).lower()
             name_to_codes.setdefault(advisory_name, set()).add(d["country_code"])
+
+        for alias in ("turkey", "türkiye", "turkiye"):
+            name_to_codes.setdefault(alias, set()).add("TR")
 
         level_pattern = re.compile(r"Level\s+(\d)\s*:", re.IGNORECASE)
 
@@ -158,38 +163,75 @@ async def fetch_us_travel_advisories(client: httpx.AsyncClient) -> int:
     except Exception as exc:
         logger.warning("US travel advisories fetch failed: %s", exc)
 
-    # Optional Korean MOFA OpenAPI enrichment if user configures MOFA_API_KEY
-    mofa_key = os.environ.get("MOFA_API_KEY", "").strip()
-    if mofa_key:
-        try:
-            unique_codes = sorted({d["country_code"] for d in DESTINATIONS})
-            for code in unique_codes:
-                r = await client.get(
-                    "https://apis.data.go.kr/1262000/TravelAlarmService0404/getTravelAlarm0404List",
-                    params={
-                        "serviceKey": mofa_key,
-                        "returnType": "JSON",
-                        "numOfRows": 10,
-                        "pageNo": 1,
-                        "cond[country_iso_alp2::EQ]": code,
-                    },
-                )
-                if r.status_code == 200:
-                    payload = r.json()
-                    items = payload.get("data") or []
-                    if items:
-                        first = items[0]
-                        lvl = first.get("alarm_lvl")
-                        remark = first.get("remark")
-                        db.upsert_advisory(
-                            country_code=code,
-                            mofa_level=int(lvl) if str(lvl).isdigit() else None,
-                            mofa_summary=remark,
-                        )
-        except Exception as exc:
-            logger.warning("Optional MOFA API fetch failed: %s", exc)
-
     return count
+
+
+MOFA_ENDPOINTS = {
+    'mofa': 'TravelAlarmService0404/getTravelAlarm0404List',
+    'mofa_special': 'SptravelWarningServiceV2/getSptravelWarningListV2',
+}
+
+
+async def _mofa_rows(client, code, provider, key):
+    """Read a whole country before publishing. Both documented JSON envelopes occur."""
+    rows = []
+    expected = None
+    seen = set()
+    for page in range(1, 101):
+        response = await client.get('https://apis.data.go.kr/1262000/' + MOFA_ENDPOINTS[provider], params={
+            'ServiceKey': key, 'returnType': 'JSON', 'numOfRows': 100, 'pageNo': page,
+            'cond[country_iso_alp2::EQ]': code,
+        })
+        response.raise_for_status()
+        envelope = response.json()
+        root = envelope.get('response', envelope)
+        header = root.get('header', root)
+        if str(header.get('resultCode', '0')) not in ('0', '00', '0000'):
+            raise ValueError('provider returned an error')
+        body = root.get('body', root)
+        total = int(body.get('matchCount', body.get('totalCount', -1)))
+        if total < 0 or (expected is not None and total != expected) or int(body.get('pageNo', page)) != page:
+            raise ValueError('incomplete or changing snapshot')
+        expected = total
+        if 'data' in body:
+            batch = body['data']
+        else:
+            items = body.get('items')
+            batch = items.get('item', []) if isinstance(items, dict) else items
+        if batch in (None, '') and total == 0:
+            batch = []
+        if isinstance(batch, dict):
+            batch = [batch]
+        if not isinstance(batch, list):
+            raise ValueError('malformed page')
+        for row in batch:
+            if row.get('country_iso_alp2') != code:
+                raise ValueError('unexpected country')
+            fingerprint = tuple(sorted((k, str(v)) for k, v in row.items()))
+            if fingerprint in seen:
+                raise ValueError('duplicate page/row')
+            seen.add(fingerprint)
+            rows.append(row)
+        if len(rows) == total:
+            return rows
+        if not batch or len(rows) > total:
+            break
+    raise ValueError('incomplete pagination')
+
+
+async def fetch_mofa_advisories(client: httpx.AsyncClient) -> None:
+    key = os.environ.get('MOFA_API_KEY', '').strip()
+    if not key:
+        return
+    for code in sorted({d['country_code'] for d in DESTINATIONS}):
+        for provider in MOFA_ENDPOINTS:
+            try:
+                rows = await _mofa_rows(client, code, provider, key)
+            except (httpx.HTTPError, ValueError, TypeError, KeyError, AttributeError):
+                # Never log the URL/exception: query contains a service key.
+                logger.warning('Incomplete %s snapshot for %s', provider, code)
+                rows = None
+            db.save_advisory_feed(code, provider, rows)
 
 
 async def fetch_public_holidays(
@@ -206,6 +248,8 @@ async def fetch_public_holidays(
                 )
                 if resp.status_code == 200:
                     raw = resp.json()
+                    if not isinstance(raw, list) or not all(isinstance(h, dict) and h.get("date") for h in raw):
+                        raise ValueError("invalid holiday data")
                     trimmed = [
                         {
                             "date": h.get("date"),
@@ -214,13 +258,14 @@ async def fetch_public_holidays(
                         }
                         for h in raw[:5]
                     ]
-                    db.upsert_holidays(code, trimmed)
+                    db.upsert_holidays(code, trimmed, "has_events" if trimmed else "confirmed_empty")
                     return True
                 elif resp.status_code in (204, 404):
-                    db.upsert_holidays(code, [])
+                    db.upsert_holidays(code, [], "unsupported")
                     return False
             except Exception as exc:
                 logger.warning("Holiday fetch failed for %s: %s", code, exc)
+            db.upsert_holidays(code, [], "unavailable")
             return False
 
     results = await asyncio.gather(*(_one(c) for c in unique_codes))
@@ -257,6 +302,7 @@ async def sync_all_data(trigger_type: str = "scheduled") -> dict[str, Any]:
                 errors.append("fx:failed")
 
             advisories_ok = await fetch_us_travel_advisories(client)
+            await fetch_mofa_advisories(client)
             holidays_ok = await fetch_public_holidays(client, sem)
 
         status = "success" if (weather_ok > 0 and fx_ok) else "partial"

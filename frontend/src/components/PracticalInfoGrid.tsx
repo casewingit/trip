@@ -7,19 +7,22 @@ import {
   PlugZap,
   Stamp,
 } from "lucide-react";
-import type { DestinationDetail, OriginCountry, PublicHoliday } from "../types";
+import type { DestinationDetail, OriginCountry, PublicHoliday, TripBriefingResponse } from "../types";
 
 interface Props {
   origin: OriginCountry;
   destination: DestinationDetail;
-  plugCompatible: boolean;
+  pinFit: TripBriefingResponse['pin_fit'];
+  electricalFit: TripBriefingResponse['electrical_fit'];
+  flight: string | null;
+  holidayState: TripBriefingResponse['holidays_state'];
   holidays: PublicHoliday[];
 }
 
 export function PracticalInfoGrid({
   origin,
   destination,
-  plugCompatible,
+  pinFit, electricalFit, flight, holidayState,
   holidays,
 }: Props) {
   return (
@@ -34,12 +37,12 @@ export function PracticalInfoGrid({
             </span>
             <span
               className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                plugCompatible
+                pinFit === "compatible"
                   ? "bg-emerald-50 text-emerald-700"
                   : "bg-amber-50 text-amber-700"
               }`}
             >
-              {plugCompatible ? "어댑터 불필요" : "어댑터 필요"}
+              {{compatible: "핀 규격 일치", partial: "콘센트별 핀 확인", adapter_needed: "핀 어댑터 필요"}[pinFit]}
             </span>
           </div>
           <div className="mt-3 text-lg font-bold text-slate-900">
@@ -56,7 +59,8 @@ export function PracticalInfoGrid({
             ))}
           </div>
           <p className="mt-2.5 text-xs leading-relaxed text-slate-600">
-            {destination.plug_note}
+            {{compatible: "정격 전압이 같습니다.", voltage_mismatch: "출발지와 전압대가 다릅니다. 단일 전압 기기를 바로 연결하지 마세요.", check_label: "기기의 입력 전압 범위를 확인하세요."}[electricalFit]}
+            {" "}핀 어댑터는 변압기가 아닙니다. 사용 전 기기의 허용 전압·주파수를 확인하세요.
           </p>
         </div>
         <p className="mt-3 border-t border-slate-100 pt-2.5 text-[11px] text-slate-400">
@@ -72,12 +76,16 @@ export function PracticalInfoGrid({
             <span>비자 & 입국 준비</span>
           </div>
           <p className="mt-3 text-sm font-semibold leading-snug text-slate-900">
-            {destination.visa_summary}
+            {destination.entry_requirements.verified_at ? "한국 일반여권 단기 관광 기준 · " : "미검수 참고 정보 · "}{destination.visa_summary}
           </p>
+          {destination.entry_requirements.verified_at && <div className="mt-2 text-xs text-slate-600">
+            검수 {destination.entry_requirements.verified_at} · 공식 근거:
+            {destination.entry_requirements.official_sources.map((url, i) => <a key={url} href={url} target="_blank" rel="noopener noreferrer" className="ml-1 underline">{i+1}. {new URL(url).hostname}</a>)}
+          </div>}
           <div className="mt-3 space-y-1.5 text-xs text-slate-500">
             <div className="flex items-center gap-1.5">
               <Plane className="h-3.5 w-3.5 text-slate-400" />
-              <span>한국 출발 직항: <strong className="text-slate-700">{destination.flight_hours_from_kr}</strong></span>
+              {flight ? <span>한국 출발 소요 참고: <strong className="text-slate-700">{flight}</strong></span> : <span>선택 출발지의 직항 정보 미제공</span>}
             </div>
             <div>
               추천 시즌: <strong className="text-slate-700">{destination.best_season}</strong>
@@ -146,7 +154,7 @@ export function PracticalInfoGrid({
 
           {holidays.length === 0 ? (
             <p className="mt-4 text-xs leading-relaxed text-slate-400">
-              현재 등록된 공휴일 피드가 없거나 예정된 주요 공휴일이 없습니다.
+              {{confirmed_empty: "조회 기간에 등록된 공휴일이 없습니다.", unsupported: "이 국가·지역의 공휴일 피드는 지원되지 않습니다.", unavailable: "공휴일 데이터를 확인할 수 없습니다.", has_events: "공휴일 목록을 확인하세요."}[holidayState]}
             </p>
           ) : (
             <ul className="mt-3 space-y-2">

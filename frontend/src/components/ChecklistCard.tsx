@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { Check, CheckSquare, Plus, RotateCcw } from "lucide-react";
-import type { DestinationDetail } from "../types";
+import type { DestinationDetail, TripBriefingResponse } from "../types";
 
 interface Props {
   destination: DestinationDetail;
-  plugCompatible: boolean;
+  pinFit: TripBriefingResponse['pin_fit'];
+  electricalFit: TripBriefingResponse['electrical_fit'];
 }
 
 interface CheckItem {
@@ -13,20 +14,23 @@ interface CheckItem {
   checked: boolean;
 }
 
-function buildDefaultChecklist(dest: DestinationDetail, plugCompatible: boolean): CheckItem[] {
+function buildDefaultChecklist(dest: DestinationDetail, pinFit: Props["pinFit"], electricalFit: Props["electricalFit"]): CheckItem[] {
   const base: CheckItem[] = [
-    { id: "passport", label: "여권 유효기간 6개월 이상 확인", checked: false },
+    { id: "passport", label: "여권 잔여 유효기간과 입국 조건 확인", checked: false },
     { id: "esim", label: "현지 eSIM / 유심 또는 로밍 준비", checked: false },
     { id: "card", label: "트래블카드 충전 & 소액 현지 현금", checked: false },
     { id: "insurance", label: "해외여행자보험 가입 완료", checked: false },
     { id: "entry", label: `${dest.entry_link_label || "입국 서류"} 사전 확인`, checked: false },
   ];
-  if (!plugCompatible) {
+  if (pinFit !== "compatible") {
     base.push({
       id: "adapter",
-      label: `${dest.plug_types.join("/")} 타입 멀티어댑터 챙기기`,
+      label: pinFit === "partial" ? "숙소 콘센트와 내 플러그 비교" : `${dest.plug_types.join("/")} 타입 핀 어댑터 챙기기`,
       checked: false,
     });
+  }
+  if (electricalFit !== "compatible") {
+    base.push({id: "voltage", label: `기기 입력 전압·주파수와 ${dest.voltage} 대조`, checked: false});
   }
   if (dest.gear_tags.includes("water_filter")) {
     base.push({ id: "filter", label: "여행용 샤워기 필터 & 상비약", checked: false });
@@ -38,7 +42,7 @@ function buildDefaultChecklist(dest: DestinationDetail, plugCompatible: boolean)
   return base;
 }
 
-export function ChecklistCard({ destination, plugCompatible }: Props) {
+export function ChecklistCard({ destination, pinFit, electricalFit }: Props) {
   const storageKey = `wingcraft_trip_checklist_${destination.id}`;
   const [items, setItems] = useState<CheckItem[]>([]);
   const [newText, setNewText] = useState("");
@@ -47,14 +51,17 @@ export function ChecklistCard({ destination, plugCompatible }: Props) {
     try {
       const saved = localStorage.getItem(storageKey);
       if (saved) {
-        setItems(JSON.parse(saved));
+        const previous: CheckItem[] = JSON.parse(saved);
+        const defaults = buildDefaultChecklist(destination, pinFit, electricalFit);
+        setItems([...defaults.map(it => ({...it, checked: previous.some(old => old.id === it.id && old.label === it.label && old.checked)})),
+          ...previous.filter(it => it.id.startsWith("custom-"))]);
         return;
       }
     } catch {
       // ignore storage read error
     }
-    setItems(buildDefaultChecklist(destination, plugCompatible));
-  }, [storageKey, destination.id, plugCompatible]);
+    setItems(buildDefaultChecklist(destination, pinFit, electricalFit));
+  }, [storageKey, destination.id, pinFit, electricalFit]);
 
   const persist = (next: CheckItem[]) => {
     setItems(next);
@@ -78,7 +85,7 @@ export function ChecklistCard({ destination, plugCompatible }: Props) {
   };
 
   const reset = () => {
-    persist(buildDefaultChecklist(destination, plugCompatible));
+    persist(buildDefaultChecklist(destination, pinFit, electricalFit));
   };
 
   const doneCount = items.filter((i) => i.checked).length;

@@ -374,6 +374,7 @@ export function HeaderSelector({
                             <span>{d.region}</span>
                             <span>·</span>
                             <span>{d.currency_code}</span>
+                            <span>{d.safety_label}</span>
                           </div>
                         </div>
                       </div>

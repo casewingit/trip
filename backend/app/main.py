@@ -18,6 +18,7 @@ from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import db
+from .reliability import advisory_view, power_view
 from .seed_data import DESTINATION_MAP, DESTINATIONS, ORIGIN_COUNTRIES, ORIGIN_MAP
 from .sync_service import is_db_stale, sync_all_data
 
@@ -25,6 +26,8 @@ logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
 )
+# httpx INFO logs full URLs, including the MOFA credential in query parameters.
+logging.getLogger("httpx").setLevel(logging.WARNING)
 logger = logging.getLogger("trip.app")
 
 STATIC_DIR = Path(os.environ.get("TRIP_STATIC_DIR", "/app/static"))
@@ -105,8 +108,11 @@ async def bootstrap(response: Response) -> dict[str, Any]:
     job = scheduler.get_job("daily_morning_sync")
     affiliates = load_affiliates_config()
 
+    feeds = db.get_advisory_feeds()
+    configured = bool(os.getenv("MOFA_API_KEY", "").strip())
     destinations_compact = []
     for d in DESTINATIONS:
+        safety = advisory_view(d["country_code"], feeds, configured)
         w = weather_summary.get(d["id"], {})
         destinations_compact.append(
             {
@@ -121,7 +127,8 @@ async def bootstrap(response: Response) -> dict[str, Any]:
                 "popular": d["popular"],
                 "timezone": d["timezone"],
                 "currency_code": d["currency_code"],
-                "safety_level": d["baseline_safety"]["level"],
+                "safety_level": safety["mofa_level"] or -1,  # unknown (never 0 = safe)
+                "safety_label": safety["mofa_label"],
                 "temp": w.get("temp"),
                 "weather_code": w.get("weather_code"),
             }
@@ -159,7 +166,12 @@ async def get_trip_briefing(
     origin = ORIGIN_MAP.get(from_code) or ORIGIN_MAP["KR"]
 
     weather = db.get_weather(dest["id"])
-    advisory = db.get_advisory(dest["country_code"])
+    code = dest["country_code"]
+    us = db.get_advisory(code) if code not in ("US", "GU") else None
+    advisory = {"country_code": code, "fetched_at": None, "us_level": None, "us_title": None,
+                "us_link": None, "us_updated_at": None, **(us or {}),
+                "us_state": "not_applicable" if code in ("US", "GU") else "available" if us and us["us_level"] else "unavailable",
+                **advisory_view(code, db.get_advisory_feeds(), bool(os.getenv("MOFA_API_KEY", "").strip()))}
     holidays = db.get_holidays(dest["country_code"])
     fx_row = db.get_exchange_rates("USD")
     latest_sync = db.get_latest_sync_log()
@@ -194,14 +206,13 @@ async def get_trip_briefing(
                 "provider_updated_at": fx_row["provider_updated_at"],
             }
 
-    # Check plug compatibility between origin and destination
-    origin_plugs = set(origin.get("plug_types", []))
-    dest_plugs = set(dest.get("plug_types", []))
-    plug_compatible = bool(origin_plugs & dest_plugs)
+    power = power_view(origin, dest)
+    plug_compatible = power["pin_fit"] == "compatible"  # legacy, pin fit only
+    flight = dest["flight_hours_from_kr"] if origin["code"] == "KR" else None
 
     # Smart context-aware Coupang Partners gear recommendations
     gear_pool = affiliates.get("gear_items", [])
-    dynamic_tags = set(dest.get("gear_tags", []))
+    dynamic_tags = set(dest.get("gear_tags", [])) - {"adapter"}
     if not plug_compatible:
         dynamic_tags.add("adapter")
     if weather and weather.get("daily"):
@@ -221,6 +232,8 @@ async def get_trip_briefing(
     scored_gear: list[tuple[int, dict[str, Any]]] = []
     for item in gear_pool:
         item_tags = set(item.get("tags", []))
+        if "adapter" in item_tags and power["pin_fit"] != "adapter_needed":
+            continue
         overlap = len(item_tags & dynamic_tags)
         priority = item.get("priority", 0)
         scored_gear.append((overlap * 10 + priority, item))
@@ -229,7 +242,18 @@ async def get_trip_briefing(
 
     return {
         "origin": origin,
-        "destination": dest,
+        "destination": {**dest, "plug_note": {
+            "compatible": "핀 규격 일치. 전압과 주파수는 기기 라벨을 확인하세요.",
+            "partial": "일부 핀 규격만 겹칩니다. 숙소 소켓과 실제 플러그를 확인하세요.",
+            "adapter_needed": "출발지 플러그에 핀 어댑터가 필요합니다. 변압 기능은 없습니다.",
+        }[power["pin_fit"]], "baseline_safety": {
+            "level": advisory["mofa_level"] or -1, "label": advisory["mofa_label"],
+            "summary": advisory["mofa_summary"] or "공식 지역별 경보 원문 확인",
+            "cautions": dest["safety_notes"],
+        }},
+        **power,
+        "flight_from_origin": flight,
+        "holidays_state": holidays["state"] if holidays else "unavailable",
         "plug_compatible": plug_compatible,
         "weather": weather,
         "fx": fx_info,

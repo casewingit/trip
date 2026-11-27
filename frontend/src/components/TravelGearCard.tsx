@@ -55,7 +55,7 @@ export function TravelGearCard({ destination, items, disclosure }: Props) {
             <span>{destination.city_name_ko} 맞춤 출국 준비물 추천</span>
           </div>
           <p className="mt-1 text-xs text-slate-500">
-            현지 전압·날씨·여행 특성을 반영해 꼭 필요한 아이템만 모았습니다.
+            플러그 규격과 날씨·여행 특성을 참고한 준비물입니다. 핀 어댑터는 전압을 바꾸지 않습니다.
           </p>
         </div>
         <span className="rounded-full bg-rose-50 px-3 py-1 text-[11px] font-semibold text-rose-600">
