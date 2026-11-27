@@ -31,7 +31,8 @@ export function HeaderSelector({ destinations, origins, originCode, sync, select
   const current = destinations.find(d => d.id === selectedDest);
   const rank = (id: string) => id === selectedDest ? -1 : favorites.includes(id) ? favorites.indexOf(id) : favorites.length;
   const quick = [...destinations].filter(d => d.id === selectedDest || favorites.includes(d.id) || d.popular)
-    .sort((a, b) => rank(a.id) - rank(b.id));
+    .sort((a, b) => rank(a.id) - rank(b.id))
+    .slice(0, 8);
   const last = sync?.latest?.finished_at;
   const close = () => dialog.current?.close();
   const open = () => {dialog.current?.showModal();input.current?.focus();};
