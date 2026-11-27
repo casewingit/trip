@@ -22,13 +22,23 @@ _sync_lock = asyncio.Lock()
 USER_AGENT = "WingcraftTripBot/1.0 (+https://trip.wingcraft.co)"
 
 
+def _open_meteo_endpoint(kind: str) -> tuple[str, dict[str, str]]:
+    api_key = os.getenv("OPEN_METEO_API_KEY", "").strip()
+    if kind == "aqi":
+        base = "https://customer-air-quality-api.open-meteo.com/v1/air-quality" if api_key else "https://air-quality-api.open-meteo.com/v1/air-quality"
+    else:
+        base = "https://customer-api.open-meteo.com/v1/forecast" if api_key else "https://api.open-meteo.com/v1/forecast"
+    return base, ({"apikey": api_key} if api_key else {})
+
+
 async def fetch_destination_weather(
     client: httpx.AsyncClient, dest: dict[str, Any], sem: asyncio.Semaphore
 ) -> bool:
     async with sem:
         try:
+            forecast_url, auth_params = _open_meteo_endpoint("forecast")
             weather_resp = await client.get(
-                "https://api.open-meteo.com/v1/forecast",
+                forecast_url,
                 params={
                     "latitude": dest["lat"],
                     "longitude": dest["lon"],
@@ -42,6 +52,7 @@ async def fetch_destination_weather(
                     ),
                     "timezone": dest["timezone"],
                     "forecast_days": 7,
+                    **auth_params,
                 },
             )
             weather_resp.raise_for_status()
@@ -69,13 +80,15 @@ async def fetch_destination_weather(
 
             aqi_data: dict[str, Any] = {}
             try:
+                aqi_url, aqi_auth = _open_meteo_endpoint("aqi")
                 aqi_resp = await client.get(
-                    "https://air-quality-api.open-meteo.com/v1/air-quality",
+                    aqi_url,
                     params={
                         "latitude": dest["lat"],
                         "longitude": dest["lon"],
                         "current": "us_aqi,european_aqi,pm2_5,pm10",
                         "timezone": dest["timezone"],
+                        **aqi_auth,
                     },
                 )
                 if aqi_resp.status_code == 200:

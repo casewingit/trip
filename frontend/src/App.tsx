@@ -15,6 +15,7 @@ import { BRAND_DOMAIN, BRAND_TAGLINE } from "./config/brand";
 import { PolicyPage } from "./components/PolicyPage";
 import { applyPageMeta, cityAt, cityHref, followLocalLink, isPolicyPath, POLICY_LINKS, type FollowLink } from "./utils/routes";
 import { formatSyncTimeKst } from "./utils/time";
+import { trackEvent } from "./utils/analytics";
 
 import { DEFAULT_ORDER, readLayout, saveLayout, type ModuleId } from "./utils/layout";
 
@@ -120,7 +121,14 @@ export default function App() {
     if (meta?.path === pathname) applyPageMeta(meta);
   }, [pathname, meta]);
 
+  useEffect(() => {
+    if (currentBriefing) {
+      trackEvent("city_view", { city: currentBriefing.destination.id, origin: currentBriefing.origin.code });
+    }
+  }, [currentBriefing?.destination.id, currentBriefing?.origin.code]);
+
   const handleSelectOrigin = (code: string, keepSection = false) => {
+    trackEvent("origin_change", { origin: code, city: destId });
     if (keepSection) setFocusRequest("entry");
     if (queryOrigin !== null) {
       const next = new URL(window.location.href);
@@ -207,17 +215,22 @@ export default function App() {
     safety: <SafetyBrief trip={currentBriefing} />,
     living: <LocalEssentials trip={currentBriefing} />,
     packing: <PackingSection key={`${destId}/${originCode}`} destination={currentBriefing.destination} pinFit={currentBriefing.pin_fit}
-      electricalFit={currentBriefing.electrical_fit} gear={currentBriefing.recommended_gear} disclosure={currentBriefing.coupang_disclosure} />,
+      electricalFit={currentBriefing.electrical_fit} weather={currentBriefing.weather} gear={currentBriefing.recommended_gear}
+      partners={currentBriefing.travel_partners} disclosure={currentBriefing.coupang_disclosure} />,
     guide: <CityGuideSection destination={currentBriefing.destination} guide={currentBriefing.city_guide} fx={currentBriefing.fx} />,
   } : null;
 
   return <div className="tb-book">
     <HeaderSelector destinations={isBriefing ? bootstrap?.destinations ?? [] : []}
+      isBriefing={isBriefing}
       onConfigure={() => setEditing(true)}
       selectedDest={destId} favorites={favorites} onNavigate={onNavigate} onToggleFavorite={handleToggleFavorite} />
     {policyPath ? <PolicyPage key={policyPath} path={policyPath} onNavigate={onNavigate} /> : <main className="tb-wrap" id="tb-main">
       {error && <div className="tb-soft tb-load" role="alert"><p>{error}</p><button type="button" className="tb-action" onClick={() => setAttempt(count => count + 1)}>다시 시도</button></div>}
-      {!currentBriefing && !error && <p className="tb-load tb-label" role="status">여행 브리핑을 불러오는 중입니다.</p>}
+      {!currentBriefing && !error && <div className="tb-skeleton-page" role="status" aria-label="여행 브리핑을 불러오는 중입니다">
+        <div className="tb-skeleton-cover"><span className="tb-skel-bar tb-skel-kicker" /><span className="tb-skel-bar tb-skel-h1" /><span className="tb-skel-bar tb-skel-meta" /></div>
+        <div className="tb-module-grid"><div className="tb-skel-card tb-skel-dark" /><div className="tb-skel-card" /><div className="tb-skel-card tb-skel-tall" /><div className="tb-skel-card tb-skel-tall" /></div>
+      </div>}
       {currentBriefing && bootstrap && modules && <>
         {(high || regionalLabel) && <aside className="tb-alert" aria-label="여행 안전 경보">
           <AlertTriangle size={19} aria-hidden="true" />
@@ -266,10 +279,11 @@ export default function App() {
         </Fragment>)}</div>
         <aside className="tb-sources-note" aria-label="브리핑 이용 안내">
           {hiddenCount > 0 && <p className="tb-label">숨긴 모듈 {hiddenCount}개 <button type="button" className="tb-link" aria-haspopup="dialog" onClick={() => setEditing(true)}>화면 구성에서 다시 켜기</button></p>}
-          <p className="tb-label">날씨(Open-Meteo), 환율(결제 및 환전 수수료 제외), 현지 물가와 운임은 참고 자료입니다. {cityRevision ? `문서 기준 ${cityRevision}, ` : ""}<a href="/sources" onClick={onNavigate} className="tb-link">데이터 출처와 갱신 기준</a></p>
+          <p className="tb-label">날씨(<a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" className="tb-link">Open-Meteo</a>), 환율(<a href="https://www.exchangerate-api.com/" target="_blank" rel="noopener noreferrer" className="tb-link">ExchangeRate-API</a>, 결제 및 환전 수수료 제외), 현지 물가와 운임은 참고 자료입니다. {cityRevision ? `문서 기준 ${cityRevision}, ` : ""}<a href="/sources" onClick={onNavigate} className="tb-link">데이터 출처와 갱신 기준</a></p>
         </aside>
       </>}
       {editing && <LayoutEditorModal layout={layout} onClose={() => setEditing(false)} onSave={next => {
+        trackEvent("layout_save", { visible_count: next.order.length - next.hidden.length, hidden_count: next.hidden.length });
         setSafetyOverride(null);setLayout(saveLayout(next));
       }} />}
     </main>}

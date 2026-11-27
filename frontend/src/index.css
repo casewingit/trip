@@ -101,7 +101,9 @@ input[type=checkbox]{accent-color:var(--tb-brand)}
 .tb-checklist input:checked + span {text-decoration:line-through;color:var(--tb-muted)}
 .tb-rec-toggle {min-height:40px;flex:none;font:var(--tb-label)}
 .tb-commerce {margin-top:18px;padding:24px}
+.tb-commerce-head {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .tb-commerce h3 {color:var(--tb-ink);font-weight:700}
+.tb-price-pill {font-size:12.5px;font-weight:600;color:var(--tb-brand);background:#F3EEFF;padding:2px 8px;border-radius:6px;white-space:nowrap}
 .tb-commerce ul li {border-top:var(--tb-rule);margin-top:14px;padding-top:14px}
 .tb-check-form {margin-top:24px}
 .tb-check-form label {display:block;font:var(--tb-label);margin-bottom:6px}
@@ -140,8 +142,18 @@ input[type=checkbox]{accent-color:var(--tb-brand)}
 .tb-flag-sm {width:18px;height:13.5px}
 .tb-flag-md {width:20px;height:15px}
 .tb-city-list a {align-items:center}
-.tb-ticker-bar {background:#FAFBFD;border-bottom:var(--tb-rule)}
-.tb-ticker-inner {display:flex;align-items:center;gap:10px;padding:8px 0}
+.tb-ticker-bar {background:#FAFBFD;border-bottom:var(--tb-rule);min-height:53px}
+.tb-ticker-inner {display:flex;align-items:center;gap:10px;padding:8px 0;min-height:52px}
+.tb-ticker-placeholder {height:36px;width:100%;border-radius:10px;background:var(--tb-wash)}
+.tb-skeleton-page {min-height:100vh}
+.tb-skeleton-cover {margin:36px 0 32px;display:grid;gap:10px}
+.tb-skel-bar {display:block;border-radius:8px;background:var(--tb-wash)}
+.tb-skel-kicker {width:76px;height:20px}
+.tb-skel-h1 {width:260px;height:46px}
+.tb-skel-meta {width:220px;height:20px;margin-top:6px}
+.tb-skel-card {height:283px;border-radius:var(--tb-card);background:var(--tb-wash)}
+.tb-skel-dark {background:var(--tb-ink)}
+.tb-skel-tall {height:432px}
 .tb-ticker-viewport {flex:1;min-width:0;overflow:hidden;padding-left:10px;-webkit-mask-image:linear-gradient(to right,transparent,#000 10px,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(to right,transparent,#000 10px,#000 calc(100% - 18px),transparent)}
 .tb-ticker-track {display:flex;width:max-content;animation:tb-ticker-scroll 90s linear infinite;will-change:transform}
 .tb-ticker-group {display:flex;align-items:center;gap:8px;padding-right:8px}

@@ -1,4 +1,5 @@
 import type { CityGuide, DestinationDetail, FxInfo } from "../types";
+import { trackEvent } from "../utils/analytics";
 
 const intFmt = new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 0 });
 const decFmt = new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 1 });
@@ -113,8 +114,14 @@ export function CityGuideSection({
           <div className="tb-guide-block">
             <h3 className="tb-guide-sub">{destination.city_name_ko} 자주 묻는 질문</h3>
             <div className="tb-faq-list">
-              {guide.faqs.map((faq) => (
-                <details key={faq.q} className="tb-faq-item">
+              {guide.faqs.map((faq, idx) => (
+                <details
+                  key={faq.q}
+                  className="tb-faq-item"
+                  onToggle={event => {
+                    if (event.currentTarget.open) trackEvent("faq_toggle", { city: destination.id, index: idx });
+                  }}
+                >
                   <summary>{faq.q}</summary>
                   <p>{faq.a}</p>
                 </details>

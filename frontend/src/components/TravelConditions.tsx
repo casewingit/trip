@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { TripBriefingResponse } from "../types";
 import { formatShortWeekday, getAqiMeta, getOutfitTip, getWeatherMeta } from "../utils/time";
 import { WeatherIcon } from "./WeatherIcon";
+import { trackEvent } from "../utils/analytics";
 
 export const MOFA = "https://www.0404.go.kr/ntnSafetyInfo/list";
 export function SafetyBrief({ trip }: {trip: TripBriefingResponse}) {
@@ -87,7 +88,10 @@ export function CurrencyExchange({fx}: Pick<TripBriefingResponse, "fx">) {
       <div className="tb-fx-presets" role="group" aria-label="현지 지출 빠른 입력">{[10, 30, 50, 100].map(multiplier => {
         const value = fx.unit * multiplier;
         return <button type="button" key={value} className="tb-chip tb-fx-preset" aria-pressed={amount.side === "dest" && amount.value === String(value)}
-          onClick={() => setAmount({side: "dest", value: String(value)})}>{fx.dest_symbol}{money.format(value)}</button>;
+          onClick={() => {
+            trackEvent("fx_preset_click", { currency: fx.dest_currency, amount: value });
+            setAmount({side: "dest", value: String(value)});
+          }}>{fx.dest_symbol}{money.format(value)}</button>;
       })}</div>
     </> : <p>환율을 확인할 수 없습니다.</p>}
   </section>;

@@ -9,13 +9,14 @@ import { CountryFlag } from "./CountryFlag";
 interface Props {
   destinations: DestinationCompact[];
   selectedDest: string;
+  isBriefing?: boolean;
   onConfigure: () => void;
   favorites: string[];
   onNavigate: FollowLink;
   onToggleFavorite: (id: string) => void;
 }
 
-export function HeaderSelector({ destinations, selectedDest, favorites, onNavigate, onToggleFavorite, onConfigure }: Props) {
+export function HeaderSelector({ destinations, selectedDest, isBriefing = true, favorites, onNavigate, onToggleFavorite, onConfigure }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
@@ -81,25 +82,27 @@ export function HeaderSelector({ destinations, selectedDest, favorites, onNaviga
           </div>
         </dialog>}
       </header>
-      {current && (
+      {isBriefing && (
         <div className="tb-ticker-bar" data-paused={paused || undefined}>
           <div className="tb-wrap tb-ticker-inner">
-            <nav className="tb-ticker-viewport" aria-label="전 세계 주요 여행지 바로가기">
-              <div className="tb-ticker-track">
-                <div className="tb-ticker-group">{renderTickerChips(false)}</div>
-                <div className="tb-ticker-group tb-ticker-clone" aria-hidden="true">{renderTickerChips(true)}</div>
-              </div>
-            </nav>
-            <button
-              type="button"
-              className="tb-ticker-toggle"
-              aria-pressed={paused}
-              aria-label={paused ? "도시 롤링 재생" : "도시 롤링 일시정지"}
-              title={paused ? "롤링 재생" : "롤링 일시정지"}
-              onClick={() => setPaused(prev => !prev)}
-            >
-              {paused ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}
-            </button>
+            {current ? <>
+              <nav className="tb-ticker-viewport" aria-label="전 세계 주요 여행지 바로가기">
+                <div className="tb-ticker-track">
+                  <div className="tb-ticker-group">{renderTickerChips(false)}</div>
+                  <div className="tb-ticker-group tb-ticker-clone" aria-hidden="true">{renderTickerChips(true)}</div>
+                </div>
+              </nav>
+              <button
+                type="button"
+                className="tb-ticker-toggle"
+                aria-pressed={paused}
+                aria-label={paused ? "도시 롤링 재생" : "도시 롤링 일시정지"}
+                title={paused ? "롤링 재생" : "롤링 일시정지"}
+                onClick={() => setPaused(prev => !prev)}
+              >
+                {paused ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}
+              </button>
+            </> : <div className="tb-ticker-placeholder" aria-hidden="true" />}
           </div>
         </div>
       )}

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { TripBriefingResponse } from "../types";
 import { formatTimeInZone, getOffsetMinutes } from "../utils/time";
 import { TimeOfDayIcon } from "./WeatherIcon";
+import { trackEvent } from "../utils/analytics";
 
 const pad = (number: number) => String(number).padStart(2, "0");
 const wrapClock = (minutes: number) => ((minutes % 1440) + 1440) % 1440;
@@ -33,7 +34,11 @@ export function ClockModule({ origin, destination }: Pick<TripBriefingResponse, 
       <dt>{city.name} <small>{clocks[i]?.dateStr ?? "날짜 확인 불가"}</small></dt>
       <dd>{clocks[i] ? <><time dateTime={now.toISOString()}>{clocks[i].time.slice(0, 2)}<span className="tb-colon">:</span>{clocks[i].time.slice(3)}</time><TimeOfDayIcon hour={clocks[i].hour24} size={22} /></> : "—"}</dd>
     </div>)}</dl>
-    {diff !== null && <details className="tb-clock-details" onToggle={event => setCompare(event.currentTarget.open)}><summary>24시간 비교</summary>
+    {diff !== null && <details className="tb-clock-details" onToggle={event => {
+      const open = event.currentTarget.open;
+      setCompare(open);
+      trackEvent("clock_compare_toggle", { city: destination.id, open });
+    }}><summary>24시간 비교</summary>
       {compare && <div className="tb-hour-compare">
         <p className="tb-hour-readout"><strong>{origin.city_ko} {pad(referenceHour)}:00</strong> → {destination.city_name_ko} {localDay < 0 ? "전날 " : localDay > 0 ? "다음 날 " : ""}{pad(Math.floor(localMinutes / 60))}:{pad(localMinutes % 60)}</p>
         <input type="range" min="0" max="23" step="1" value={referenceHour} aria-label={`${origin.city_ko} 기준 시간`} aria-valuetext={`${referenceHour}시`} onChange={e => setHour(Number(e.target.value))} />

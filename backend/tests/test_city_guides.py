@@ -26,3 +26,17 @@ def test_trip_api_and_ssr_include_city_guide(api):
         assert guide["faqs"][0]["q"] in html
         assert "FAQPage" not in html
         assert "·" not in html
+
+
+def test_open_meteo_commercial_endpoint_switch(monkeypatch):
+    from app import sync_service
+
+    monkeypatch.delenv("OPEN_METEO_API_KEY", raising=False)
+    url, params = sync_service._open_meteo_endpoint("forecast")
+    assert url == "https://api.open-meteo.com/v1/forecast" and params == {}
+
+    monkeypatch.setenv("OPEN_METEO_API_KEY", "test-commercial-key")
+    url, params = sync_service._open_meteo_endpoint("forecast")
+    aqi_url, aqi_params = sync_service._open_meteo_endpoint("aqi")
+    assert url == "https://customer-api.open-meteo.com/v1/forecast" and params == {"apikey": "test-commercial-key"}
+    assert aqi_url == "https://customer-air-quality-api.open-meteo.com/v1/air-quality" and aqi_params == {"apikey": "test-commercial-key"}
