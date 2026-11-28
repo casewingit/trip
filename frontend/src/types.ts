@@ -25,6 +25,7 @@ export interface DestinationCompact {
   timezone: string;
   currency_code: string;
   safety_level: number;
+  safety_label: string;
   temp: number | null;
   weather_code: number | null;
 }
@@ -63,6 +64,9 @@ export interface DestinationDetail {
     ambulance: string;
     embassy: string;
   };
+  entry_requirements: {verified_at: string | null; official_sources: string[]};
+  safety_review: {summary: string; verified_at: string; official_sources: string[]} | null;
+  safety_notes: string[];
   baseline_safety: {
     level: number;
     label: string;
@@ -117,9 +121,21 @@ export interface FxInfo {
   provider_updated_at?: string;
 }
 
+interface AdvisoryFeed {
+  state: string;
+  records: {region_ty?: string; alarm_lvl?: string | number; remark?: string;
+            evacuate_region_ty?: string; evacuate_rcmnd_remark?: string;
+            forbidden_region_ty?: string; forbidden_rcmnd_remark?: string; written_dt?: string}[];
+  last_good_at: string | null;
+}
 export interface TravelAdvisory {
+  mofa_state: string;
+  mofa_label: string;
+  mofa_feed: AdvisoryFeed;
+  mofa_special_feed: AdvisoryFeed;
+  us_state: string;
   country_code: string;
-  fetched_at: string;
+  fetched_at: string | null;
   us_level: number | null;
   us_title: string | null;
   us_updated_at: string | null;
@@ -132,6 +148,38 @@ export interface PublicHoliday {
   date: string;
   localName: string;
   name: string;
+}
+
+export interface AirportTransfer {
+  airport: string;
+  mode: string;
+  duration: string;
+  fare: string;
+  note: string;
+}
+
+export interface PriceAnchor {
+  item: string;
+  range: string;
+  basis: string;
+}
+
+export interface LocalPitfall {
+  when: string;
+  tip: string;
+}
+
+export interface CityFaq {
+  q: string;
+  a: string;
+}
+
+export interface CityGuide {
+  as_of: string;
+  airport_transfers: AirportTransfer[];
+  price_anchors: PriceAnchor[];
+  local_pitfalls: LocalPitfall[];
+  faqs: CityFaq[];
 }
 
 export interface GearItem {
@@ -161,7 +209,23 @@ export interface CoupangBannerConfig {
   height: number;
 }
 
+export interface PageMeta {
+  path: string;
+  title: string;
+  description: string;
+  canonical: string;
+  og_type: string;
+  schema: Record<string, unknown>;
+}
+
+export interface PolicyContent {
+  heading: string;
+  sections: { heading: string; text: string; links: [string, string][] }[];
+  page_meta: PageMeta;
+}
+
 export interface BootstrapResponse {
+  page_meta: PageMeta;
   origins: OriginCountry[];
   destinations: DestinationCompact[];
   sync: {
@@ -184,13 +248,19 @@ export interface BootstrapResponse {
 }
 
 export interface TripBriefingResponse {
+  page_meta: PageMeta;
   origin: OriginCountry;
   destination: DestinationDetail;
   plug_compatible: boolean;
+  pin_fit: 'compatible' | 'adapter_needed' | 'partial';
+  electrical_fit: 'compatible' | 'voltage_mismatch' | 'check_label';
+  holidays_state: 'has_events' | 'unsupported' | 'unavailable' | 'confirmed_empty';
+  flight_from_origin: string | null;
   weather: WeatherSnapshot | null;
   fx: FxInfo | null;
   advisory: TravelAdvisory | null;
   holidays: PublicHoliday[];
+  city_guide: CityGuide | null;
   recommended_gear: GearItem[];
   coupang_disclosure: string;
   travel_partners: TravelPartner[];

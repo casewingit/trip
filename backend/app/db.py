@@ -68,6 +68,12 @@ def init_db() -> None:
                 holidays_json TEXT NOT NULL
             );
 
+            CREATE TABLE IF NOT EXISTS advisory_feeds (
+                country_code TEXT NOT NULL, provider TEXT NOT NULL,
+                state TEXT NOT NULL, last_good_at TEXT, rows_json TEXT NOT NULL,
+                PRIMARY KEY (country_code, provider)
+            );
+
             CREATE TABLE IF NOT EXISTS sync_logs (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 started_at TEXT NOT NULL,
@@ -83,6 +89,11 @@ def init_db() -> None:
             );
             """
         )
+
+        if 'state' not in {r['name'] for r in conn.execute('PRAGMA table_info(public_holidays)')}:
+            # Legacy [] meant either no events or unsupported; never infer confirmed_empty.
+            conn.execute("ALTER TABLE public_holidays ADD COLUMN state TEXT NOT NULL DEFAULT 'unavailable'")
+            conn.execute("UPDATE public_holidays SET state='has_events' WHERE holidays_json != '[]'")
 
 
 def utc_now_iso() -> str:
@@ -235,17 +246,36 @@ def get_advisory(country_code: str) -> dict[str, Any] | None:
     return dict(row)
 
 
-def upsert_holidays(country_code: str, holidays: list[dict[str, Any]]) -> None:
+def save_advisory_feed(code: str, provider: str, rows: list[dict] | None) -> None:
+    """None = failed attempt; [] = complete, successful empty response."""
+    with get_conn() as conn:
+        if rows is None:
+            conn.execute("""INSERT INTO advisory_feeds VALUES (?, ?, 'unavailable', NULL, '[]')
+                ON CONFLICT(country_code,provider) DO UPDATE SET state='unavailable'""", (code, provider))
+        else:
+            conn.execute("INSERT OR REPLACE INTO advisory_feeds VALUES (?, ?, 'available', ?, ?)",
+                         (code, provider, utc_now_iso(), json.dumps(rows, ensure_ascii=False)))
+
+
+def get_advisory_feeds() -> dict:
+    with get_conn() as conn:
+        rows = conn.execute('SELECT * FROM advisory_feeds').fetchall()
+    return {(r['country_code'], r['provider']): {
+        'state': r['state'], 'last_good_at': r['last_good_at'], 'records': json.loads(r['rows_json'])
+    } for r in rows}
+
+
+def upsert_holidays(country_code: str, holidays: list[dict[str, Any]], state: str) -> None:
     with get_conn() as conn:
         conn.execute(
             """
-            INSERT INTO public_holidays (country_code, fetched_at, holidays_json)
-            VALUES (?, ?, ?)
+            INSERT INTO public_holidays (country_code, fetched_at, holidays_json, state)
+            VALUES (?, ?, ?, ?)
             ON CONFLICT(country_code) DO UPDATE SET
                 fetched_at = excluded.fetched_at,
-                holidays_json = excluded.holidays_json
+                holidays_json = excluded.holidays_json, state = excluded.state
             """,
-            (country_code, utc_now_iso(), json.dumps(holidays, ensure_ascii=False)),
+            (country_code, utc_now_iso(), json.dumps(holidays, ensure_ascii=False), state),
         )
 
 
@@ -260,6 +290,7 @@ def get_holidays(country_code: str) -> dict[str, Any] | None:
     return {
         "fetched_at": row["fetched_at"],
         "holidays": json.loads(row["holidays_json"]),
+        "state": row["state"],
     }
 
 

@@ -24,6 +24,8 @@ services:
       - TZ=Asia/Seoul
       - SYNC_HOUR_KST=6
       - SYNC_MINUTE_KST=30
+      - PUBLIC_BASE_URL=${PUBLIC_BASE_URL:-https://trip.wingcraft.co}
+      - ADS_TXT_CONTENT=${ADS_TXT_CONTENT:-}
       # 선택 사항: 공공데이터포털 외교부 해외안전여행 API 키 (없어도 기본 경보 + US State Dept 실시간 피드 동작)
       # - MOFA_API_KEY=
       # 선택 사항: 수동 동기화 API 토큰 (미설정 시 서버 내부 localhost에서만 허용)
