@@ -19,7 +19,7 @@ logger = logging.getLogger("trip.sync")
 
 _sync_lock = asyncio.Lock()
 
-USER_AGENT = "WingcraftTripBot/1.0 (+https://trip.wingcraft.co)"
+USER_AGENT = "TripWikiBot/1.0 (+https://tripwiki.wingcraft.co)"
 
 
 def _open_meteo_endpoint(kind: str) -> tuple[str, dict[str, str]]:

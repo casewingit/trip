@@ -1,4 +1,4 @@
-"""FastAPI entrypoint for trip.wingcraft.co."""
+"""FastAPI entrypoint for tripwiki.wingcraft.co."""
 
 from __future__ import annotations
 
@@ -81,7 +81,9 @@ async def lifespan(_app: FastAPI):
     scheduler.shutdown(wait=False)
 
 
-app = FastAPI(title=seo.SITE_NAME, lifespan=lifespan)
+LEGACY_HOSTS = {"trip.wingcraft.co"}
+
+app = FastAPI(title=f"{seo.SITE_NAME} ({seo.SITE_ALT_NAME})", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -89,6 +91,17 @@ app.add_middleware(
     allow_methods=["GET", "POST"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def redirect_legacy_host(request: Request, call_next):
+    host = (request.headers.get("host") or "").split(":")[0].lower()
+    if host in LEGACY_HOSTS and request.url.path != "/api/health":
+        target = f"{seo.public_base_url()}{request.url.path}"
+        if request.url.query:
+            target = f"{target}?{request.url.query}"
+        return RedirectResponse(url=target, status_code=301)
+    return await call_next(request)
 
 
 @app.get("/api/health")

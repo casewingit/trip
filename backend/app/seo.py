@@ -13,9 +13,10 @@ from .city_guides import CITY_GUIDES
 from .reliability import power_view
 from .seed_data import DESTINATIONS
 
-SITE_NAME = "Trip Briefing"
+SITE_NAME = "트립위키"
+SITE_ALT_NAME = "TripWiki"
 # Initial editorial assembly of these public city documents (not a fact verification date).
-CITY_DOCUMENT_REVISION = "2026-11-27"
+CITY_DOCUMENT_REVISION = "2026-11-28"
 MOFA_URL = "https://www.0404.go.kr/ntnSafetyInfo/list"
 ISSUES_URL = "https://github.com/casewingit/trip/issues"
 SOURCES = (
@@ -37,7 +38,7 @@ POLICIES = {
         "heading": "서비스 소개",
         "description": f"{SITE_NAME} 서비스의 목적, 여행 정보 편집 기준과 문의 방법을 안내합니다.",
         "sections": (
-            section("무엇을 제공하나요?", f"{SITE_NAME}은 출발지와 여행지의 시차, 날씨, 환율, 전압, 입국 절차, 여행경보를 한곳에서 비교하는 한국어 여행 준비 도구입니다."),
+            section("무엇을 제공하나요?", f"{SITE_NAME}({SITE_ALT_NAME})는 출발지와 여행지의 시차, 날씨, 환율, 전압, 입국 절차, 여행경보를 한곳에서 비교하는 한국어 여행 준비 도구입니다."),
             section("편집 기준", "자동 수집 데이터와 사람이 원문을 대조한 정보를 구분합니다. 입국 안내는 적용 여권과 방문 목적을 확인하고, 일부 지역에 적용되는 여행경보를 도시 전체 경보로 단정하지 않습니다.", ("출처와 갱신 기준", "/sources")),
             section("문의 및 정정", "서비스 오류나 정보 정정은 프로젝트 문의 경로를 이용해 주세요. 도시 URL, 해당 항목, 확인한 공식 원문을 알려주시면 검토에 도움이 됩니다. 게시물이 공개될 수 있으므로 여권 번호, 연락처, 예약 정보는 올리지 마세요.", ("프로젝트 이슈 및 문의 (GitHub)", ISSUES_URL)),
         ),
@@ -74,7 +75,7 @@ POLICIES = {
 
 
 def public_base_url() -> str:
-    return (os.getenv("PUBLIC_BASE_URL", "").strip() or "https://trip.wingcraft.co").rstrip("/")
+    return (os.getenv("PUBLIC_BASE_URL", "").strip() or "https://tripwiki.wingcraft.co").rstrip("/")
 
 
 def city_path(dest: dict) -> str:
@@ -97,9 +98,9 @@ def page_meta(title, description, path, schema_builder, *, og_type="website") ->
 
 def home_meta() -> dict:
     return page_meta(
-        f"{SITE_NAME} — 여행지 시차, 날씨, 환율, 입국 정보",
+        f"{SITE_NAME} ({SITE_ALT_NAME}) — 여행지 시차, 날씨, 환율, 입국 정보",
         f"{len(DESTINATIONS)}개 여행지의 시차, 날씨, 전압, 입국 준비와 여행경보를 확인하세요. 출발지와 여행지를 선택해 한곳에서 비교할 수 있습니다.",
-        "/", lambda _, url: [{"@type": "WebSite", "name": SITE_NAME, "url": url, "inLanguage": "ko"}],
+        "/", lambda _, url: [{"@type": "WebSite", "name": SITE_NAME, "alternateName": SITE_ALT_NAME, "url": url, "inLanguage": "ko"}],
     )
 
 
@@ -114,7 +115,7 @@ def city_meta(dest: dict) -> dict:
             {"@type": "ListItem", "position": 2, "name": city, "item": url},
         ]}]
 
-    return page_meta(f"{city} 여행 준비 | 시차, 날씨, 전압, 입국 브리핑 — {SITE_NAME}",
+    return page_meta(f"{city} 여행 준비 | 시차, 날씨, 전압, 입국 정보 — {SITE_NAME}",
                      f"{dest['country_name_ko']} {city} 여행 준비: 현지 전원은 {dest['voltage']}, "
                      f"플러그 {', '.join(dest['plug_types'])}형입니다. 시차와 날씨, 입국 안내, 여행경보의 공식 확인 경로를 살펴보세요.",
                      city_path(dest), schema)
@@ -242,6 +243,8 @@ def render_html(static_dir: Path, meta: dict, body: str) -> str:
     <title>{title}</title>
     <meta name="description" content="{description}">
     <link rel="canonical" href="{canonical}">
+    <meta property="og:site_name" content="{escape(SITE_NAME)}">
+    <meta property="og:locale" content="ko_KR">
     <meta property="og:title" content="{title}">
     <meta property="og:description" content="{description}">
     <meta property="og:url" content="{canonical}">

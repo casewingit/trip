@@ -7,7 +7,7 @@ services:
     container_name: hyojin-trip
     restart: unless-stopped
 
-    # 반드시 127.0.0.1로만 바인딩 (Cloudflare Tunnel: trip.wingcraft.co -> 127.0.0.1:9002)
+    # 반드시 127.0.0.1로만 바인딩 (Cloudflare Tunnel: tripwiki.wingcraft.co -> 127.0.0.1:9002)
     ports:
       - "127.0.0.1:9002:8000"
 
@@ -24,7 +24,7 @@ services:
       - TZ=Asia/Seoul
       - SYNC_HOUR_KST=6
       - SYNC_MINUTE_KST=30
-      - PUBLIC_BASE_URL=${PUBLIC_BASE_URL:-https://trip.wingcraft.co}
+      - PUBLIC_BASE_URL=${PUBLIC_BASE_URL:-https://tripwiki.wingcraft.co}
       - ADS_TXT_CONTENT=${ADS_TXT_CONTENT:-}
       # 선택 사항: 공공데이터포털 외교부 해외안전여행 API 키 (없어도 기본 경보 + US State Dept 실시간 피드 동작)
       # - MOFA_API_KEY=

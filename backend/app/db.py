@@ -1,4 +1,4 @@
-"""SQLite database layer for trip.wingcraft.co."""
+"""SQLite database layer for tripwiki.wingcraft.co."""
 
 from __future__ import annotations
 

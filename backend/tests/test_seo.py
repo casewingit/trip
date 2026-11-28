@@ -11,7 +11,7 @@ import pytest
 from app import db, main
 from app.seed_data import DESTINATION_MAP
 
-BASE = "https://trip.wingcraft.co"
+BASE = "https://tripwiki.wingcraft.co"
 POLICIES = ("/about", "/sources", "/privacy", "/terms")
 
 
@@ -76,8 +76,10 @@ def get_document(api, path, url=None):
 
 def test_home_city_index(api):
     doc, _ = get_document(api, "/")
-    assert doc.text["h1"] == "Trip Briefing"
-    assert doc.schema == [{"@type": "WebSite", "name": "Trip Briefing", "url": BASE + "/", "inLanguage": "ko"}]
+    assert doc.text["h1"] == "트립위키"
+    assert doc.meta["og:site_name"] == "트립위키"
+    assert doc.meta["og:locale"] == "ko_KR"
+    assert doc.schema == [{"@type": "WebSite", "name": "트립위키", "alternateName": "TripWiki", "url": BASE + "/", "inLanguage": "ko"}]
     assert len(DESTINATION_MAP) == 34
     assert [href for href in doc.hrefs if href.startswith("/city/")] == [f"/city/{slug}" for slug in DESTINATION_MAP]
     assert set(POLICIES) <= set(doc.hrefs)
@@ -92,7 +94,7 @@ def test_initial_html_city_documents(api):
         path = f"/city/{slug}"
         doc, html = get_document(api, path)
         docs.append(doc)
-        assert doc.text["title"] == f"{city} 여행 준비 | 시차, 날씨, 전압, 입국 브리핑 — Trip Briefing"
+        assert doc.text["title"] == f"{city} 여행 준비 | 시차, 날씨, 전압, 입국 정보 — 트립위키"
         assert doc.text["h1"] == f"{city} 여행 준비"
         assert city in doc.meta["description"]
         assert official in doc.hrefs
@@ -100,7 +102,7 @@ def test_initial_html_city_documents(api):
         webpage, breadcrumb = doc.schema
         assert webpage["@type"] == "WebPage" and webpage["inLanguage"] == "ko"
         assert webpage["about"] == {"@type": "Place", "name": city}
-        assert webpage["url"] == BASE + path and webpage["dateModified"] == "2026-11-27"
+        assert webpage["url"] == BASE + path and webpage["dateModified"] == "2026-11-28"
         assert breadcrumb["@type"] == "BreadcrumbList"
         assert [step["item"] for step in breadcrumb["itemListElement"]] == [BASE + "/", BASE + path]
         assert "FAQPage" not in html
@@ -171,11 +173,19 @@ def test_sitemap_only_canonical_200_documents(api):
     urls = {el.findtext("s:loc", namespaces=ns): el.findtext("s:lastmod", namespaces=ns) for el in root}
     expected = {"/", *POLICIES, *(f"/city/{slug}" for slug in DESTINATION_MAP)}
     assert len(root) == len(urls) == 39 and set(urls) == {BASE + path for path in expected}
-    assert urls[BASE + "/city/tw-taipei"] == "2026-11-27"
-    assert urls[BASE + "/city/jp-fukuoka"] == "2026-11-27" and urls[BASE + "/"] is None
+    assert urls[BASE + "/city/tw-taipei"] == "2026-11-28"
+    assert urls[BASE + "/city/jp-fukuoka"] == "2026-11-28" and urls[BASE + "/"] is None
     for url, lastmod in urls.items():
         doc, _ = get_document(api, urlsplit(url).path)
         assert doc.schema[0].get("dateModified") == lastmod
+
+
+def test_legacy_host_301_redirect(api):
+    resp = api.get("/city/jp-tokyo?from=KR", headers={"host": "trip.wingcraft.co"}, follow_redirects=False)
+    assert resp.status_code == 301
+    assert resp.headers["location"] == f"{BASE}/city/jp-tokyo?from=KR"
+    health = api.get("/api/health", headers={"host": "trip.wingcraft.co"}, follow_redirects=False)
+    assert health.status_code == 200
 
 
 def test_robots_and_llms(api):
@@ -184,7 +194,7 @@ def test_robots_and_llms(api):
     assert robots.text.splitlines() == ["User-agent: *", "Allow: /", "", f"Sitemap: {BASE}/sitemap.xml"]
     llms = api.get("/llms.txt")
     assert llms.status_code == 200 and llms.headers["content-type"] == "text/plain; charset=utf-8"
-    assert set(re.findall(r"https://trip\.wingcraft\.co/city/[a-z0-9-]+", llms.text)) == {f"{BASE}/city/{slug}" for slug in DESTINATION_MAP}
+    assert set(re.findall(r"https://tripwiki\.wingcraft\.co/city/[a-z0-9-]+", llms.text)) == {f"{BASE}/city/{slug}" for slug in DESTINATION_MAP}
     for text in (*POLICIES, "Open-Meteo", "ExchangeRate-API", "외교부 0404", "U.S. State Department", "Nager.Date", "검수일"):
         assert text in llms.text
 
