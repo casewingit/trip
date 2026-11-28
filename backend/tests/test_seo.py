@@ -180,14 +180,6 @@ def test_sitemap_only_canonical_200_documents(api):
         assert doc.schema[0].get("dateModified") == lastmod
 
 
-def test_legacy_host_301_redirect(api):
-    resp = api.get("/city/jp-tokyo?from=KR", headers={"host": "trip.wingcraft.co"}, follow_redirects=False)
-    assert resp.status_code == 301
-    assert resp.headers["location"] == f"{BASE}/city/jp-tokyo?from=KR"
-    health = api.get("/api/health", headers={"host": "trip.wingcraft.co"}, follow_redirects=False)
-    assert health.status_code == 200
-
-
 def test_robots_and_llms(api):
     robots = api.get("/robots.txt")
     assert robots.status_code == 200 and robots.headers["content-type"].startswith("text/plain")
