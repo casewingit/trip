@@ -10,7 +10,7 @@ import { CurrencyExchange, LocalEssentials, LocalHolidays, LocalWeather, MOFA, S
 import { CityGuideSection } from "./components/CityGuideSection";
 import { FlightPriceTracker } from "./components/FlightPriceTracker";
 import { PackingSection } from "./components/PackingSection";
-import { CoupangBottomBanner, TravelPartnersStrip } from "./components/AffiliateBlocks";
+import { CountryPicksStrip, CoupangBottomBanner, TravelPartnersStrip } from "./components/AffiliateBlocks";
 import { ReservedAd } from "./components/ReservedAd";
 import { BrandMark } from "./components/BrandMark";
 import { BRAND_DOMAIN, BRAND_TAGLINE } from "./config/brand";
@@ -289,7 +289,25 @@ export default function App() {
             />
           )}
           <div className={`tb-module${id === "clock" ? " tb-module-clock" : ""}`} id={`module-${id}`} data-module={id}>{modules[id]}</div>
-          {!editing && visible.length > index + 1 && (index === 1 || index === 5) &&
+          {!editing && index === 1 && visible.length > 2 && (
+            <CountryPicksStrip
+              picks={currentBriefing.country_picks}
+              countryCode={currentBriefing.destination.country_code}
+              countryName={currentBriefing.destination.country_name_ko}
+              cityId={currentBriefing.destination.id}
+              disclosure={currentBriefing.coupang_disclosure}
+            />
+          )}
+          {!editing && index === 3 && visible.length > 4 && (
+            <CoupangBottomBanner
+              banner={bootstrap.ads.coupang_banner}
+              disclosure={currentBriefing.coupang_disclosure}
+              title="여행 준비물 인기 상품"
+              className="tb-coupang-mid"
+            />
+          )}
+          {/* AdSense slots every two modules; render nothing until a client and slot are configured. */}
+          {!editing && visible.length > index + 1 && index % 2 === 1 && index >= 3 &&
             <ReservedAd client={bootstrap.ads.adsense_client} slot={bootstrap.ads.adsense_slot} />}
         </Fragment>)}
         {!editing && firstEditorialIdx === -1 && currentBriefing.travel_partners.length > 0 && (

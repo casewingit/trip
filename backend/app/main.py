@@ -244,6 +244,8 @@ async def get_trip_briefing(
 
     scored_gear: list[tuple[int, dict[str, Any]]] = []
     for item in gear_pool:
+        if not str(item.get("url", "")).startswith("https://"):
+            continue  # link pending in config/affiliates.json
         item_tags = set(item.get("tags", []))
         if "adapter" in item_tags and power["pin_fit"] != "adapter_needed":
             continue
@@ -252,6 +254,7 @@ async def get_trip_briefing(
         scored_gear.append((overlap * 10 + priority, item))
     scored_gear.sort(key=lambda x: x[0], reverse=True)
     recommended_gear = [item for _, item in scored_gear[:6]]
+    country_picks = resolve_country_picks(dest, affiliates)
 
     return {
         "page_meta": seo.city_meta(dest),
@@ -277,6 +280,7 @@ async def get_trip_briefing(
         "holidays_source": source_note(code) if holiday_list else None,
         "city_guide": CITY_GUIDES.get(dest["id"]),
         "recommended_gear": recommended_gear,
+        "country_picks": country_picks,
         "coupang_disclosure": affiliates.get("coupang_disclosure", ""),
         "travel_partners": affiliates.get("travel_partners", []),
         "last_sync_at": latest_sync.get("finished_at") if latest_sync else None,
@@ -313,6 +317,28 @@ async def trigger_manual_sync(
         )
 
     result = await sync_all_data(trigger_type="manual")
+    return result
+
+
+MAX_COUNTRY_PICKS = 3
+
+
+def resolve_country_picks(dest: dict[str, Any], affiliates: dict[str, Any]) -> list[dict[str, Any]]:
+    """Country-specific must-have items (destination override, else country), only those with a live link."""
+    config = affiliates.get("country_picks", {})
+    picks = config.get(dest["id"]) or config.get(dest["country_code"]) or []
+    catalog = {g["id"]: {"name": g.get("name"), "price_hint": g.get("price_hint"), "url": g.get("url")}
+               for g in affiliates.get("gear_items", [])}
+    catalog.update({p["id"]: {"name": p.get("title"), "price_hint": None, "url": p.get("url")}
+                    for p in affiliates.get("travel_partners", [])})
+    result = []
+    for pick in picks:
+        item = catalog.get(pick.get("item"))
+        if not item or not str(item.get("url", "")).startswith("https://"):
+            continue
+        result.append({"id": pick["item"], "hook": pick["hook"], "why": pick["why"], **item})
+        if len(result) >= MAX_COUNTRY_PICKS:
+            break
     return result
 
 

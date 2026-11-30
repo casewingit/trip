@@ -1,4 +1,5 @@
-import type { CoupangBannerConfig, TravelPartner } from "../types";
+import type { CountryPick, CoupangBannerConfig, TravelPartner } from "../types";
+import { CountryFlag } from "./CountryFlag";
 import { trackEvent } from "../utils/analytics";
 
 const cleanCopy = (text: string) => text.replace(/\s*·\s*/g, ", ");
@@ -66,17 +67,21 @@ export function TravelPartnersStrip({
 export function CoupangBottomBanner({
   banner,
   disclosure,
+  title = "추천 여행 아이템",
+  className = "",
 }: {
   banner?: CoupangBannerConfig;
   disclosure?: string;
+  title?: string;
+  className?: string;
 }) {
   if (!banner?.enabled || !safeHttps(banner.src)) return null;
   const height = banner.height || 140;
 
   return (
-    <aside className="tb-coupang-banner" aria-label="쿠팡 파트너스 추천 배너">
+    <aside className={`tb-coupang-banner ${className}`.trim()} aria-label="쿠팡 파트너스 추천 배너">
       <div className="tb-partners-head">
-        <span className="tb-partners-title">추천 여행 아이템</span>
+        <span className="tb-partners-title">{title}</span>
         <span className="tb-label tb-partners-disclosure" data-disclosure>
           {cleanCopy(
             disclosure ||
@@ -96,6 +101,56 @@ export function CoupangBottomBanner({
           referrerPolicy="unsafe-url"
         />
       </div>
+    </aside>
+  );
+}
+
+/** "Things travellers to this country always pack": destination hook first, product second. */
+export function CountryPicksStrip({
+  picks,
+  countryCode,
+  countryName,
+  cityId,
+  disclosure,
+}: {
+  picks: CountryPick[];
+  countryCode: string;
+  countryName: string;
+  cityId: string;
+  disclosure?: string;
+}) {
+  const valid = picks.filter((p) => safeHttps(p.url));
+  if (!valid.length) return null;
+  return (
+    <aside className="tb-country-picks" aria-label={`${countryName} 여행 필수 준비물 제휴`}>
+      <div className="tb-partners-head">
+        <span className="tb-partners-title tb-country-picks-title">
+          <CountryFlag code={countryCode} size="sm" />
+          {countryName} 여행자가 꼭 챙기는 것
+        </span>
+        <span className="tb-label tb-partners-disclosure" data-disclosure>
+          {cleanCopy(disclosure || "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.")}
+        </span>
+      </div>
+      <ol className="tb-country-picks-grid">
+        {valid.map((p, index) => (
+          <li key={p.id}>
+            <a
+              href={p.url}
+              target="_blank"
+              rel="sponsored noopener noreferrer"
+              className="tb-country-pick"
+              onClick={() => trackEvent("affiliate_outbound_click", { city: cityId, offer_id: `country-${p.id}`, rank: index + 1 })}
+            >
+              <span className="tb-country-pick-rank" aria-hidden="true">{index + 1}</span>
+              <strong className="tb-country-pick-hook">{cleanCopy(p.hook)}</strong>
+              <span className="tb-country-pick-why">{cleanCopy(p.why)}</span>
+              <span className="tb-country-pick-item">{cleanCopy(p.name)}{p.price_hint ? <small> {p.price_hint}</small> : null}</span>
+              <span className="tb-partner-cta">쿠팡에서 보기 ↗</span>
+            </a>
+          </li>
+        ))}
+      </ol>
     </aside>
   );
 }
