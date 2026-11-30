@@ -2,7 +2,7 @@
 
 `tripwiki.wingcraft.co` 운영에 필요하지만 **코드로 끝낼 수 없는 일**(키·계정 발급, 사업 결정, 외부 발표 대기)을 한곳에 모았습니다. GitHub 이슈 #1, #2, #5, #6, #8을 닫으면서 남은 항목을 이 문서로 옮겼습니다. 항목을 처리하면 체크하고, 코드 변경이 필요하면 PR로 진행합니다.
 
-최종 갱신: 2026-11-30
+최종 갱신: 2026-11-30 (쿠팡 링크 연결, config 교체 시 재시작 안내 반영)
 
 ## 1. 사용자 조치가 필요한 설정
 
@@ -14,7 +14,7 @@
 | ads.txt | `tripwiki.wingcraft.co/ads.txt`, `wingcraft.co/ads.txt` 모두 404 | AdSense 승인 후 **루트 도메인** `wingcraft.co/ads.txt`에 판매자 레코드 게시. 이 서비스의 `ADS_TXT_CONTENT`도 같은 값으로 설정 | #1, #6 |
 | 방문 분석 | `trackEvent()`는 있지만 운영에 수집 도구가 없어 기록되지 않음 | 도구 선택(이벤트 측정이 필요하면 GA4 또는 Plausible) → 개인정보처리방침 갱신 → 스크립트 연결 PR | #1, #6 |
 | 검색 등록 | 신규 도메인 미등록 | Google Search Console, 네이버 서치어드바이저에 `tripwiki.wingcraft.co` 등록, `sitemap.xml` 제출 | #6 |
-| 쿠팡 파트너스 링크 | 링크 대기 상품 6개는 노출 안 됨 | 쿠팡 파트너스에서 링크를 만들어 `config/affiliates.json`의 `gear_items[].url`에 입력(재시작 불필요): `coin-purse`, `mosquito-repellent`, `crampons`, `light-down`, `reef-safe-sunscreen`, `travel-scarf` | 나라별 필수템 |
+| 쿠팡 파트너스 링크 | ~~링크 대기 상품 6개~~ 2026-11-30 연결 완료 (PR #15) | 새 상품은 `gear_items`에 추가하고 `url`이 비어 있으면 자동으로 숨겨집니다. 파일을 교체했다면 `docker compose restart` (README 참고) | 나라별 필수템 |
 | 홈서버 배포 방식 | `/srv/users/hyojin/trip`이 git 체크아웃이 아닌 파일 복사본 | 비공개 저장소라 서버에 읽기 전용 배포 키(GitHub Deploy key)를 등록하면 `git pull` 배포로 전환 가능 | #1 |
 
 ### 키 적용 절차
@@ -60,5 +60,6 @@ docker exec hyojin-trip python -c "import urllib.request as u; print(u.urlopen(u
 2. 서버 파일이 직전 배포 커밋과 같은지 해시로 확인(서버에서 직접 고친 파일이 없는지)
 3. 바뀐 파일을 `../trip-backups/pre-<커밋>-<시각>.tgz`로 백업한 뒤 `git archive`로 교체
 4. `docker compose up -d --build` → `hyojin-trip` healthy 확인
-5. 공휴일·경보 수집 구조가 바뀐 경우에만 위의 수동 동기화 실행
-6. 운영 URL에서 확인한 뒤 관련 이슈에 결과 댓글
+5. `config/affiliates.json`을 교체했다면 `docker compose restart`(재빌드 시에는 불필요). 컨테이너 안 해시가 서버 파일과 같은지 확인
+6. 공휴일·경보 수집 구조가 바뀐 경우에만 위의 수동 동기화 실행
+7. 운영 URL에서 확인한 뒤 관련 이슈에 결과 댓글
