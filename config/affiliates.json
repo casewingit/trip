@@ -44,7 +44,9 @@
       "tag_label": "전압·플러그 필수",
       "price_hint": "2만원대",
       "icon": "plug",
-      "tags": ["adapter"],
+      "tags": [
+        "adapter"
+      ],
       "priority": 9,
       "url": "https://link.coupang.com/a/iZNftXEvzE"
     },
@@ -55,7 +57,9 @@
       "tag_label": "수질 대비",
       "price_hint": "1만원대",
       "icon": "droplets",
-      "tags": ["water_filter"],
+      "tags": [
+        "water_filter"
+      ],
       "priority": 8,
       "url": "https://link.coupang.com/a/iZNgzNahRQ"
     },
@@ -66,7 +70,9 @@
       "tag_label": "치안·도난 방지",
       "price_hint": "2만원대",
       "icon": "shield",
-      "tags": ["pickpocket"],
+      "tags": [
+        "pickpocket"
+      ],
       "priority": 8,
       "url": "https://link.coupang.com/a/iZNhqi5O7E"
     },
@@ -77,7 +83,10 @@
       "tag_label": "공항 필수템",
       "price_hint": "1만원 이하",
       "icon": "scale",
-      "tags": ["scale", "long_flight"],
+      "tags": [
+        "scale",
+        "long_flight"
+      ],
       "priority": 6,
       "url": "https://link.coupang.com/a/iZNh9A96tM"
     },
@@ -88,7 +97,10 @@
       "tag_label": "기내 반입 OK",
       "price_hint": "2만원대",
       "icon": "battery",
-      "tags": ["powerbank", "esim"],
+      "tags": [
+        "powerbank",
+        "esim"
+      ],
       "priority": 7,
       "url": "https://link.coupang.com/a/iZNiM5tJOm"
     },
@@ -99,7 +111,10 @@
       "tag_label": "비·햇볕 대비",
       "price_hint": "1만원대",
       "icon": "umbrella",
-      "tags": ["umbrella", "sun"],
+      "tags": [
+        "umbrella",
+        "sun"
+      ],
       "priority": 6,
       "url": "https://link.coupang.com/a/iZNjwxZRkr"
     },
@@ -110,7 +125,9 @@
       "tag_label": "장거리 비행",
       "price_hint": "2만원대",
       "icon": "plane",
-      "tags": ["long_flight"],
+      "tags": [
+        "long_flight"
+      ],
       "priority": 7,
       "url": "https://link.coupang.com/a/iZNkabSHpQ"
     },
@@ -121,7 +138,10 @@
       "tag_label": "휴양지·기내",
       "price_hint": "1만원대",
       "icon": "waves",
-      "tags": ["waterproof", "sun"],
+      "tags": [
+        "waterproof",
+        "sun"
+      ],
       "priority": 5,
       "url": "https://link.coupang.com/a/iZNkLpBwUm"
     },
@@ -132,9 +152,595 @@
       "tag_label": "짐 싸기 필수",
       "price_hint": "1만원대",
       "icon": "luggage",
-      "tags": ["scale", "powerbank", "esim"],
+      "tags": [
+        "scale",
+        "powerbank",
+        "esim"
+      ],
       "priority": 4,
       "url": "https://link.coupang.com/a/iZNlveoPTg"
+    },
+    {
+      "id": "coin-purse",
+      "name": "여행용 동전지갑 (동전 분류형)",
+      "reason": "현금, 동전 쓸 일이 많은 여행지에서 계산이 빨라져요",
+      "tag_label": "현금 결제 대비",
+      "price_hint": "1만원 이하",
+      "icon": "wallet",
+      "tags": [],
+      "priority": 0,
+      "url": ""
+    },
+    {
+      "id": "mosquito-repellent",
+      "name": "모기 기피제 (이카리딘 성분, 휴대용)",
+      "reason": "동남아 열대 지역 야외 일정, 반딧불 투어 필수템",
+      "tag_label": "모기 대비",
+      "price_hint": "1만원대",
+      "icon": "bug",
+      "tags": [],
+      "priority": 0,
+      "url": ""
+    },
+    {
+      "id": "crampons",
+      "name": "휴대용 미끄럼 방지 아이젠",
+      "reason": "눈길, 빙판 인도에서 신발에 끼워 미끄럼 방지",
+      "tag_label": "눈길 필수",
+      "price_hint": "1만원대",
+      "icon": "snowflake",
+      "tags": [],
+      "priority": 0,
+      "url": ""
+    },
+    {
+      "id": "light-down",
+      "name": "초경량 패커블 패딩",
+      "reason": "고지대, 한여름 산 정상, 냉방 강한 실내까지 한 벌로",
+      "tag_label": "보온 대비",
+      "price_hint": "3만원대",
+      "icon": "shirt",
+      "tags": [],
+      "priority": 0,
+      "url": ""
+    },
+    {
+      "id": "reef-safe-sunscreen",
+      "name": "리프세이프 선크림 (옥시벤존, 옥티녹세이트 무첨가)",
+      "reason": "산호초 보호 규정이 있는 해변 여행지용",
+      "tag_label": "해변 규정 대비",
+      "price_hint": "2만원대",
+      "icon": "sun",
+      "tags": [],
+      "priority": 0,
+      "url": ""
+    },
+    {
+      "id": "travel-scarf",
+      "name": "여행용 대형 스카프 (숄 겸용)",
+      "reason": "사원, 모스크 방문 복장과 강한 냉방 대비",
+      "tag_label": "복장 규정 대비",
+      "price_hint": "1만원대",
+      "icon": "shirt",
+      "tags": [],
+      "priority": 0,
+      "url": ""
     }
-  ]
+  ],
+  "country_picks": {
+    "JP": [
+      {
+        "item": "multi-adapter",
+        "hook": "콘센트가 11자인 나라",
+        "why": "일본은 100V, A타입 콘센트예요. 한국 플러그는 그대로 안 꽂히니 돼지코 하나는 꼭 챙기세요."
+      },
+      {
+        "item": "coin-purse",
+        "hook": "동전이 쌓이는 나라",
+        "why": "소규모 식당, 신사, 코인락커는 현금이 필요한 곳이 많아 동전이 금방 쌓여요."
+      },
+      {
+        "item": "compression-pouch",
+        "hook": "드럭스토어에서 짐이 불어나는 나라",
+        "why": "돌아올 때 늘어난 쇼핑 짐도 압축 파우치로 캐리어 공간 확보."
+      },
+      {
+        "item": "powerbank-flight",
+        "hook": "지도 앱 켜고 하루 종일 걷는 여행",
+        "why": "골목 맛집 찾다 보면 배터리가 먼저 바닥나요."
+      }
+    ],
+    "jp-sapporo": [
+      {
+        "item": "crampons",
+        "hook": "겨울엔 인도가 빙판인 도시",
+        "why": "겨울 삿포로는 눈길, 빙판이 많아 신발에 끼우는 아이젠이 든든해요."
+      },
+      {
+        "item": "multi-adapter",
+        "hook": "콘센트가 11자인 나라",
+        "why": "일본은 100V, A타입 콘센트예요. 돼지코 하나는 꼭 챙기세요."
+      },
+      {
+        "item": "light-down",
+        "hook": "눈 축제 구경은 오래 서 있어요",
+        "why": "가볍게 껴입는 패커블 패딩이 체온을 지켜줘요."
+      },
+      {
+        "item": "coin-purse",
+        "hook": "동전이 쌓이는 나라",
+        "why": "현금이 필요한 곳이 많아 동전이 금방 쌓여요."
+      },
+      {
+        "item": "powerbank-flight",
+        "hook": "추위에 배터리가 빨리 닳는 곳",
+        "why": "영하의 날씨에는 휴대폰 배터리가 금방 떨어져요."
+      },
+      {
+        "item": "compression-pouch",
+        "hook": "방한복으로 짐이 많아지는 겨울",
+        "why": "두꺼운 옷도 압축 파우치로 부피를 줄이세요."
+      }
+    ],
+    "jp-okinawa": [
+      {
+        "item": "waterproof-pouch",
+        "hook": "바다가 일정의 절반인 섬",
+        "why": "스노클링, 해변에서 휴대폰과 지갑을 방수팩으로 지키세요."
+      },
+      {
+        "item": "multi-adapter",
+        "hook": "콘센트가 11자인 나라",
+        "why": "일본은 100V, A타입 콘센트예요. 돼지코 하나는 꼭 챙기세요."
+      },
+      {
+        "item": "compact-umbrella",
+        "hook": "햇볕이 강한 남쪽 섬",
+        "why": "UV 차단 겸용 양우산으로 비와 햇볕을 같이 대비해요."
+      }
+    ],
+    "TW": [
+      {
+        "item": "compact-umbrella",
+        "hook": "비 소식이 잦은 도시",
+        "why": "타이베이는 비가 잦아 가벼운 접이식 우산을 늘 들고 다니는 게 좋아요."
+      },
+      {
+        "item": "multi-adapter",
+        "hook": "110V, 11자 콘센트",
+        "why": "대만은 110V, A타입이에요. 220V 전용 드라이어는 쓰지 마세요."
+      },
+      {
+        "item": "powerbank-flight",
+        "hook": "야시장 투어는 밤까지",
+        "why": "지도, 번역 앱을 밤늦게까지 쓰게 돼요."
+      }
+    ],
+    "HK": [
+      {
+        "item": "multi-adapter",
+        "hook": "영국식 3핀(G타입) 도시",
+        "why": "홍콩은 G타입 콘센트라 한국 플러그가 맞지 않아요."
+      },
+      {
+        "item": "powerbank-flight",
+        "hook": "지도 앱 없인 못 다니는 도시",
+        "why": "언덕길, 골목길 길찾기에 배터리 소모가 커요."
+      },
+      {
+        "item": "compression-pouch",
+        "hook": "쇼핑으로 짐이 불어나는 도시",
+        "why": "돌아올 때 캐리어 공간을 압축 파우치로 확보하세요."
+      }
+    ],
+    "CN": [
+      {
+        "item": "esim",
+        "hook": "구글, 카톡이 막히는 나라",
+        "why": "현지 와이파이로는 구글, 카카오톡 접속이 안 돼요. 로밍이나 eSIM을 준비하세요."
+      },
+      {
+        "item": "multi-adapter",
+        "hook": "콘센트 타입이 섞여 있는 나라",
+        "why": "중국은 A, C, I타입이 혼재해 멀티어댑터가 안전해요."
+      },
+      {
+        "item": "essentials",
+        "hook": "출국 전 마지막 점검",
+        "why": "빠진 준비물을 한 번에 확인하세요."
+      }
+    ],
+    "VN": [
+      {
+        "item": "shower-filter",
+        "hook": "석회질 수돗물 주의",
+        "why": "베트남 수돗물은 석회질, 녹물 걱정이 있어 샤워기 필터를 많이 챙겨요."
+      },
+      {
+        "item": "mosquito-repellent",
+        "hook": "열대 모기 대비",
+        "why": "야외 일정이 많은 휴양지라 모기 기피제가 있으면 든든해요."
+      },
+      {
+        "item": "waterproof-pouch",
+        "hook": "호핑투어와 해변의 나라",
+        "why": "물놀이 중 휴대폰, 지갑은 방수팩으로."
+      },
+      {
+        "item": "esim",
+        "hook": "그랩 부르려면 데이터 필수",
+        "why": "공항 도착부터 그랩 호출까지 데이터가 바로 필요해요."
+      }
+    ],
+    "TH": [
+      {
+        "item": "waterproof-pouch",
+        "hook": "스콜과 물놀이의 나라",
+        "why": "갑작스러운 소나기와 물놀이에 휴대폰을 지켜주는 방수팩."
+      },
+      {
+        "item": "mosquito-repellent",
+        "hook": "열대 모기 대비",
+        "why": "야외 일정, 사원 투어에 모기 기피제가 있으면 든든해요."
+      },
+      {
+        "item": "shower-filter",
+        "hook": "수돗물은 생수로",
+        "why": "현지 수돗물은 음용하지 않는 게 좋아 샤워기 필터를 챙기는 여행자가 많아요."
+      },
+      {
+        "item": "esim",
+        "hook": "그랩, 볼트 부르려면 데이터 필수",
+        "why": "공항 도착부터 차량 호출까지 데이터가 바로 필요해요."
+      }
+    ],
+    "SG": [
+      {
+        "item": "multi-adapter",
+        "hook": "영국식 3핀(G타입) 나라",
+        "why": "싱가포르는 G타입 콘센트라 한국 플러그가 맞지 않아요."
+      },
+      {
+        "item": "compact-umbrella",
+        "hook": "스콜성 소나기가 잦은 나라",
+        "why": "작은 우산 하나로 갑작스러운 소나기를 대비하세요."
+      },
+      {
+        "item": "powerbank-flight",
+        "hook": "대중교통 앱으로 다니는 도시",
+        "why": "지도, 교통 앱을 종일 쓰게 돼요."
+      }
+    ],
+    "PH": [
+      {
+        "item": "waterproof-pouch",
+        "hook": "호핑투어의 섬",
+        "why": "호핑, 캐녀닝에서 휴대폰과 지갑은 방수팩으로."
+      },
+      {
+        "item": "shower-filter",
+        "hook": "샤워기 필터 필수 여행지",
+        "why": "수돗물 수질 대비로 필터를 챙기는 여행자가 많아요."
+      },
+      {
+        "item": "multi-adapter",
+        "hook": "A, B, C타입이 섞인 콘센트",
+        "why": "숙소마다 콘센트가 달라 멀티어댑터가 안전해요."
+      }
+    ],
+    "ID": [
+      {
+        "item": "shower-filter",
+        "hook": "발리벨리 예방",
+        "why": "수돗물은 마시지 않는 게 좋고, 양치도 생수 권장. 샤워기 필터도 많이 챙겨요."
+      },
+      {
+        "item": "mosquito-repellent",
+        "hook": "열대 모기 대비",
+        "why": "우붓, 해변 야외 일정에 모기 기피제가 든든해요."
+      },
+      {
+        "item": "waterproof-pouch",
+        "hook": "서핑과 해변의 섬",
+        "why": "물놀이 중 휴대폰은 방수팩으로."
+      },
+      {
+        "item": "esim",
+        "hook": "그랩, 고젝 부르려면 데이터 필수",
+        "why": "공항 도착부터 차량 호출까지 데이터가 바로 필요해요."
+      }
+    ],
+    "MY": [
+      {
+        "item": "multi-adapter",
+        "hook": "영국식 3핀(G타입) 나라",
+        "why": "말레이시아는 G타입, 240V라 한국 플러그가 맞지 않아요."
+      },
+      {
+        "item": "mosquito-repellent",
+        "hook": "반딧불 투어 필수템",
+        "why": "강가 야간 투어에서는 모기 기피제와 긴팔이 든든해요."
+      },
+      {
+        "item": "waterproof-pouch",
+        "hook": "섬 투어와 해변",
+        "why": "호핑, 해변에서 휴대폰을 지켜주세요."
+      },
+      {
+        "item": "esim",
+        "hook": "그랩 부르려면 데이터 필수",
+        "why": "공항 도착부터 차량 호출까지 데이터가 바로 필요해요."
+      }
+    ],
+    "FR": [
+      {
+        "item": "anti-theft-bag",
+        "hook": "지하철 소매치기 주의 도시",
+        "why": "파리 지하철, 관광지에서는 앞으로 메는 크로스백과 폰 스트랩이 든든해요."
+      },
+      {
+        "item": "shower-filter",
+        "hook": "석회질 많은 물",
+        "why": "석회질 때문에 피부, 머릿결이 걱정이면 필터를 챙기세요."
+      },
+      {
+        "item": "neck-pillow",
+        "hook": "13시간 넘는 장거리 비행",
+        "why": "목베개와 안대로 기내 컨디션을 지키세요."
+      }
+    ],
+    "IT": [
+      {
+        "item": "anti-theft-bag",
+        "hook": "테르미니역 소매치기 주의",
+        "why": "가방은 앞으로, 식당에서는 무릎 위에. 도난 방지 크로스백이 든든해요."
+      },
+      {
+        "item": "multi-adapter",
+        "hook": "3구 L타입 콘센트도 있는 나라",
+        "why": "이탈리아는 L타입 콘센트도 많아 멀티어댑터를 권장해요."
+      },
+      {
+        "item": "neck-pillow",
+        "hook": "13시간 넘는 장거리 비행",
+        "why": "목베개와 안대로 기내 컨디션을 지키세요."
+      }
+    ],
+    "ES": [
+      {
+        "item": "anti-theft-bag",
+        "hook": "해변, 식당 테이블 소매치기 주의",
+        "why": "스마트폰은 테이블 위에 두지 말고 크로스백에 보관하세요."
+      },
+      {
+        "item": "shower-filter",
+        "hook": "석회질 많은 물",
+        "why": "바르셀로나 물은 석회질이 많아 필터를 챙기는 여행자가 많아요."
+      },
+      {
+        "item": "neck-pillow",
+        "hook": "13시간 넘는 장거리 비행",
+        "why": "목베개와 안대로 기내 컨디션을 지키세요."
+      }
+    ],
+    "CH": [
+      {
+        "item": "light-down",
+        "hook": "한여름에도 쌀쌀한 알프스",
+        "why": "융프라우 등 고지대는 여름에도 경량 패딩이 필요해요."
+      },
+      {
+        "item": "multi-adapter",
+        "hook": "스위스 전용 J타입 콘센트",
+        "why": "두꺼운 한국 접지 플러그는 안 맞는 경우가 많아 어댑터가 필요해요."
+      },
+      {
+        "item": "esim",
+        "hook": "EU 밖이라 eSIM 확인 필수",
+        "why": "스위스는 EU 비회원국이라 유럽 eSIM의 스위스 포함 여부를 꼭 확인하세요."
+      },
+      {
+        "item": "neck-pillow",
+        "hook": "13시간 넘는 장거리 비행",
+        "why": "목베개와 안대로 기내 컨디션을 지키세요."
+      }
+    ],
+    "CZ": [
+      {
+        "item": "neck-pillow",
+        "hook": "12시간 넘는 장거리 비행",
+        "why": "목베개와 안대로 기내 컨디션을 지키세요."
+      },
+      {
+        "item": "compression-pouch",
+        "hook": "유럽 여러 도시를 도는 여행",
+        "why": "이동이 잦을수록 짐 정리가 쉬워야 해요."
+      },
+      {
+        "item": "esim",
+        "hook": "도시 이동이 잦은 유럽 여행",
+        "why": "국경을 넘어도 끊기지 않는 유럽 eSIM."
+      }
+    ],
+    "DE": [
+      {
+        "item": "neck-pillow",
+        "hook": "13시간 장거리 비행",
+        "why": "목베개와 안대로 기내 컨디션을 지키세요."
+      },
+      {
+        "item": "shower-filter",
+        "hook": "석회질 있는 물",
+        "why": "석회질 때문에 생수를 선호하는 지역이라 필터를 챙기는 여행자도 있어요."
+      },
+      {
+        "item": "compression-pouch",
+        "hook": "드럭스토어 쇼핑의 나라",
+        "why": "늘어나는 쇼핑 짐도 압축 파우치로."
+      }
+    ],
+    "GB": [
+      {
+        "item": "multi-adapter",
+        "hook": "영국식 3핀(G타입) 나라",
+        "why": "영국은 G타입 콘센트라 한국 플러그가 맞지 않아요."
+      },
+      {
+        "item": "compact-umbrella",
+        "hook": "하루에도 몇 번 바뀌는 날씨",
+        "why": "변덕스러운 비에 접이식 우산이 필수예요."
+      },
+      {
+        "item": "anti-theft-bag",
+        "hook": "휴대폰 날치기 주의",
+        "why": "인도 가장자리에서 휴대폰을 들고 걷지 말고 스트랩을 쓰세요."
+      }
+    ],
+    "TR": [
+      {
+        "item": "shower-filter",
+        "hook": "수돗물은 생수로",
+        "why": "현지 수돗물은 음용하지 않는 게 좋아요."
+      },
+      {
+        "item": "neck-pillow",
+        "hook": "11시간 넘는 장거리 비행",
+        "why": "목베개와 안대로 기내 컨디션을 지키세요."
+      },
+      {
+        "item": "compression-pouch",
+        "hook": "바자르 쇼핑의 도시",
+        "why": "늘어나는 쇼핑 짐을 압축 파우치로 정리하세요."
+      }
+    ],
+    "US": [
+      {
+        "item": "multi-adapter",
+        "hook": "120V, 11자 콘센트",
+        "why": "미국은 A, B타입 120V예요. 220V 전용 드라이어, 고데기는 쓰면 안 돼요."
+      },
+      {
+        "item": "neck-pillow",
+        "hook": "장거리 비행",
+        "why": "목베개와 안대로 기내 컨디션을 지키세요."
+      },
+      {
+        "item": "luggage-scale",
+        "hook": "아울렛 쇼핑 후 수하물 무게",
+        "why": "귀국 전 초과 수하물 요금을 미리 확인하세요."
+      }
+    ],
+    "us-hawaii": [
+      {
+        "item": "reef-safe-sunscreen",
+        "hook": "선크림 성분 규정이 있는 섬",
+        "why": "하와이는 옥시벤존, 옥티녹세이트 성분 선크림 판매가 금지돼 있어요."
+      },
+      {
+        "item": "waterproof-pouch",
+        "hook": "바다가 일정의 절반",
+        "why": "스노클링, 해변에서 휴대폰은 방수팩으로."
+      },
+      {
+        "item": "multi-adapter",
+        "hook": "120V, 11자 콘센트",
+        "why": "220V 전용 열기구는 쓰면 안 돼요. 프리볼트 충전기는 돼지코로 OK."
+      },
+      {
+        "item": "neck-pillow",
+        "hook": "8시간 넘는 비행",
+        "why": "목베개와 안대로 기내 컨디션을 지키세요."
+      }
+    ],
+    "GU": [
+      {
+        "item": "waterproof-pouch",
+        "hook": "스노클링의 섬",
+        "why": "스노클링, 해변에서 휴대폰과 지갑은 방수팩으로."
+      },
+      {
+        "item": "shower-filter",
+        "hook": "석회질 많은 물",
+        "why": "괌 수돗물은 석회질이 많아 필터를 챙기는 여행자가 많아요."
+      },
+      {
+        "item": "multi-adapter",
+        "hook": "120V, 11자 콘센트",
+        "why": "220V 전용 열기구는 쓰지 마세요."
+      }
+    ],
+    "CA": [
+      {
+        "item": "multi-adapter",
+        "hook": "120V, 11자 콘센트",
+        "why": "캐나다는 A, B타입 120V라 돼지코가 필요해요."
+      },
+      {
+        "item": "compact-umbrella",
+        "hook": "우기의 밴쿠버",
+        "why": "10~3월에는 비가 잦아 우산과 방수 자켓이 필수예요."
+      },
+      {
+        "item": "neck-pillow",
+        "hook": "10시간 장거리 비행",
+        "why": "목베개와 안대로 기내 컨디션을 지키세요."
+      }
+    ],
+    "AU": [
+      {
+        "item": "multi-adapter",
+        "hook": "팔자형(I타입) 콘센트",
+        "why": "호주는 I타입이라 한국 플러그가 맞지 않아요."
+      },
+      {
+        "item": "compact-umbrella",
+        "hook": "남반구의 강한 자외선",
+        "why": "UV 차단 양우산으로 햇볕을 가리세요."
+      },
+      {
+        "item": "neck-pillow",
+        "hook": "10시간 장거리 비행",
+        "why": "목베개와 안대로 기내 컨디션을 지키세요."
+      }
+    ],
+    "NZ": [
+      {
+        "item": "multi-adapter",
+        "hook": "팔자형(I타입) 콘센트",
+        "why": "뉴질랜드는 I타입이라 한국 플러그가 맞지 않아요."
+      },
+      {
+        "item": "compact-umbrella",
+        "hook": "하루에 사계절이 있는 날씨",
+        "why": "갑작스러운 비와 햇볕에 대비하세요."
+      },
+      {
+        "item": "neck-pillow",
+        "hook": "11시간 넘는 장거리 비행",
+        "why": "목베개와 안대로 기내 컨디션을 지키세요."
+      }
+    ],
+    "AE": [
+      {
+        "item": "multi-adapter",
+        "hook": "영국식 3핀(G타입) 나라",
+        "why": "UAE는 G타입 콘센트라 한국 플러그가 맞지 않아요."
+      },
+      {
+        "item": "travel-scarf",
+        "hook": "모스크 방문 복장 규정",
+        "why": "모스크와 공공장소에서는 노출이 많은 옷을 피해야 해요. 스카프 하나면 해결."
+      },
+      {
+        "item": "powerbank-flight",
+        "hook": "더위 피해 실내를 오가는 여행",
+        "why": "지도, 택시 앱을 종일 쓰게 돼요."
+      },
+      {
+        "item": "neck-pillow",
+        "hook": "10시간 가까운 비행",
+        "why": "목베개와 안대로 기내 컨디션을 지키세요."
+      }
+    ]
+  }
 }

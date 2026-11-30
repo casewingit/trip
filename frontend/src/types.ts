@@ -215,6 +215,16 @@ export interface GearItem {
   url: string;
 }
 
+/** Country-specific must-have item with a destination hook (Coupang Partners link). */
+export interface CountryPick {
+  id: string;
+  hook: string;
+  why: string;
+  name: string;
+  price_hint?: string | null;
+  url: string;
+}
+
 export interface TravelPartner {
   id: string;
   badge: string;
@@ -288,6 +298,7 @@ export interface TripBriefingResponse {
   holidays_source?: HolidaySource | null;
   city_guide: CityGuide | null;
   recommended_gear: GearItem[];
+  country_picks: CountryPick[];
   coupang_disclosure: string;
   travel_partners: TravelPartner[];
   last_sync_at: string | null;
