@@ -49,7 +49,9 @@ ENTRY = {
 }
 
 SAFETY_REVIEWS = {
+    # country_level: a country-wide level confirmed at review time, shown dated when the live feed is off.
     'AE': dict(summary='검수 당시 UAE 전 지역 3단계(출국권고). 주두바이총영사관도 단기체류자에게 긴급한 용무가 아니면 출국을 권고하고 있습니다. 출발 전 현행 경보를 다시 확인하세요.', verified_at=RECHECK_DATE,
+               country_level=3,
                official_sources=[mofa_page(135), 'https://overseas.mofa.go.kr/ae-dubai-ko/index.do']),
     'MY': dict(summary='사바 동부 도서 및 동부 해안 일부는 3단계(출국권고). 코타키나발루 시내 전체에 적용되는 단계가 아닙니다. 이동 지역의 지도 경계를 확인하세요.', verified_at=REVIEW_DATE, official_sources=[mofa_page(56)]),
 }

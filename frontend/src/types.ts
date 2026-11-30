@@ -65,7 +65,8 @@ export interface DestinationDetail {
     embassy: string;
   };
   entry_requirements: {verified_at: string | null; official_sources: string[]};
-  safety_review: {summary: string; verified_at: string; official_sources: string[]} | null;
+  /** country_level: country-wide level confirmed at review (not a live reading). */
+  safety_review: {summary: string; verified_at: string; official_sources: string[]; country_level?: number} | null;
   safety_notes: string[];
   baseline_safety: {
     level: number;

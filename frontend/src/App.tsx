@@ -194,6 +194,10 @@ export default function App() {
   const regionalLevels = advisory?.mofa_state === "regional" && advisory.mofa_feed.state === "available"
     ? [3, 4].filter(level => advisory.mofa_feed.records.some(record => String(record.alarm_lvl) === String(level))) : [];
   const regionalLabel = regionalLevels.map(level => level === 3 ? "출국권고" : "여행금지").join(", ");
+  // Live MOFA feed off: surface a country-wide level of 3+ confirmed at review time, always dated.
+  const review = currentBriefing?.destination.safety_review;
+  const reviewedLabel = !high && !regionalLabel && advisory?.mofa_state === "not_configured" && review?.country_level && review.country_level >= 3
+    ? `${review.country_level}단계 ${review.country_level === 3 ? "출국권고" : "여행금지"} (${review.verified_at} 검수 기준, 현행 경보 확인 필요)` : "";
   const visible = layout.order.filter(id => !layout.hidden.includes(id) || (id === "safety" && safetyOverride === destId));
   const isDefaultOrder = visible.length === DEFAULT_ORDER.length && visible.every((id, i) => id === DEFAULT_ORDER[i]);
   const hiddenCount = layout.order.length - visible.length;
@@ -236,9 +240,9 @@ export default function App() {
         <div className="tb-module-grid"><div className="tb-skel-card tb-skel-dark" /><div className="tb-skel-card" /><div className="tb-skel-card tb-skel-tall" /><div className="tb-skel-card tb-skel-tall" /></div>
       </div>}
       {currentBriefing && bootstrap && modules && <>
-        {(high || regionalLabel) && <aside className="tb-alert" aria-label="여행 안전 경보">
+        {(high || regionalLabel || reviewedLabel) && <aside className="tb-alert" aria-label="여행 안전 경보">
           <AlertTriangle size={19} aria-hidden="true" />
-          <p><strong>{high ? advisory.mofa_label : `일부 지역 ${regionalLabel} (적용 범위 확인)`}</strong><span> ({currentBriefing.destination.country_name_ko})</span></p>
+          <p><strong>{high ? advisory.mofa_label : regionalLabel ? `일부 지역 ${regionalLabel} (적용 범위 확인)` : reviewedLabel}</strong><span> ({currentBriefing.destination.country_name_ko})</span></p>
           <div><a href="#safety" onClick={openSafety}>안전 모듈 보기</a><a href={MOFA}>외교부 0404 원문 ↗</a></div>
         </aside>}
         <div className="tb-cover">

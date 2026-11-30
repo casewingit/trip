@@ -35,6 +35,9 @@ def test_no_key_or_static_default(api):
     review = data['destination']['safety_review']
     assert '전 지역 3단계' in review['summary'] and review['official_sources'] and review['verified_at']
     assert '3단계' not in data['advisory']['mofa_label']
+    # The reviewed level stays a dated review fact, separate from the live label.
+    assert review['country_level'] == 3 and review['verified_at'] == '2026-11-30'
+    assert trip(api, 'my-kotakinabalu')['destination']['safety_review'].get('country_level') is None
     assert '시내 전체' in trip(api, 'my-kotakinabalu')['destination']['safety_review']['summary']
 
 
