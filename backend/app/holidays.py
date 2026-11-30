@@ -252,7 +252,11 @@ def city_today(timezone: str | None) -> date:
 def city_holidays(
     dest: dict[str, Any], stored: list[dict[str, Any]], today: date | None = None
 ) -> list[dict[str, Any]]:
-    """Upcoming holidays that apply to ``dest``, with ``name_ko`` added."""
+    """Upcoming holidays that apply to ``dest``, with ``name_ko`` added.
+
+    Consecutive days sharing a Korean name (e.g. a 9-day Spring Festival break)
+    collapse into one item with ``end_date``, so a long break uses one slot.
+    """
     today_iso = (today or city_today(dest.get("timezone"))).isoformat()
     subdivision = CITY_SUBDIVISIONS.get(dest["id"])
     seen: set[tuple[str, str]] = set()
@@ -265,12 +269,22 @@ def city_holidays(
         if key in seen:
             continue
         seen.add(key)
+        name_ko = h.get("name_ko") or korean_name(dest["country_code"], h.get("name"))
+        last = result[-1] if result else None
+        if last and name_ko and last["name_ko"] == name_ko and _next_day(last.get("end_date") or last["date"]) == day:
+            last["end_date"] = day
+            continue
+        if len(result) >= MAX_UPCOMING:
+            break
         result.append({
             "date": day,
             "localName": h.get("localName"),
             "name": h.get("name"),
-            "name_ko": korean_name(dest["country_code"], h.get("name")),
+            "name_ko": name_ko,
         })
-        if len(result) >= MAX_UPCOMING:
-            break
     return result
+
+
+def _next_day(iso: str) -> str:
+    from datetime import timedelta
+    return (date.fromisoformat(iso) + timedelta(days=1)).isoformat()
