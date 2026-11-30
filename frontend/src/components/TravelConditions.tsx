@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { TripBriefingResponse } from "../types";
+import type { PublicHoliday, TripBriefingResponse } from "../types";
 import { formatShortWeekday, getAqiMeta, getOutfitTip, getWeatherMeta } from "../utils/time";
 import { WeatherIcon } from "./WeatherIcon";
 import { trackEvent } from "../utils/analytics";
@@ -127,6 +127,13 @@ export function LocalEssentials({trip}: {trip: TripBriefingResponse}) {
   </section>;
 }
 
+/** Korean name first, original-language name as a muted aid for local signage. */
+function HolidayName({ day }: {day: PublicHoliday}) {
+  const primary = day.name_ko || day.name || day.localName;
+  const original = day.localName && day.localName !== primary ? day.localName : null;
+  return <span className="tb-holiday-name">{primary}{original && <small className="tb-holiday-original">{original}</small>}</span>;
+}
+
 export function LocalHolidays({ trip }: {trip: TripBriefingResponse}) {
   const { destination, holidays_state: state, holidays } = trip;
   const today = localDate(destination.timezone);
@@ -140,7 +147,7 @@ export function LocalHolidays({ trip }: {trip: TripBriefingResponse}) {
   return <section aria-labelledby="tb-holidays-heading" data-holidays-state={state}>
     <h2 id="tb-holidays-heading" className="tb-sub">다가오는 현지 공휴일</h2>
     {state === "has_events" && upcoming.length ? <ul className="tb-holiday-list">{upcoming.map((day, index) => <li key={`${day.date}-${index}`}>
-      <time dateTime={day.date}>{day.date.slice(5)}</time><span>{day.localName || day.name}</span>
+      <time dateTime={day.date}>{day.date.slice(5)}</time><HolidayName day={day} />
     </li>)}</ul> : <p>{message}</p>}
   </section>;
 }

@@ -1,0 +1,958 @@
+[
+[
+"AU",
+"Anzac Day"
+],
+[
+"AU",
+"Australia Day"
+],
+[
+"AU",
+"Christmas Day"
+],
+[
+"AU",
+"Easter Monday"
+],
+[
+"AU",
+"Easter Sunday"
+],
+[
+"AU",
+"Good Friday"
+],
+[
+"AU",
+"Holy Saturday"
+],
+[
+"AU",
+"King's Birthday"
+],
+[
+"AU",
+"Labour Day"
+],
+[
+"AU",
+"New Year's Day"
+],
+[
+"AU",
+"St. Stephen's Day"
+],
+[
+"CA",
+"British Columbia Day"
+],
+[
+"CA",
+"Canada Day"
+],
+[
+"CA",
+"Christmas Day"
+],
+[
+"CA",
+"Family Day"
+],
+[
+"CA",
+"Good Friday"
+],
+[
+"CA",
+"Labour Day"
+],
+[
+"CA",
+"National Day for Truth and Reconciliation"
+],
+[
+"CA",
+"New Year's Day"
+],
+[
+"CA",
+"Remembrance Day"
+],
+[
+"CA",
+"Thanksgiving"
+],
+[
+"CA",
+"Victoria Day"
+],
+[
+"CH",
+"Ascension Day"
+],
+[
+"CH",
+"Christmas Day"
+],
+[
+"CH",
+"Easter Monday"
+],
+[
+"CH",
+"Good Friday"
+],
+[
+"CH",
+"New Year's Day"
+],
+[
+"CH",
+"St. Berchtold's Day"
+],
+[
+"CH",
+"St. Stephen's Day"
+],
+[
+"CH",
+"Swiss National Day"
+],
+[
+"CH",
+"Whit Monday"
+],
+[
+"CN",
+"Chinese New Year (Spring Festival)"
+],
+[
+"CN",
+"Dragon Boat Festival"
+],
+[
+"CN",
+"Labour Day"
+],
+[
+"CN",
+"Mid-Autumn Festival"
+],
+[
+"CN",
+"National Day"
+],
+[
+"CN",
+"New Year's Day"
+],
+[
+"CZ",
+"Christmas Day"
+],
+[
+"CZ",
+"Christmas Eve"
+],
+[
+"CZ",
+"Easter Monday"
+],
+[
+"CZ",
+"Good Friday"
+],
+[
+"CZ",
+"Independent Czechoslovak State Day"
+],
+[
+"CZ",
+"Jan Hus Day"
+],
+[
+"CZ",
+"Labour Day"
+],
+[
+"CZ",
+"Liberation Day"
+],
+[
+"CZ",
+"New Year's Day"
+],
+[
+"CZ",
+"Saints Cyril and Methodius Day"
+],
+[
+"CZ",
+"St. Stephen's Day"
+],
+[
+"CZ",
+"St. Wenceslas Day"
+],
+[
+"CZ",
+"Struggle for Freedom and Democracy Day"
+],
+[
+"DE",
+"Ascension Day"
+],
+[
+"DE",
+"Christmas Day"
+],
+[
+"DE",
+"Corpus Christi"
+],
+[
+"DE",
+"Easter Monday"
+],
+[
+"DE",
+"German Unity Day"
+],
+[
+"DE",
+"Good Friday"
+],
+[
+"DE",
+"Labour Day"
+],
+[
+"DE",
+"New Year's Day"
+],
+[
+"DE",
+"St. Stephen's Day"
+],
+[
+"DE",
+"Whit Monday"
+],
+[
+"ES",
+"All Saints Day"
+],
+[
+"ES",
+"Assumption"
+],
+[
+"ES",
+"Christmas Day"
+],
+[
+"ES",
+"Constitution Day"
+],
+[
+"ES",
+"Easter Monday"
+],
+[
+"ES",
+"Epiphany"
+],
+[
+"ES",
+"Good Friday"
+],
+[
+"ES",
+"Immaculate Conception"
+],
+[
+"ES",
+"Labour Day"
+],
+[
+"ES",
+"National Day of Catalonia"
+],
+[
+"ES",
+"National Day of Spain"
+],
+[
+"ES",
+"New Year's Day"
+],
+[
+"ES",
+"St. John's Day"
+],
+[
+"ES",
+"St. Stephen's Day"
+],
+[
+"FR",
+"All Saints' Day"
+],
+[
+"FR",
+"Armistice Day"
+],
+[
+"FR",
+"Ascension Day"
+],
+[
+"FR",
+"Assumption Day"
+],
+[
+"FR",
+"Bastille Day"
+],
+[
+"FR",
+"Christmas Day"
+],
+[
+"FR",
+"Easter Monday"
+],
+[
+"FR",
+"Labour Day"
+],
+[
+"FR",
+"New Year's Day"
+],
+[
+"FR",
+"Victory in Europe Day"
+],
+[
+"FR",
+"Whit Monday"
+],
+[
+"GB",
+"Christmas Day"
+],
+[
+"GB",
+"Early May Bank Holiday"
+],
+[
+"GB",
+"Easter Monday"
+],
+[
+"GB",
+"Good Friday"
+],
+[
+"GB",
+"New Year's Day"
+],
+[
+"GB",
+"Spring Bank Holiday"
+],
+[
+"GB",
+"St. Stephen's Day"
+],
+[
+"GB",
+"Summer Bank Holiday"
+],
+[
+"HK",
+"Boxing Day"
+],
+[
+"HK",
+"Buddha's Birthday"
+],
+[
+"HK",
+"Ching Ming Festival"
+],
+[
+"HK",
+"Christmas Day"
+],
+[
+"HK",
+"Chung Yeung Festival"
+],
+[
+"HK",
+"Day following the Mid-Autumn Festival"
+],
+[
+"HK",
+"Dragon Boat Festival"
+],
+[
+"HK",
+"Easter Monday"
+],
+[
+"HK",
+"Good Friday"
+],
+[
+"HK",
+"Holy Saturday"
+],
+[
+"HK",
+"Hong Kong Special Administrative Region Establishment Day"
+],
+[
+"HK",
+"Labour Day"
+],
+[
+"HK",
+"Lunar New Year"
+],
+[
+"HK",
+"National Day"
+],
+[
+"HK",
+"New Year's Day"
+],
+[
+"HK",
+"Second day of Lunar New Year"
+],
+[
+"HK",
+"Third day of Lunar New Year"
+],
+[
+"ID",
+"Ascension Day"
+],
+[
+"ID",
+"Christmas Day"
+],
+[
+"ID",
+"Easter Sunday"
+],
+[
+"ID",
+"Good Friday"
+],
+[
+"ID",
+"Independence Day"
+],
+[
+"ID",
+"Labour Day"
+],
+[
+"ID",
+"New Year's Day"
+],
+[
+"ID",
+"Pancasila Day"
+],
+[
+"IT",
+"All Saints Day"
+],
+[
+"IT",
+"Assumption Day"
+],
+[
+"IT",
+"Christmas Day"
+],
+[
+"IT",
+"Easter Monday"
+],
+[
+"IT",
+"Easter Sunday"
+],
+[
+"IT",
+"Epiphany"
+],
+[
+"IT",
+"Immaculate Conception"
+],
+[
+"IT",
+"International Workers Day"
+],
+[
+"IT",
+"Liberation Day"
+],
+[
+"IT",
+"New Year's Day"
+],
+[
+"IT",
+"Republic Day"
+],
+[
+"IT",
+"St. Francis of Assisi's Day"
+],
+[
+"IT",
+"St. Stephen's Day"
+],
+[
+"JP",
+"Autumnal Equinox Day"
+],
+[
+"JP",
+"Children's Day"
+],
+[
+"JP",
+"Coming of Age Day"
+],
+[
+"JP",
+"Constitution Memorial Day"
+],
+[
+"JP",
+"Culture Day"
+],
+[
+"JP",
+"Foundation Day"
+],
+[
+"JP",
+"Greenery Day"
+],
+[
+"JP",
+"Labour Thanksgiving Day"
+],
+[
+"JP",
+"Marine Day"
+],
+[
+"JP",
+"Mountain Day"
+],
+[
+"JP",
+"New Year's Day"
+],
+[
+"JP",
+"Respect for the Aged Day"
+],
+[
+"JP",
+"Shōwa Day"
+],
+[
+"JP",
+"Sports Day"
+],
+[
+"JP",
+"The Emperor's Birthday"
+],
+[
+"JP",
+"Vernal Equinox Day"
+],
+[
+"KR",
+"Buddha's Birthday"
+],
+[
+"KR",
+"Children's Day"
+],
+[
+"KR",
+"Christmas Day"
+],
+[
+"KR",
+"Chuseok"
+],
+[
+"KR",
+"Constitution Day"
+],
+[
+"KR",
+"Hangul Day"
+],
+[
+"KR",
+"Independence Movement Day"
+],
+[
+"KR",
+"Labour Day"
+],
+[
+"KR",
+"Liberation Day"
+],
+[
+"KR",
+"Local Election Day"
+],
+[
+"KR",
+"Lunar New Year"
+],
+[
+"KR",
+"Memorial Day"
+],
+[
+"KR",
+"National Foundation Day"
+],
+[
+"KR",
+"New Year's Day"
+],
+[
+"NZ",
+"Anzac Day"
+],
+[
+"NZ",
+"Auckland Anniversary Day"
+],
+[
+"NZ",
+"Boxing Day"
+],
+[
+"NZ",
+"Christmas Day"
+],
+[
+"NZ",
+"Day after New Year's Day"
+],
+[
+"NZ",
+"Easter Monday"
+],
+[
+"NZ",
+"Good Friday"
+],
+[
+"NZ",
+"King's Birthday"
+],
+[
+"NZ",
+"Labour Day"
+],
+[
+"NZ",
+"Matariki"
+],
+[
+"NZ",
+"New Year's Day"
+],
+[
+"NZ",
+"Waitangi Day"
+],
+[
+"PH",
+"All Saints' Day"
+],
+[
+"PH",
+"All Saints' Day Eve"
+],
+[
+"PH",
+"Bonifacio Day"
+],
+[
+"PH",
+"Chinese New Year"
+],
+[
+"PH",
+"Christmas Day"
+],
+[
+"PH",
+"Christmas Eve"
+],
+[
+"PH",
+"Day of Valor"
+],
+[
+"PH",
+"Feast of the Immaculate Conception of Mary"
+],
+[
+"PH",
+"Good Friday"
+],
+[
+"PH",
+"Holy Saturday"
+],
+[
+"PH",
+"Independence Day"
+],
+[
+"PH",
+"Labour Day"
+],
+[
+"PH",
+"Last Day of The Year"
+],
+[
+"PH",
+"Maundy Thursday"
+],
+[
+"PH",
+"National Heroes Day"
+],
+[
+"PH",
+"New Year's Day"
+],
+[
+"PH",
+"Ninoy Aquino Day"
+],
+[
+"PH",
+"Rizal Day"
+],
+[
+"SG",
+"Chinese New Year"
+],
+[
+"SG",
+"Christmas Day"
+],
+[
+"SG",
+"Deepavali"
+],
+[
+"SG",
+"Good Friday"
+],
+[
+"SG",
+"Hari Raya Haji"
+],
+[
+"SG",
+"Hari Raya Puasa"
+],
+[
+"SG",
+"Labour Day"
+],
+[
+"SG",
+"National Day"
+],
+[
+"SG",
+"New Year's Day"
+],
+[
+"SG",
+"Vesak Day"
+],
+[
+"TR",
+"Atatürk Commemoration & Youth Day"
+],
+[
+"TR",
+"Democracy and National Unity Day"
+],
+[
+"TR",
+"Eid al-Adha First Day"
+],
+[
+"TR",
+"Eid al-Adha First Day (Tentative Date)"
+],
+[
+"TR",
+"Eid al-Adha Fourth Day"
+],
+[
+"TR",
+"Eid al-Adha Fourth Day (Tentative Date)"
+],
+[
+"TR",
+"Eid al-Adha Second Day"
+],
+[
+"TR",
+"Eid al-Adha Second Day (Tentative Date)"
+],
+[
+"TR",
+"Eid al-Adha Third Day"
+],
+[
+"TR",
+"Eid al-Adha Third Day (Tentative Date)"
+],
+[
+"TR",
+"Eid al-Fitr First Day"
+],
+[
+"TR",
+"Eid al-Fitr First Day (Tentative Date)"
+],
+[
+"TR",
+"Eid al-Fitr Second Day"
+],
+[
+"TR",
+"Eid al-Fitr Second Day (Tentative Date)"
+],
+[
+"TR",
+"Eid al-Fitr Third Day"
+],
+[
+"TR",
+"Eid al-Fitr Third Day (Tentative Date)"
+],
+[
+"TR",
+"Labour Day"
+],
+[
+"TR",
+"National Independence & Children's Day"
+],
+[
+"TR",
+"New Year's Day"
+],
+[
+"TR",
+"Republic Day"
+],
+[
+"TR",
+"Victory Day"
+],
+[
+"US",
+"Christmas Day"
+],
+[
+"US",
+"Columbus Day"
+],
+[
+"US",
+"Good Friday"
+],
+[
+"US",
+"Independence Day"
+],
+[
+"US",
+"Indigenous Peoples' Day"
+],
+[
+"US",
+"Juneteenth National Independence Day"
+],
+[
+"US",
+"Labour Day"
+],
+[
+"US",
+"Martin Luther King, Jr. Day"
+],
+[
+"US",
+"Memorial Day"
+],
+[
+"US",
+"New Year's Day"
+],
+[
+"US",
+"Presidents Day"
+],
+[
+"US",
+"Thanksgiving Day"
+],
+[
+"US",
+"Veterans Day"
+],
+[
+"VN",
+"Labour Day"
+],
+[
+"VN",
+"National Day"
+],
+[
+"VN",
+"New Year's Day"
+],
+[
+"VN",
+"Reunification Day"
+]
+]
