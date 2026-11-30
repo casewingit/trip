@@ -144,6 +144,18 @@ export interface TravelAdvisory {
   mofa_summary: string | null;
 }
 
+export interface FlightEndpoint {
+  code: string;
+  label: string;
+  note?: string;
+}
+
+export interface FlightSearch {
+  origin: FlightEndpoint;
+  destination: FlightEndpoint;
+  google_flights_url: string;
+}
+
 export interface PublicHoliday {
   date: string;
   localName: string;
@@ -258,6 +270,8 @@ export interface TripBriefingResponse {
   electrical_fit: 'compatible' | 'voltage_mismatch' | 'check_label';
   holidays_state: 'has_events' | 'unsupported' | 'unavailable' | 'confirmed_empty';
   flight_from_origin: string | null;
+  /** Outbound price-tracking link only (no fares); null when origin and destination share a city. */
+  flight_search: FlightSearch | null;
   weather: WeatherSnapshot | null;
   fx: FxInfo | null;
   advisory: TravelAdvisory | null;

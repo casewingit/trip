@@ -8,6 +8,7 @@ import { LayoutEditorModal } from "./components/LayoutEditorModal";
 import { EntryDecision } from "./components/EntryDecision";
 import { CurrencyExchange, LocalEssentials, LocalHolidays, LocalWeather, MOFA, SafetyBrief } from "./components/TravelConditions";
 import { CityGuideSection } from "./components/CityGuideSection";
+import { FlightPriceTracker } from "./components/FlightPriceTracker";
 import { PackingSection } from "./components/PackingSection";
 import { CoupangBottomBanner, TravelPartnersStrip } from "./components/AffiliateBlocks";
 import { ReservedAd } from "./components/ReservedAd";
@@ -220,6 +221,7 @@ export default function App() {
       electricalFit={currentBriefing.electrical_fit} weather={currentBriefing.weather} gear={currentBriefing.recommended_gear}
       partners={currentBriefing.travel_partners} disclosure={currentBriefing.coupang_disclosure} />,
     guide: <CityGuideSection destination={currentBriefing.destination} guide={currentBriefing.city_guide} fx={currentBriefing.fx} />,
+    flights: <FlightPriceTracker trip={currentBriefing} />,
   } : null;
 
   return <div className="tb-book">
