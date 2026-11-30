@@ -27,7 +27,11 @@ docker compose up -d --build
 
 ## 쿠팡 파트너스 / 광고 링크 교체 방법
 
-`config/affiliates.json` 파일의 `gear_items[].url`, `travel_partners[].url`, `adsense_client`, `adsense_slot`을 본인 링크/코드로 수정한 뒤 저장하면 **컨테이너 재시작 없이 즉시 반영**됩니다.
+`config/affiliates.json` 파일의 `gear_items[].url`, `travel_partners[].url`, `country_picks`, `adsense_client`, `adsense_slot`을 본인 링크/코드로 수정합니다.
+
+- 서버 파일을 **그 자리에서 수정**(같은 파일에 덮어쓰기)하면 요청마다 다시 읽으므로 재시작 없이 반영됩니다.
+- 파일을 **새 파일로 교체**(`git archive`, `scp`, 저장 시 새 파일을 만드는 편집기)하면 단일 파일 볼륨 마운트가 옛 파일을 계속 가리킵니다. 이때는 `docker compose restart`가 필요합니다.
+- 확인: `docker exec hyojin-trip python -c "import hashlib;print(hashlib.sha1(open('/app/config/affiliates.json','rb').read()).hexdigest()[:12])"`의 값이 서버 파일 해시와 같아야 합니다.
 
 ## 수동 DB 동기화 (서버 내부)
 
