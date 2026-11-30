@@ -41,3 +41,7 @@ curl -X POST http://127.0.0.1:9002/api/admin/sync
 - FastAPI는 초기 HTML의 메타·JSON-LD·브리핑을 렌더링하고, Vite 번들이 설치되어 있으면 React가 기존 도구 화면을 표시합니다. 배포 이미지에는 같은 리비전의 프런트 빌드를 사용하세요. 도시 `dateModified`/`lastmod`는 문서 작성·편집일에 근거하며, 개별 정보의 원문 검수일과는 구분합니다.
 - `PUBLIC_BASE_URL`은 canonical·사이트맵·크롤러 안내의 공개 기준 주소입니다(기본 `https://tripwiki.wingcraft.co`). `ADS_TXT_CONTENT`에는 승인된 판매자 레코드만 넣으세요. 비어 있으면 `/ads.txt`는 404입니다. 이 설정은 광고 표시를 켜지 않습니다.
 - 신뢰·정책 문서는 `/about`, `/sources`, `/privacy`, `/terms`에 있습니다. `.venv/bin/pytest -v backend/tests`는 자동 수집을 시작하지 않고 문서 및 브리핑 API를 검증합니다.
+
+## 운영 체크리스트
+
+키·계정 설정, 결정 대기 항목, 정기 검수 일정, 배포 절차는 [`docs/OPERATIONS.md`](docs/OPERATIONS.md)에 있습니다.
