@@ -18,6 +18,7 @@ from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, Red
 from fastapi.staticfiles import StaticFiles
 
 from . import db, seo
+from .airports import flight_search
 from .holidays import city_holidays
 from .city_guides import CITY_GUIDES
 from .reliability import advisory_view, power_view
@@ -262,6 +263,7 @@ async def get_trip_briefing(
         }},
         **power,
         "flight_from_origin": flight,
+        "flight_search": flight_search(dest, origin),
         "holidays_state": holiday_state,
         "plug_compatible": plug_compatible,
         "weather": weather,

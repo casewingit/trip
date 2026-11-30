@@ -256,6 +256,12 @@ input[type=checkbox]{accent-color:var(--tb-brand)}
 .tb-holiday-list time {flex:none;border-radius:8px;background:var(--tb-paper);padding:3px 9px;color:var(--tb-ink);font:var(--tb-label);font-variant-numeric:tabular-nums}
 .tb-holiday-name {display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}
 .tb-holiday-original {font:var(--tb-label);color:var(--tb-muted)}
+.tb-flight-route {display:flex;align-items:center;gap:14px;margin:14px 0 6px;color:var(--tb-muted)}
+.tb-flight-route > span:not([aria-hidden]) {display:grid;min-width:0}
+.tb-flight-route strong {font:var(--tb-sub);color:var(--tb-ink);font-variant-numeric:tabular-nums}
+.tb-flight-route small {font:var(--tb-label);color:var(--tb-muted);overflow-wrap:anywhere}
+.tb-flight-track {display:inline-block;margin-top:14px}
+.tb-flight-note {margin-top:10px;font:var(--tb-label);color:var(--tb-muted)}
 #entry > section:first-of-type {margin-top:12px}
 #entry .tb-conditions {margin:16px 0 20px}
 #safety {scroll-margin-top:16px}
@@ -300,6 +306,9 @@ body:has(.tb-layout-editor[open],.tb-directory[open]) {overflow:hidden}
   .tb-module[data-module=guide] {grid-column:1/-1}
   .tb-module[data-module=living]:has(+ .tb-module[data-module=packing]),
   .tb-module[data-module=packing]:has(+ .tb-module[data-module=living]) {grid-column:1}
+  /* Flights alone after the full-width guide would leave an empty half row. */
+  .tb-module[data-module=guide] + .tb-module[data-module=flights]:last-child {grid-column:1/-1}
+  .tb-module[data-module=guide] + .tb-module[data-module=flights]:last-child .tb-data {max-width:760px}
 }
 .tb-guide-header {gap:8px 16px;margin-bottom:24px}
 .tb-guide-columns {display:grid;grid-template-columns:minmax(0,1fr);gap:28px 40px}
