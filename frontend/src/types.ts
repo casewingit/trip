@@ -162,6 +162,14 @@ export interface PublicHoliday {
   name: string;
   /** Korean display name; null when unmapped (fall back to English `name`). */
   name_ko?: string | null;
+  /** Last day when consecutive days of one holiday are merged (e.g. Spring Festival break). */
+  end_date?: string;
+}
+
+export interface HolidaySource {
+  url: string;
+  label: string;
+  verified_at: string;
 }
 
 export interface AirportTransfer {
@@ -276,6 +284,8 @@ export interface TripBriefingResponse {
   fx: FxInfo | null;
   advisory: TravelAdvisory | null;
   holidays: PublicHoliday[];
+  /** Official publication used to fill or correct the feed for this country, if any. */
+  holidays_source?: HolidaySource | null;
   city_guide: CityGuide | null;
   recommended_gear: GearItem[];
   coupang_disclosure: string;

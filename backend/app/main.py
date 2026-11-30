@@ -19,6 +19,7 @@ from fastapi.staticfiles import StaticFiles
 
 from . import db, seo
 from .airports import flight_search
+from .holiday_supplements import merged_feed, source_note
 from .holidays import city_holidays
 from .city_guides import CITY_GUIDES
 from .reliability import advisory_view, power_view
@@ -177,9 +178,12 @@ async def get_trip_briefing(
                 "us_state": "not_applicable" if code in ("US", "GU") else "available" if us and us["us_level"] else "unavailable",
                 **current_mofa(code)}
     holidays = db.get_holidays(dest["country_code"])
-    holiday_list = city_holidays(dest, holidays["holidays"]) if holidays else []
+    holiday_list = city_holidays(dest, merged_feed(code, holidays["holidays"] if holidays else []))
     holiday_state = holidays["state"] if holidays else "unavailable"
-    if holiday_state == "has_events" and not holiday_list:
+    if holiday_list:
+        # Official supplements can fill countries the feed does not support.
+        holiday_state = "has_events"
+    elif holiday_state == "has_events":
         # Country feed has entries, but none apply to this city from today on.
         holiday_state = "confirmed_empty"
     fx_row = db.get_exchange_rates("USD")
@@ -270,6 +274,7 @@ async def get_trip_briefing(
         "fx": fx_info,
         "advisory": advisory,
         "holidays": holiday_list,
+        "holidays_source": source_note(code) if holiday_list else None,
         "city_guide": CITY_GUIDES.get(dest["id"]),
         "recommended_gear": recommended_gear,
         "coupang_disclosure": affiliates.get("coupang_disclosure", ""),
