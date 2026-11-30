@@ -580,7 +580,7 @@ DESTINATIONS: list[dict[str, Any]] = [
         "tip_culture": "마사지(50~100바트), 호텔 포터(20~50바트) 소액 팁 관례",
         "tap_water": "반드시 생수 음용 (샤워기 필터 추천)",
         "payment_tip": "백화점, 호텔 카드 가능, 야시장, 길거리 음식, 팁용 현금 필수",
-        "emergency": {"police": "191 (관광경찰 1155)", "ambulance": "1669", "embassy": "+66-2-247-7537"},
+        "emergency": {"police": "191 (관광경찰 1155)", "ambulance": "1669", "embassy": "+66-2-481-6000"},
         "safety_notes": [
             "대마(Cannabis) 잎 마크가 있는 음료, 젤리, 간식 절대 섭취 금지 (국내법 처벌)",
             "이동 시 그랩(Grab) 또는 볼트(Bolt) 앱 추천",
@@ -615,7 +615,7 @@ DESTINATIONS: list[dict[str, Any]] = [
         "tip_culture": "마사지, 카페 소액 팁 관례",
         "tap_water": "반드시 생수 음용",
         "payment_tip": "현금 + GLN QR결제 매우 편리",
-        "emergency": {"police": "191 (관광경찰 1155)", "ambulance": "1669", "embassy": "+66-2-247-7537"},
+        "emergency": {"police": "191 (관광경찰 1155)", "ambulance": "1669", "embassy": "+66-2-481-6000"},
         "safety_notes": [
             "2~4월 방문 시 KF94 마스크 필수 (위 실시간 대기질 확인)",
             "대마 성분 포함 식품, 음료 섭취 주의",
@@ -868,7 +868,7 @@ DESTINATIONS: list[dict[str, Any]] = [
         "tip_culture": "자릿세(Coperto)가 청구되므로 별도 팁 불필요",
         "tap_water": "시내 나소니(식수대) 물 음용 가능",
         "payment_tip": "카드 결제 보편화, 도시세(숙박세) 및 젤라또용 소액 현금 준비",
-        "emergency": {"police": "112", "ambulance": "118 (통합 112)", "embassy": "+39-06-802461"},
+        "emergency": {"police": "112", "ambulance": "118 (통합 112)", "embassy": "+39-06-420-4021"},
         "safety_notes": [
             "테르미니역 주변 야간 이동 주의 및 가방 앞쪽 착용",
             "식당 착석 시 가방을 의자 등받이에 걸지 말고 무릎 위에 보관",
