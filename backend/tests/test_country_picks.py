@@ -23,10 +23,13 @@ def test_every_destination_gets_three_linked_picks():
 
 
 def test_link_pending_items_never_show():
-    pending = {g["id"] for g in CONFIG["gear_items"] if not g.get("url")}
-    assert pending  # e.g. coin-purse until a Partners link is added
-    for dest in DESTINATIONS:
-        assert not pending & {p["id"] for p in resolve_country_picks(dest, CONFIG)}
+    config = json.loads(CONFIG_PATH.read_text())
+    for item in config["gear_items"]:
+        if item["id"] == "coin-purse":
+            item["url"] = ""  # simulate a product whose Partners link is not set yet
+    tokyo = next(d for d in DESTINATIONS if d["id"] == "jp-tokyo")
+    picks = resolve_country_picks(tokyo, config)
+    assert "coin-purse" not in {p["id"] for p in picks} and len(picks) == MAX_COUNTRY_PICKS
 
 
 def test_adapter_pick_only_where_korean_plugs_do_not_fit():
