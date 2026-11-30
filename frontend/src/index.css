@@ -254,6 +254,8 @@ input[type=checkbox]{accent-color:var(--tb-brand)}
 .tb-holiday-list li {display:flex;align-items:baseline;gap:14px;padding:9px 0}
 .tb-holiday-list li + li {border-top:var(--tb-rule)}
 .tb-holiday-list time {flex:none;border-radius:8px;background:var(--tb-paper);padding:3px 9px;color:var(--tb-ink);font:var(--tb-label);font-variant-numeric:tabular-nums}
+.tb-holiday-name {display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}
+.tb-holiday-original {font:var(--tb-label);color:var(--tb-muted)}
 #entry > section:first-of-type {margin-top:12px}
 #entry .tb-conditions {margin:16px 0 20px}
 #safety {scroll-margin-top:16px}

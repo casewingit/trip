@@ -18,6 +18,7 @@ from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, Red
 from fastapi.staticfiles import StaticFiles
 
 from . import db, seo
+from .holidays import city_holidays
 from .city_guides import CITY_GUIDES
 from .reliability import advisory_view, power_view
 from .seed_data import DESTINATION_MAP, DESTINATIONS, ORIGIN_COUNTRIES, ORIGIN_MAP
@@ -175,6 +176,11 @@ async def get_trip_briefing(
                 "us_state": "not_applicable" if code in ("US", "GU") else "available" if us and us["us_level"] else "unavailable",
                 **current_mofa(code)}
     holidays = db.get_holidays(dest["country_code"])
+    holiday_list = city_holidays(dest, holidays["holidays"]) if holidays else []
+    holiday_state = holidays["state"] if holidays else "unavailable"
+    if holiday_state == "has_events" and not holiday_list:
+        # Country feed has entries, but none apply to this city from today on.
+        holiday_state = "confirmed_empty"
     fx_row = db.get_exchange_rates("USD")
     latest_sync = db.get_latest_sync_log()
     affiliates = load_affiliates_config()
@@ -256,12 +262,12 @@ async def get_trip_briefing(
         }},
         **power,
         "flight_from_origin": flight,
-        "holidays_state": holidays["state"] if holidays else "unavailable",
+        "holidays_state": holiday_state,
         "plug_compatible": plug_compatible,
         "weather": weather,
         "fx": fx_info,
         "advisory": advisory,
-        "holidays": holidays["holidays"] if holidays else [],
+        "holidays": holiday_list,
         "city_guide": CITY_GUIDES.get(dest["id"]),
         "recommended_gear": recommended_gear,
         "coupang_disclosure": affiliates.get("coupang_disclosure", ""),

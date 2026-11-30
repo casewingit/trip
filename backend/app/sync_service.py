@@ -263,13 +263,18 @@ async def fetch_public_holidays(
                     raw = resp.json()
                     if not isinstance(raw, list) or not all(isinstance(h, dict) and h.get("date") for h in raw):
                         raise ValueError("invalid holiday data")
+                    # Keep every upcoming entry with its scope; city filtering and
+                    # the 5-item limit happen per destination in holidays.city_holidays.
                     trimmed = [
                         {
                             "date": h.get("date"),
                             "localName": h.get("localName"),
                             "name": h.get("name"),
+                            "global": h.get("global", True),
+                            "counties": h.get("counties") or [],
+                            "types": h.get("types") or [],
                         }
-                        for h in raw[:5]
+                        for h in raw
                     ]
                     db.upsert_holidays(code, trimmed, "has_events" if trimmed else "confirmed_empty")
                     return True

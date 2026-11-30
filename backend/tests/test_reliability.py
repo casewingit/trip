@@ -1,5 +1,6 @@
 import asyncio
 import sqlite3
+from datetime import date, timedelta
 
 import httpx
 import pytest
@@ -99,7 +100,7 @@ def test_voltage_independent_from_pins_and_origin(api, origin):
     assert trip(api,'ph-cebu')['flight_from_origin']
 
 
-@pytest.mark.parametrize('status, body, state', [(200, [], 'confirmed_empty'), (200, [{'date':'2026-12-25','name':'Christmas'}], 'has_events'), (204,None,'unsupported'),(404,None,'unsupported'),(503,None,'unavailable'),(200,{},'unavailable')])
+@pytest.mark.parametrize('status, body, state', [(200, [], 'confirmed_empty'), (200, [{'date':(date.today()+timedelta(days=30)).isoformat(),'name':'Christmas'}], 'has_events'), (204,None,'unsupported'),(404,None,'unsupported'),(503,None,'unavailable'),(200,{},'unavailable')])
 def test_holiday_states(api, monkeypatch, status, body, state):
     monkeypatch.setattr(sync,'DESTINATIONS',[DESTINATION_MAP['my-kotakinabalu']])
     collect(sync.fetch_public_holidays,lambda _: httpx.Response(status,json=body), asyncio.Semaphore(1))

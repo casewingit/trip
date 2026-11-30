@@ -148,6 +148,8 @@ export interface PublicHoliday {
   date: string;
   localName: string;
   name: string;
+  /** Korean display name; null when unmapped (fall back to English `name`). */
+  name_ko?: string | null;
 }
 
 export interface AirportTransfer {
