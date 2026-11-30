@@ -470,6 +470,7 @@ DESTINATIONS: list[dict[str, Any]] = [
         "payment_tip": "그랩(Grab) 카드 연동 편리, 시장, 로컬 식당은 현금(VND) 필수",
         "emergency": {"police": "113", "ambulance": "115", "embassy": "+84-236-356-6100"},
         "safety_notes": [
+            "전자담배, 가열담배 반입 및 사용 금지 (외교부 공관 안내, 출발 전 규정 확인)",
             "지폐 0이 많아 계산 시 10만동 vs 1만동 구분 철저",
             "그랩(Grab) 공식 앱 이용 (길거리 사설 택시 바가지 주의)",
             "석회질, 녹물 대비 여행용 샤워기 필터 챙기기",
@@ -506,8 +507,9 @@ DESTINATIONS: list[dict[str, Any]] = [
         "tip_culture": "마사지, 리조트 포터 소액 팁 관례",
         "tap_water": "반드시 생수 음용 (샤워기 필터 추천)",
         "payment_tip": "시내 현금(VND) + 트래블카드 ATM 출금 활용",
-        "emergency": {"police": "113", "ambulance": "115", "embassy": "+84-28-3824-8531"},
+        "emergency": {"police": "113", "ambulance": "115", "embassy": "+84-28-3822-5757"},
         "safety_notes": [
+            "전자담배, 가열담배 반입 및 사용 금지 (외교부 공관 안내, 출발 전 규정 확인)",
             "깜란 공항 → 시내 이동 시 사전 픽업 또는 그랩 이용",
             "호핑투어, 빈원더스 방문 시 방수팩, 선크림 필수",
         ],
@@ -543,8 +545,9 @@ DESTINATIONS: list[dict[str, Any]] = [
         "tip_culture": "리조트, 마사지 소액 팁 관례",
         "tap_water": "반드시 생수 음용 (샤워기 필터 필수)",
         "payment_tip": "리조트 카드 가능, 야시장, 로컬 식당 현금 필수",
-        "emergency": {"police": "113", "ambulance": "115", "embassy": "+84-28-3824-8531"},
+        "emergency": {"police": "113", "ambulance": "115", "embassy": "+84-28-3822-5757"},
         "safety_notes": [
+            "전자담배, 가열담배 반입 및 사용 금지 (외교부 공관 안내, 출발 전 규정 확인)",
             "열대 모기, 샌드플라이 대비 기피제 지참",
             "남부, 북부 거리가 멀어 동선별 숙소 배치 추천",
         ],
@@ -722,7 +725,7 @@ DESTINATIONS: list[dict[str, Any]] = [
         "tip_culture": "일부 레스토랑 봉사료 포함, 기사, 스파 소액 팁 관례",
         "tap_water": "절대 음용 금지 (양치도 생수 권장, 발리벨리 주의)",
         "payment_tip": "트래블카드 + 고젝/그랩 카드 연동 편리, 소규모 와룽은 현금",
-        "emergency": {"police": "110", "ambulance": "118", "embassy": "+62-361-445-5057"},
+        "emergency": {"police": "110", "ambulance": "118", "embassy": "+62-361-9588-040"},
         "safety_notes": [
             "샤워기 필터 + 지사제, 유산균 상비약 강력 추천",
             "비자, 무료 통합신고, 관광세는 별도 절차이므로 각 공식 경로 확인",
@@ -1282,7 +1285,7 @@ DESTINATIONS: list[dict[str, Any]] = [
         "payment_tip": "카드 결제 보편화 (일부 컨택리스 소액 수수료 있음)",
         "emergency": {"police": "111", "ambulance": "111", "embassy": "+64-9-379-0818"},
         "safety_notes": [
-            "출발 전 NZeTA 및 온라인 입국신고서(NZTD) 작성 필수",
+            "출발 전 NZeTA 승인 필수, 입국신고서(NZTD)는 무료 온라인 작성이 기본 (종이 양식은 예외적으로 제공)",
             "하루에 사계절이 공존할 만큼 날씨 변화가 커 방풍 자켓 권장",
         ],
         "gear_tags": ["adapter", "long_flight", "sun", "esim"],

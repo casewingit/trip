@@ -7,9 +7,12 @@ def mofa_page(number):
     return f'https://www.0404.go.kr/ntnSafetyInfo/{number}/detail'
 
 
-def rule(summary, label, url, *evidence):
+RECHECK_DATE = '2026-11-30'
+
+
+def rule(summary, label, url, *evidence, verified_at=REVIEW_DATE):
     return dict(summary=summary, passport='KR', purpose='단기 관광',
-                verified_at=REVIEW_DATE, official_sources=[url, *evidence], link_label=label)
+                verified_at=verified_at, official_sources=[url, *evidence], link_label=label)
 
 
 ESTA_FEES = 'https://www.federalregister.gov/d/2026-20185'
@@ -22,9 +25,14 @@ ENTRY = {
                'All Indonesia 통합 신고', 'https://allindonesia.imigrasi.go.id/', 'https://evisa.imigrasi.go.id/', 'https://lovebali.baliprov.go.id/', mofa_page(181)),
     'TH': rule('한국 일반여권 단기 관광은 최대 90일 무비자. 입국 시 종이 신고 대신 TDAC 필수. 도착일 포함 3일 이내(금요일 도착: 수~금) 무료 제출. 입국심사 없는 환승 등은 제외되며 유료 대행 사칭에 주의하세요.',
                'TDAC 무료 신고', 'https://tdac.immigration.go.th/', mofa_page(260)),
-    'CN': rule('한국 일반여권 단기 관광은 외교부 안내상 2026-12-31까지 최대 30일 무비자. 전자 입국신고서는 중국 이민관리국에서 작성하며, 이용이 어려우면 입국장 작성 방법을 확인하세요.',
+    'CN': rule('한국 일반여권 단기 관광은 외교부 안내상 2026-12-31까지 최대 30일 무비자. 2027년 이후 연장 여부는 검수일 현재 발표되지 않았으므로 내년 입국이면 출발 전 주한중국대사관 공지를 확인하세요. 전자 입국신고서는 중국 이민관리국에서 작성하며, 이용이 어려우면 입국장 작성 방법을 확인하세요.',
                '중국 이민관리국 입국신고', 'https://s.nia.gov.cn/ArrivalCardFillingPC/', mofa_page(189),
-               'https://www.singaporeair.com/en_UK/sg/travel-info/baggage/baggage-restrictions/'),
+               'https://www.singaporeair.com/en_UK/sg/travel-info/baggage/baggage-restrictions/',
+               verified_at=RECHECK_DATE),
+    'VN': rule('한국 일반여권 단기 관광은 최대 45일 무비자(여권 잔여 유효기간 6개월 이상). 입국 전 도착 72시간 이내 베트남 이민국 공식 포털에서 사전입국신고(PAI)를 무료로 제출하세요. 다낭공항은 2026-10-20부터 외국인 전원 의무이며, 다른 국제공항도 출발 전 적용 여부를 확인하세요. 미신고 시 현장 신고는 가능하지만 입국심사가 지연될 수 있고, 유사 사이트에 개인정보를 입력하지 마세요.',
+               '베트남 사전입국신고(PAI)', 'https://prearrival.immigration.gov.vn/',
+               'https://overseas.mofa.go.kr/vn-danang-ko/brd/m_22965/view.do?seq=328', 'https://evisa.gov.vn/',
+               verified_at=RECHECK_DATE),
     'US': rule('비자면제프로그램 요건을 충족하는 전자여권 여행자는 ESTA 사전 승인 후 최대 90일. 2026-10-16부터 승인 USD 40.62(거절 시 처리비 USD 10.62). 방문비자로 여행하면 별도 ESTA 불필요.',
                'CBP ESTA 신청', 'https://esta.cbp.dhs.gov/', ESTA_FEES),
     'GU': rule('괌과 북마리아나에만 관광하는 적격자는 최대 45일 G-CNMI ETA(무료) 또는 유효한 ESTA로 입국. 유효한 방문비자 또는 ESTA 보유자는 G-CNMI ETA 중복 신청 불필요. 미국 본토 여행에는 괌 전용 허가를 사용할 수 없습니다.',
@@ -41,6 +49,7 @@ ENTRY = {
 }
 
 SAFETY_REVIEWS = {
-    'AE': dict(summary='검수 당시 UAE 전 지역 3단계(출국권고). 출발 전 현행 경보를 다시 확인하세요.', verified_at=REVIEW_DATE, official_sources=[mofa_page(135)]),
+    'AE': dict(summary='검수 당시 UAE 전 지역 3단계(출국권고). 주두바이총영사관도 단기체류자에게 긴급한 용무가 아니면 출국을 권고하고 있습니다. 출발 전 현행 경보를 다시 확인하세요.', verified_at=RECHECK_DATE,
+               official_sources=[mofa_page(135), 'https://overseas.mofa.go.kr/ae-dubai-ko/index.do']),
     'MY': dict(summary='사바 동부 도서 및 동부 해안 일부는 3단계(출국권고). 코타키나발루 시내 전체에 적용되는 단계가 아닙니다. 이동 지역의 지도 경계를 확인하세요.', verified_at=REVIEW_DATE, official_sources=[mofa_page(56)]),
 }
