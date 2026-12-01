@@ -444,3 +444,4 @@ body:has(.tb-layout-editor[open],.tb-directory[open]) {overflow:hidden}
   .tb-module-grid[data-default-order] > :is([data-module=clock],[data-module=currency],[data-module=living],[data-module=packing],[data-module=guide],[data-module=flights]) {align-self:start}
 }
 @media (max-width:367px) {.tb-ad {display:none}}
+.tb-footer-disclosure {margin-top:8px;max-width:560px;font-size:13px;line-height:1.55}
