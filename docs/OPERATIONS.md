@@ -2,7 +2,7 @@
 
 `tripwiki.wingcraft.co` 운영에 필요하지만 **코드로 끝낼 수 없는 일**(키·계정 발급, 사업 결정, 외부 발표 대기)을 한곳에 모았습니다. GitHub 이슈 #1, #2, #5, #6, #8을 닫으면서 남은 항목을 이 문서로 옮겼습니다. 항목을 처리하면 체크하고, 코드 변경이 필요하면 PR로 진행합니다.
 
-최종 갱신: 2026-12-01 (Travelpayouts Drive·브랜드 카드·항공권 시세 활성화 반영)
+최종 갱신: 2026-12-01 (12월 월간 데이터 점검: 중국 무비자 2028-12-31 연장 반영)
 
 ## 1. 사용자 조치가 필요한 설정
 
@@ -48,7 +48,7 @@ docker exec hyojin-trip python -c "import urllib.request as u; print(u.urlopen(u
 
 | 데이터 | 주기 | 다음 할 일 |
 | --- | --- | --- |
-| 입국 규정 `backend/app/entry_rules.py` | 분기 1회 + 시행일 임박 항목 수시 | 중국 무비자(2026-12-31 만료)는 12월 예약 작업 `trip-china-visa-free-check`이 월·목 확인 |
+| 입국 규정 `backend/app/entry_rules.py` | 분기 1회 + 시행일 임박 항목 수시 | 중국 30일 무비자 2028-12-31 연장 반영 완료(2026-12-01, 12월 예약 작업 `trip-china-visa-free-check` 종료 가능). EU ETIAS 시행 공지 및 각국 수수료 분기 점검 |
 | 공관 연락처 `seed_data.py` | 분기 1회 | `backend/tests/test_fact_check.py`의 값을 각 공관 페이지와 대조 |
 | 공휴일 보강 `backend/app/holiday_supplements.py` | 각국 다음 해 발표 시 | 2028년분: 태국 BOT(8월경), 대만 DGPA(5~9월), 인도네시아 SKB(9월경), 필리핀 포고(9월경), 베트남 내무부(10월경), 중국 국무원(11월경) |
 | 말레이시아 공휴일 | 1회 | 공식 PDF `https://www.kabinet.gov.my/storage/2026/08/HKA_2027.pdf`(연방 + 사바)를 읽어 `MY` 보강 추가. 이번 검수 때는 서버가 접속을 거부함 |

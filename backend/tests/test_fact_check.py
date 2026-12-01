@@ -59,9 +59,14 @@ def test_vietnam_pre_arrival_declaration_and_vape_ban(dest_id):
     assert any("전자담배" in note for note in d["safety_notes"])
 
 
-def test_china_visa_free_extension_marked_unannounced():
-    summary = DESTINATION_MAP["cn-shanghai"]["visa_summary"]
-    assert "2026-12-31" in summary and "발표되지 않았" in summary
+def test_china_visa_free_extended_to_2028():
+    d = DESTINATION_MAP["cn-shanghai"]
+    summary = d["visa_summary"]
+    assert "2028-12-31" in summary and "30일" in summary
+    assert d["entry_requirements"]["verified_at"] == "2026-12-01"
+    sources = d["entry_requirements"]["official_sources"]
+    assert "https://www.mfa.gov.cn/wjbzwfwpt/kzx/tzgg/202612/t20261201_12070696.html" in sources
+    assert "https://kr.china-embassy.gov.cn/yhjl/202612/t20261201_12070827.htm" in sources
 
 
 def test_nz_declaration_not_overstated():
