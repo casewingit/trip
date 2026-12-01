@@ -742,5 +742,44 @@
         "why": "목베개와 안대로 기내 컨디션을 지키세요."
       }
     ]
-  }
+  },
+  "travel_brands_disclosure": "아래 링크는 Travelpayouts 제휴 링크로, 예약이나 구매가 이루어지면 일정액의 수수료를 제공받을 수 있습니다.",
+  "travel_brands": [
+    {
+      "id": "klook",
+      "brand": "Klook",
+      "badge": "투어·입장권",
+      "title": "{city} 투어, 입장권, 교통패스",
+      "description": "Klook에서 {city} 액티비티와 교통패스를 찾아보세요.",
+      "cta": "Klook에서 찾기",
+      "url": "https://klook.tpx.lv/hOlFPQeR"
+    },
+    {
+      "id": "airalo",
+      "brand": "Airalo",
+      "badge": "eSIM",
+      "title": "{country} 데이터 eSIM",
+      "description": "Airalo에서 {country} 요금제를 골라 출국 전에 설치해 두세요.",
+      "cta": "Airalo에서 보기",
+      "url": "https://airalo.tpx.lv/LG2eYg6w"
+    },
+    {
+      "id": "kiwitaxi",
+      "brand": "Kiwitaxi",
+      "badge": "공항 픽업",
+      "title": "{airport} 공항 픽업",
+      "description": "Kiwitaxi에서 도착 시간에 맞춘 공항과 숙소 사이 픽업을 미리 예약하세요.",
+      "cta": "Kiwitaxi에서 예약",
+      "url": "https://kiwitaxi.tpx.lv/PKiJIaOi"
+    },
+    {
+      "id": "aviasales",
+      "brand": "Aviasales",
+      "badge": "항공권",
+      "title": "{city} 항공권 최저가 비교",
+      "description": "Aviasales에서 여러 항공사와 여행사 운임을 한 번에 비교하세요.",
+      "cta": "Aviasales에서 비교",
+      "url": "https://aviasales.tpx.lv/siuoEosX"
+    }
+  ]
 }

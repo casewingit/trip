@@ -445,3 +445,7 @@ body:has(.tb-layout-editor[open],.tb-directory[open]) {overflow:hidden}
 }
 @media (max-width:367px) {.tb-ad {display:none}}
 .tb-footer-disclosure {margin-top:8px;max-width:560px;font-size:13px;line-height:1.55}
+/* Travelpayouts brand booking cards: 4 across on wide screens, distinct tint from the Coupang strip. */
+.tb-brands-strip {background:#EEF6FF}
+@media(min-width:1024px){.tb-brands-grid {grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:768px) and (max-width:1023px){.tb-brands-grid {grid-template-columns:repeat(2,minmax(0,1fr))}}
