@@ -298,16 +298,9 @@ export default function App() {
               disclosure={currentBriefing.coupang_disclosure}
             />
           )}
-          {!editing && index === 3 && visible.length > 4 && (
-            <CoupangBottomBanner
-              banner={bootstrap.ads.coupang_banner}
-              disclosure={currentBriefing.coupang_disclosure}
-              title="여행 준비물 인기 상품"
-              className="tb-coupang-mid"
-            />
-          )}
-          {/* AdSense slots every two modules; render nothing until a client and slot are configured. */}
+          {/* AdSense slots every two modules (never stacked directly above the partners strip); render nothing until configured. */}
           {!editing && visible.length > index + 1 && index % 2 === 1 && index >= 3 &&
+            !(firstEditorialIdx === index + 1 && currentBriefing.travel_partners.length > 0) &&
             <ReservedAd client={bootstrap.ads.adsense_client} slot={bootstrap.ads.adsense_slot} />}
         </Fragment>)}
         {!editing && firstEditorialIdx === -1 && currentBriefing.travel_partners.length > 0 && (
@@ -325,7 +318,7 @@ export default function App() {
         )}
         <aside className="tb-sources-note" aria-label="브리핑 이용 안내">
           {hiddenCount > 0 && <p className="tb-label">숨긴 모듈 {hiddenCount}개 <button type="button" className="tb-link" aria-haspopup="dialog" onClick={() => setEditing(true)}>화면 구성에서 다시 켜기</button></p>}
-          <p className="tb-label">날씨(<a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" className="tb-link">Open-Meteo</a>), 환율(<a href="https://www.exchangerate-api.com/" target="_blank" rel="noopener noreferrer" className="tb-link">ExchangeRate-API</a>, 결제 및 환전 수수료 제외), 현지 물가와 운임은 참고 자료입니다. {cityRevision ? `문서 기준 ${cityRevision}, ` : ""}<a href="/sources" onClick={onNavigate} className="tb-link">데이터 출처와 갱신 기준</a></p>
+          <p className="tb-label">날씨(<a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" className="tb-link">Open-Meteo</a>), 환율(<a href="https://www.exchangerate-api.com/" target="_blank" rel="noopener noreferrer" className="tb-link">ExchangeRate-API</a>, 결제 및 환전 수수료 제외), 현지 물가와 항공권 운임은 참고 자료이며 항공권은 직접 판매하지 않습니다. {cityRevision ? `문서 기준 ${cityRevision}, ` : ""}<a href="/sources" onClick={onNavigate} className="tb-link">데이터 출처와 갱신 기준</a></p>
         </aside>
       </>}
       {editing && <LayoutEditorModal layout={layout} onClose={() => setEditing(false)} onSave={next => {

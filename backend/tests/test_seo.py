@@ -244,3 +244,20 @@ def test_serves_only_approved_favicon_asset(api, tmp_path, monkeypatch):
     response = api.get("/favicon.svg")
     assert response.headers["content-type"] == "image/svg+xml" and response.content == icon
     assert 'href="/favicon.svg"' in api.get("/").text
+
+
+def test_city_ssr_includes_holidays_and_flight_route(api):
+    doc, html = get_document(api, "/city/tw-taipei")
+    assert "다가오는 현지 공휴일" in html
+    assert "항공권 가격 추적" in html
+    assert "SEL" in html and "TPE" in html
+    assert any(href.startswith("https://www.google.com/travel/flights?") for href in doc.hrefs)
+
+    _, seoul_html = get_document(api, "/city/kr-seoul")
+    assert "항공권 가격 추적" not in seoul_html
+
+
+def test_public_documents_have_no_middle_dots(api):
+    for path in ("/", *POLICIES, "/city/jp-tokyo", "/city/tw-taipei", "/city/ae-dubai"):
+        _, html = get_document(api, path)
+        assert "\u00b7" not in html, path

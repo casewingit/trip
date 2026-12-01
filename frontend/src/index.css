@@ -130,7 +130,6 @@ input[type=checkbox]{accent-color:var(--tb-brand)}
 .tb-coupang-banner {margin-top:36px;border-radius:var(--tb-card);background:var(--tb-wash);padding:20px 24px}
 .tb-coupang-frame {overflow:hidden;border-radius:14px;background:var(--tb-paper)}
 .tb-coupang-frame iframe {display:block;width:100%;height:100%;border:0}
-.tb-coupang-mid {grid-column:1/-1;margin-top:0}
 /* Country must-haves: destination hook leads, product second, rank badge for scanability. */
 .tb-country-picks {grid-column:1/-1;border-radius:22px;background:linear-gradient(135deg,#F6F3FF 0%,#EEF6FF 100%);padding:24px 28px 26px}
 .tb-country-picks-title {display:inline-flex;align-items:center;gap:8px}
@@ -266,9 +265,9 @@ input[type=checkbox]{accent-color:var(--tb-brand)}
 .tb-fx-preset:hover {background:#F8FAFC;border-color:rgba(0,27,55,.28);color:var(--tb-ink)}
 .tb-fx-preset[aria-pressed=true] {background:#F3EEFF;border-color:rgba(124,58,237,.4);color:var(--tb-brand)}
 .tb-holiday-list {margin-top:14px}
-.tb-holiday-list li {display:flex;align-items:baseline;gap:14px;padding:9px 0}
+.tb-holiday-list li {display:flex;align-items:center;gap:14px;padding:9px 0}
 .tb-holiday-list li + li {border-top:var(--tb-rule)}
-.tb-holiday-list time {flex:none;border-radius:8px;background:var(--tb-paper);padding:3px 9px;color:var(--tb-ink);font:var(--tb-label);font-variant-numeric:tabular-nums}
+.tb-holiday-list time {flex:none;width:107px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;border-radius:8px;background:var(--tb-paper);padding:4px 8px;color:var(--tb-ink);font:var(--tb-label);line-height:1.35;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tb-holiday-name {display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}
 .tb-holiday-original {font:var(--tb-label);color:var(--tb-muted)}
 .tb-holiday-source {margin-top:12px;font:var(--tb-label);color:var(--tb-muted)}
@@ -317,7 +316,8 @@ body:has(.tb-layout-editor[open],.tb-directory[open]) {overflow:hidden}
 .tb-editor-actions .tb-link {font:var(--tb-label);min-height:42px}
 @media(max-width:1199px){.tb-module,.tb-times{padding:28px 28px}.tb-module-clock{padding:0}}
 /* Option B: Reading, checklist & practical guide modules sit on pure white paper under a crisp 2px Toss section rule. */
-.tb-module:is([data-module=living],[data-module=packing],[data-module=guide]) {background:var(--tb-paper);border-radius:0;border-top:2px solid var(--tb-ink);padding:28px 4px 12px}
+.tb-module:is([data-module=living],[data-module=packing],[data-module=guide]),
+.tb-module[data-module=guide] + .tb-module[data-module=flights] {background:var(--tb-paper);border-radius:0;border-top:2px solid var(--tb-ink);padding:28px 4px 12px}
 .tb-module:is([data-module=living],[data-module=packing],[data-module=guide]) :is(.tb-decision,.tb-commerce) {background:var(--tb-wash)}
 @media(min-width:1024px){
   .tb-module[data-module=guide] {grid-column:1/-1}
@@ -377,7 +377,8 @@ body:has(.tb-layout-editor[open],.tb-directory[open]) {overflow:hidden}
   .tb-cover-origin .tb-field {flex:1;min-width:0}
   .tb-cover-description {font-size:15px;line-height:1.55;gap:6px 14px}.tb-cover-description a {font-size:14px}
   .tb-module-grid {gap:16px}.tb-module,.tb-times {padding:22px 20px}.tb-module-clock {padding:0}
-  .tb-module:is([data-module=living],[data-module=packing],[data-module=guide]) {padding:24px 0 8px}
+  .tb-module:is([data-module=living],[data-module=packing],[data-module=guide]),
+  .tb-module[data-module=guide] + .tb-module[data-module=flights] {padding:24px 0 8px}
   .tb-partners-strip {padding:18px 16px 20px}
   .tb-coupang-banner {padding:16px 16px 18px}
   .tb-country-picks {padding:18px 16px 20px}
@@ -397,6 +398,6 @@ body:has(.tb-layout-editor[open],.tb-directory[open]) {overflow:hidden}
 
 @media (min-width:1024px) {
   .tb-module-grid[data-default-order] {align-items:stretch}
-  .tb-module-grid[data-default-order] > :is([data-module=clock],[data-module=currency],[data-module=living],[data-module=packing],[data-module=guide]) {align-self:start}
+  .tb-module-grid[data-default-order] > :is([data-module=clock],[data-module=currency],[data-module=living],[data-module=packing],[data-module=guide],[data-module=flights]) {align-self:start}
 }
 @media (max-width:367px) {.tb-ad {display:none}}

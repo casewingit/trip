@@ -26,7 +26,6 @@ export function FlightPriceTracker({ trip }: { trip: TripBriefingResponse }) {
       >
         Google 항공편에서 가격 추적하기 ↗
       </a>
-      <p className="tb-flight-note">트립위키는 항공권 가격을 직접 수집하거나 판매하지 않습니다. 실제 운임은 날짜, 항공사, 수하물 조건에 따라 달라집니다.</p>
     </> : <p>출발지와 여행지가 같은 도시라 항공권 조회가 필요하지 않습니다.</p>}
   </section>;
 }

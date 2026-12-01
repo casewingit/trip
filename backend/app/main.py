@@ -390,7 +390,15 @@ def city_document(dest_id: str, request: Request) -> Response:
         query = f"?{request.url.query}" if request.url.query else ""
         return RedirectResponse(canonical_path + query, status_code=301)
     origin = ORIGIN_MAP.get(request.query_params.get("from"), ORIGIN_MAP["KR"])
-    body = seo.city_body(dest, current_mofa(dest["country_code"]), origin)
+    holidays_row = db.get_holidays(dest["country_code"])
+    holiday_list = city_holidays(dest, merged_feed(dest["country_code"], holidays_row["holidays"] if holidays_row else []))
+    body = seo.city_body(
+        dest,
+        current_mofa(dest["country_code"]),
+        origin,
+        holidays=holiday_list,
+        flight=flight_search(dest, origin),
+    )
     return HTMLResponse(seo.render_html(STATIC_DIR, seo.city_meta(dest), body))
 
 
