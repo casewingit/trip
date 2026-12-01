@@ -277,6 +277,7 @@ export default function App() {
             <div className="tb-module-jumps" role="group" aria-label="자주 찾는 도구">
               {visible.includes("currency") && <a href="#module-currency">환율 계산 ↓</a>}
               {visible.includes("holidays") && <a href="#module-holidays">공휴일 ↓</a>}
+              {visible.includes("flights") && currentBriefing.flight_search && <a href="#module-flights">항공권 가격 ↓</a>}
             </div>
           </div>
         </div>

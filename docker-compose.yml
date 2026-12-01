@@ -30,6 +30,9 @@ services:
       - MOFA_API_KEY=${MOFA_API_KEY:-}
       # 선택 사항: Open-Meteo 상업 플랜 키. 광고, 제휴 수익화 전에 설정 (비어 있으면 무료 엔드포인트)
       - OPEN_METEO_API_KEY=${OPEN_METEO_API_KEY:-}
+      # 선택 사항: Travelpayouts (Aviasales) Data API v3 토큰 및 제휴 마커 (비어 있으면 시세 미표시, Google 항공편 링크만 노출)
+      - TRAVELPAYOUTS_API_TOKEN=${TRAVELPAYOUTS_API_TOKEN:-}
+      - TRAVELPAYOUTS_MARKER=${TRAVELPAYOUTS_MARKER:-}
       # 선택 사항: 수동 동기화 API 토큰 (미설정 시 서버 내부 localhost에서만 허용)
       # - ADMIN_SYNC_TOKEN=
 

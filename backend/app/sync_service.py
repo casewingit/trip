@@ -9,10 +9,13 @@ import re
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from typing import Any
+from zoneinfo import ZoneInfo
 
 import httpx
 
 from . import db
+from .airports import DEST_AIRPORTS, ORIGIN_AIRPORTS
+from .flight_prices import TRAVELPAYOUTS_ENDPOINT, summarize_travelpayouts_offers
 from .seed_data import DESTINATIONS
 
 logger = logging.getLogger("trip.sync")
@@ -291,6 +294,65 @@ async def fetch_public_holidays(
     return ok_count
 
 
+async def fetch_flight_prices(
+    client: httpx.AsyncClient, sem: asyncio.Semaphore
+) -> int:
+    """Fetch cached round-trip flight price snapshots from Travelpayouts Data API v3."""
+    token = os.environ.get("TRAVELPAYOUTS_API_TOKEN", "").strip()
+    if not token:
+        return 0
+
+    origin_code = ORIGIN_AIRPORTS["KR"]["code"]
+    currency = "KRW"
+    observed_date = datetime.now(ZoneInfo("Asia/Seoul")).date().isoformat()
+    dest_codes = sorted(
+        {
+            info["code"]
+            for info in DEST_AIRPORTS.values()
+            if info["code"] != origin_code
+        }
+    )
+
+    async def _one(dest_code: str) -> bool:
+        async with sem:
+            try:
+                resp = await client.get(
+                    TRAVELPAYOUTS_ENDPOINT,
+                    params={
+                        "origin": origin_code,
+                        "destination": dest_code,
+                        "currency": currency.lower(),
+                        "one_way": "false",
+                        "sorting": "price",
+                        "limit": 30,
+                        "unique": "false",
+                    },
+                    headers={"X-Access-Token": token},
+                )
+                if resp.status_code != 200:
+                    logger.warning(
+                        "Flight price fetch returned HTTP %s for %s->%s",
+                        resp.status_code,
+                        origin_code,
+                        dest_code,
+                    )
+                    return False
+                summary = summarize_travelpayouts_offers(resp.json())
+                if not summary:
+                    return False
+                db.upsert_flight_price_snapshot(
+                    origin_code, dest_code, currency, observed_date, summary
+                )
+                return True
+            except (httpx.HTTPError, ValueError, TypeError, KeyError):
+                # Never log request/exception details that could carry headers.
+                logger.warning("Flight price fetch failed for %s->%s", origin_code, dest_code)
+                return False
+
+    results = await asyncio.gather(*(_one(code) for code in dest_codes))
+    return sum(1 for ok in results if ok)
+
+
 async def sync_all_data(trigger_type: str = "scheduled") -> dict[str, Any]:
     """Run full daily morning collection into SQLite DB."""
     if _sync_lock.locked():
@@ -322,6 +384,7 @@ async def sync_all_data(trigger_type: str = "scheduled") -> dict[str, Any]:
             advisories_ok = await fetch_us_travel_advisories(client)
             await fetch_mofa_advisories(client)
             holidays_ok = await fetch_public_holidays(client, sem)
+            flights_ok = await fetch_flight_prices(client, sem)
 
         status = "success" if (weather_ok > 0 and fx_ok) else "partial"
         db.finish_sync_log(
@@ -334,13 +397,14 @@ async def sync_all_data(trigger_type: str = "scheduled") -> dict[str, Any]:
             error_summary=", ".join(errors) if errors else None,
         )
         logger.info(
-            "Sync complete: status=%s weather=%d/%d fx=%s advisories=%d holidays=%d",
+            "Sync complete: status=%s weather=%d/%d fx=%s advisories=%d holidays=%d flights=%d",
             status,
             weather_ok,
             len(DESTINATIONS),
             fx_ok,
             advisories_ok,
             holidays_ok,
+            flights_ok,
         )
         return {
             "status": status,
@@ -349,6 +413,7 @@ async def sync_all_data(trigger_type: str = "scheduled") -> dict[str, Any]:
             "fx_ok": fx_ok,
             "advisories_ok": advisories_ok,
             "holidays_ok": holidays_ok,
+            "flights_ok": flights_ok,
         }
 
 

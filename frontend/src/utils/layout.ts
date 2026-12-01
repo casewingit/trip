@@ -8,7 +8,7 @@ export const MODULES = {
   living: "전압, 플러그와 생활",
   packing: "출국 체크리스트",
   guide: "공항 이동과 체감 물가",
-  flights: "항공권 가격 추적",
+  flights: "항공권 가격",
 } as const;
 
 export type ModuleId = keyof typeof MODULES;

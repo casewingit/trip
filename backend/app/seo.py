@@ -216,11 +216,22 @@ def city_body(
         f_hours = dest.get("flight_hours_from_kr") if origin.get("code") == "KR" else None
         f_time = f'<p>한국 출발 기준 예상 비행 시간: {escape(f_hours)}</p>' if f_hours else ""
         f_note = f'<p>{escape(f_dest["note"])}</p>' if f_dest.get("note") else ""
+        f_price_html = ""
+        f_price = flight.get("price") or {}
+        if f_price.get("state") == "available" and f_price.get("today_price"):
+            unit = "원" if f_price.get("currency") == "KRW" else f' {f_price.get("currency", "")}'
+            today_str = f'{int(f_price["today_price"]):,}{unit}'
+            typical_str = f'{int(f_price["typical_price"]):,}{unit}'
+            f_price_html = (
+                f'<p>오늘 기준 왕복 참고 최저가 약 {escape(today_str)} '
+                f'({escape(str(f_price.get("status_label", "")))}, '
+                f'{escape(str(f_price.get("baseline_label", "평균 시세")))} 약 {escape(typical_str)})</p>'
+            )
         flight_html = (
-            f'<section><h2>항공권 가격 추적</h2>'
+            f'<section><h2>항공권 가격</h2>'
             f'<p>{escape(f_orig["code"])} ({escape(f_orig["label"])}) → {escape(f_dest["code"])} ({escape(f_dest["label"])})</p>'
-            f'{f_time}{f_note}'
-            f'<p>{link("Google 항공편에서 가격 추적하기", flight["google_flights_url"])}</p></section>'
+            f'{f_price_html}{f_time}{f_note}'
+            f'<p>{link("Google 항공편에서 날짜별 추적하기", flight["google_flights_url"])}</p></section>'
         )
     return document_body(f'''
         <nav aria-label="현재 위치">{link("도시 목록", "/")} / <span aria-current="page">{city}</span></nav>

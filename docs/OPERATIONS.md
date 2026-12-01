@@ -10,6 +10,7 @@
 | --- | --- | --- | --- |
 | 외교부 여행경보 API | `MOFA_API_KEY` 미설정. 34개 도시 경보 `not_configured`. UAE는 검수일 기준 3단계 배너로 임시 대응 중 | 공공데이터포털에서 외교부 여행경보 API 키 발급 → 아래 [키 적용 절차](#키-적용-절차) | #2 |
 | Open-Meteo 상업 플랜 | 무료(비상업) 엔드포인트 사용 중 | 광고·제휴 수익이 생기기 **전에** 상업 플랜 키를 받아 `OPEN_METEO_API_KEY` 설정 | #1, #6 |
+| Travelpayouts 항공권 시세 API | `TRAVELPAYOUTS_API_TOKEN` 미설정 (`not_configured`). 코드와 게이지 UI는 구현 완료, 키 설정 전에는 Google 항공편 링크만 표시 | Travelpayouts 가입 후 API 토큰(`TRAVELPAYOUTS_API_TOKEN`)과 제휴 마커(`TRAVELPAYOUTS_MARKER`)를 `.env`에 추가 → 컨테이너 재시작 및 수동 동기화 | #5, #6 |
 | AdSense | `adsense_client`·`adsense_slot` 비어 있음. 모듈 2개마다 슬롯 자리만 있고 아무것도 렌더링하지 않음 | 승인 후 `config/affiliates.json`에 입력. 유럽권 방문자가 있으면 Google 인증 동의 관리(CMP) 설정. 개인정보처리방침의 "광고 활성화 전 동의 절차" 문구와 맞출 것 | #6 |
 | ads.txt | `tripwiki.wingcraft.co/ads.txt`, `wingcraft.co/ads.txt` 모두 404 | AdSense 승인 후 **루트 도메인** `wingcraft.co/ads.txt`에 판매자 레코드 게시. 이 서비스의 `ADS_TXT_CONTENT`도 같은 값으로 설정 | #1, #6 |
 | 방문 분석 | `trackEvent()`는 있지만 운영에 수집 도구가 없어 기록되지 않음 | 도구 선택(이벤트 측정이 필요하면 GA4 또는 Plausible) → 개인정보처리방침 갱신 → 스크립트 연결 PR | #1, #6 |
