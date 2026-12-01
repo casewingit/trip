@@ -2,7 +2,7 @@
 
 `tripwiki.wingcraft.co` 운영에 필요하지만 **코드로 끝낼 수 없는 일**(키·계정 발급, 사업 결정, 외부 발표 대기)을 한곳에 모았습니다. GitHub 이슈 #1, #2, #5, #6, #8을 닫으면서 남은 항목을 이 문서로 옮겼습니다. 항목을 처리하면 체크하고, 코드 변경이 필요하면 PR로 진행합니다.
 
-최종 갱신: 2026-11-30 (쿠팡 링크 연결, config 교체 시 재시작 안내 반영)
+최종 갱신: 2026-12-01 (Travelpayouts Drive·브랜드 카드·항공권 시세 활성화 반영)
 
 ## 1. 사용자 조치가 필요한 설정
 
@@ -10,7 +10,8 @@
 | --- | --- | --- | --- |
 | 외교부 여행경보 API | `MOFA_API_KEY` 미설정. 34개 도시 경보 `not_configured`. UAE는 검수일 기준 3단계 배너로 임시 대응 중 | 공공데이터포털에서 외교부 여행경보 API 키 발급 → 아래 [키 적용 절차](#키-적용-절차) | #2 |
 | Open-Meteo 상업 플랜 | 무료(비상업) 엔드포인트 사용 중 | 광고·제휴 수익이 생기기 **전에** 상업 플랜 키를 받아 `OPEN_METEO_API_KEY` 설정 | #1, #6 |
-| Travelpayouts 항공권 시세 API | `TRAVELPAYOUTS_API_TOKEN` 미설정 (`not_configured`). 코드와 게이지 UI는 구현 완료, 키 설정 전에는 Google 항공편 링크만 표시 | Travelpayouts 가입 후 API 토큰(`TRAVELPAYOUTS_API_TOKEN`)과 제휴 마커(`TRAVELPAYOUTS_MARKER`)를 `.env`에 추가 → 컨테이너 재시작 및 수동 동기화 | #5, #6 |
+| Travelpayouts 항공권 시세 API | 2026-12-01 운영 적용 완료 (`TRAVELPAYOUTS_API_TOKEN`, `TRAVELPAYOUTS_MARKER=815074`). 33개 노선 중 32개 수집 (`SEL→ZRH` 인터라켄은 현재 캐시된 왕복 시세 없음) | 매일 06:30 KST 자동 동기화로 히스토리 누적 및 미수집 노선 자동 보충. 7일 누적 시 최근 7일 기준 평균 시세로 자동 전환 | #5, #6 |
+| Travelpayouts Drive & 브랜드 카드 | 2026-12-01 적용 완료 (PR #23 Drive, PR #24 Klook·Airalo·Kiwitaxi·Aviasales). Booking.com·Trip.com·GetYourGuide·DiscoverCars·Agoda 승인 대기 중 | 승인되면 `config/affiliates.json`의 `travel_brands`에 숙소·렌터카 카드 추가 | #6 |
 | AdSense | `adsense_client`·`adsense_slot` 비어 있음. 모듈 2개마다 슬롯 자리만 있고 아무것도 렌더링하지 않음 | 승인 후 `config/affiliates.json`에 입력. 유럽권 방문자가 있으면 Google 인증 동의 관리(CMP) 설정. 개인정보처리방침의 "광고 활성화 전 동의 절차" 문구와 맞출 것 | #6 |
 | ads.txt | `tripwiki.wingcraft.co/ads.txt`, `wingcraft.co/ads.txt` 모두 404 | AdSense 승인 후 **루트 도메인** `wingcraft.co/ads.txt`에 판매자 레코드 게시. 이 서비스의 `ADS_TXT_CONTENT`도 같은 값으로 설정 | #1, #6 |
 | 방문 분석 | `trackEvent()`는 있지만 운영에 수집 도구가 없어 기록되지 않음 | 도구 선택(이벤트 측정이 필요하면 GA4 또는 Plausible) → 개인정보처리방침 갱신 → 스크립트 연결 PR | #1, #6 |
@@ -40,7 +41,7 @@ docker exec hyojin-trip python -c "import urllib.request as u; print(u.urlopen(u
 - [ ] 90일 실측 시작 여부와 시작일(측정 기준일은 리브랜딩 배포일 2026-11-28 이후). 1번의 방문 분석·검색 등록이 선행돼야 함
 - [ ] 여행 전용 고단가 제휴(트립닷컴, 클룩, eSIM 등) 도입 여부. 도입하면 `travel_partners`·`country_picks`에 연결
 - [ ] 도메인 구조: 서브도메인 유지 vs `wingcraft.co/trip` 서브폴더 이전. 색인이 쌓이기 전에 결정하는 편이 비용이 적음
-- [ ] 항공권 참고 가격(5-B) 데이터 소스. 공식 API의 상업 이용 약관을 확인한 뒤에만 진행. 스크래핑·자동 대량 조회는 하지 않음
+- [x] 항공권 참고 가격(5-B) 데이터 소스: Travelpayouts (Aviasales) Data API v3 공식 제휴 API 적용 완료 (2026-12-01, PR #20 + 운영 활성화)
 - [ ] 2호 프로젝트 후보 우선순위
 
 ## 3. 정기 검수

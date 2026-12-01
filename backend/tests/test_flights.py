@@ -177,3 +177,13 @@ def test_api_and_ssr_expose_stored_flight_price_snapshot(api, monkeypatch):
 
     ssr_html = api.get("/city/jp-tokyo").text
     assert "294,000원" in ssr_html and "평균보다 14% 저렴" in ssr_html
+
+
+def test_api_exposes_unavailable_when_configured_without_cached_route(api, monkeypatch):
+    monkeypatch.setenv("TRAVELPAYOUTS_API_TOKEN", "dummy-token")
+    monkeypatch.setenv("TRAVELPAYOUTS_MARKER", "54321")
+    r = api.get("/api/trip", params={"to": "ch-interlaken", "from": "KR"}).json()
+    price = r["flight_search"]["price"]
+    assert price["state"] == "unavailable"
+    assert price["currency"] == "KRW"
+    assert "today_price" not in price
