@@ -344,7 +344,8 @@ export default function App() {
       }} />}
     </main>}
     <footer className="tb-footer"><div className={policyPath ? "document-shell tb-footer-grid" : "tb-wrap tb-footer-grid"}>
-      <div><BrandMark onNavigate={onNavigate} /><p className="tb-label">{BRAND_TAGLINE} ({BRAND_DOMAIN})</p></div>
+      <div><BrandMark onNavigate={onNavigate} /><p className="tb-label">{BRAND_TAGLINE} ({BRAND_DOMAIN})</p>
+        <p className="tb-label tb-footer-disclosure" data-disclosure>이 사이트의 일부 링크는 쿠팡 파트너스, Travelpayouts 등 제휴 링크로, 구매나 예약이 이루어지면 일정액의 수수료를 제공받을 수 있습니다.</p></div>
       <nav aria-label="서비스 안내">{Object.entries(POLICY_LINKS).map(([path, label]) => <a key={path} className="tb-link" href={path} onClick={onNavigate}
         aria-current={pathname === path ? "page" : undefined}>{label}</a>)}</nav>
     </div></footer>

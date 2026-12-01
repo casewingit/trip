@@ -207,8 +207,8 @@ def test_ads_txt_only_from_explicit_config(api, monkeypatch):
 @pytest.mark.parametrize("path, terms", [
     ("/about", ["편집 기준", "문의 및 정정"]),
     ("/sources", ["Open-Meteo", "ExchangeRate-API", "외교부 0404", "U.S. State Department", "Nager.Date", "편집 검수일", "잘못된 정보"]),
-    ("/privacy", ["localStorage", "출발국", "여행지", "즐겨찾기", "체크리스트", "서버", "제휴 링크", "쿠키"]),
-    ("/terms", ["참고용 여행 정보", "최신 원문", "쿠팡 파트너스", "수수료"]),
+    ("/privacy", ["localStorage", "출발국", "여행지", "즐겨찾기", "체크리스트", "서버", "제휴 링크", "쿠키", "Travelpayouts"]),
+    ("/terms", ["참고용 여행 정보", "최신 원문", "쿠팡 파트너스", "수수료", "Travelpayouts"]),
 ])
 def test_policies_server_html_and_spa_payload(api, path, terms):
     doc, html = get_document(api, path)
@@ -261,3 +261,11 @@ def test_public_documents_have_no_middle_dots(api):
     for path in ("/", *POLICIES, "/city/jp-tokyo", "/city/tw-taipei", "/city/ae-dubai"):
         _, html = get_document(api, path)
         assert "\u00b7" not in html, path
+
+
+@pytest.mark.parametrize("path", ["/", "/city/jp-tokyo", "/privacy", "/terms"])
+def test_travelpayouts_drive_in_every_document_head(api, path):
+    _, html = get_document(api, path)
+    head = html.split("</head>", 1)[0]
+    assert head.count("https://emrldco.com/NjA5NzY1.js?t=609765") == 1
+    assert html.count("emrldco.com") == 1  # only once, and only in <head>
