@@ -211,7 +211,7 @@ export function PackingSection({ destination, pinFit, electricalFit, weather, ge
             <li key={item.id}>
               <label>
                 <input type="checkbox" checked={item.checked} onChange={() => toggle(item)} />
-                <span>{item.label}</span>
+                <span data-clarity-mask={item.id.startsWith("custom-") ? "true" : undefined}>{item.label}</span>
               </label>
               {hasOffer && (
                 <button
@@ -261,6 +261,7 @@ export function PackingSection({ destination, pinFit, electricalFit, weather, ge
           <input
             id="tb-custom-item"
             className="tb-input"
+            data-clarity-mask="true"
             placeholder="예: 선글라스"
             value={text}
             maxLength={100}

@@ -6,6 +6,7 @@ import asyncio
 import json
 import logging
 import os
+import re
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
@@ -55,6 +56,20 @@ def load_affiliates_config() -> dict[str, Any]:
         "adsense_slot": "",
         "travel_partners": [],
         "gear_items": [],
+    }
+
+
+GA4_ID_RE = re.compile(r"G-[A-Za-z0-9]{1,20}")
+CLARITY_ID_RE = re.compile(r"[A-Za-z0-9]{1,24}")
+
+
+def analytics_config() -> dict[str, str | None]:
+    """GA4 / Microsoft Clarity IDs from .env, dropped unless they match the expected format."""
+    ga4 = os.getenv("GA4_MEASUREMENT_ID", "").strip()
+    clarity = os.getenv("CLARITY_PROJECT_ID", "").strip()
+    return {
+        "ga4_measurement_id": ga4 if GA4_ID_RE.fullmatch(ga4) else None,
+        "clarity_project_id": clarity if CLARITY_ID_RE.fullmatch(clarity) else None,
     }
 
 
@@ -155,6 +170,7 @@ async def bootstrap(response: Response) -> dict[str, Any]:
             "adsense_slot": affiliates.get("adsense_slot", ""),
             "travel_partners": affiliates.get("travel_partners", []),
         },
+        "analytics": analytics_config(),
     }
 
 
