@@ -18,7 +18,7 @@ from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, Red
 from fastapi.staticfiles import StaticFiles
 
 from . import db, seo
-from .airports import flight_search
+from .airports import DEST_AIRPORTS, flight_search
 from .flight_prices import build_flight_price_view
 from .holiday_supplements import merged_feed, source_note
 from .holidays import city_holidays
@@ -256,6 +256,7 @@ async def get_trip_briefing(
     scored_gear.sort(key=lambda x: x[0], reverse=True)
     recommended_gear = [item for _, item in scored_gear[:6]]
     country_picks = resolve_country_picks(dest, affiliates)
+    travel_brands = resolve_travel_brands(dest, affiliates)
 
     return {
         "page_meta": seo.city_meta(dest),
@@ -282,6 +283,8 @@ async def get_trip_briefing(
         "city_guide": CITY_GUIDES.get(dest["id"]),
         "recommended_gear": recommended_gear,
         "country_picks": country_picks,
+        "travel_brands": travel_brands,
+        "travel_brands_disclosure": affiliates.get("travel_brands_disclosure", ""),
         "coupang_disclosure": affiliates.get("coupang_disclosure", ""),
         "travel_partners": affiliates.get("travel_partners", []),
         "last_sync_at": latest_sync.get("finished_at") if latest_sync else None,
@@ -322,6 +325,26 @@ async def trigger_manual_sync(
 
 
 MAX_COUNTRY_PICKS = 3
+
+
+def resolve_travel_brands(dest: dict[str, Any], affiliates: dict[str, Any]) -> list[dict[str, Any]]:
+    """Travelpayouts brand cards for the destination; links come only from the account's Links tool."""
+    if dest["country_code"] == "KR":
+        return []  # home country of the audience: no outbound travel booking offers
+    airport = (DEST_AIRPORTS.get(dest["id"]) or {}).get("label", dest["city_name_ko"])
+    values = {"city": dest["city_name_ko"], "country": dest["country_name_ko"], "airport": airport}
+    cards = []
+    for brand in affiliates.get("travel_brands", []):
+        url = str(brand.get("url", ""))
+        if not url.startswith("https://"):
+            continue
+        cards.append({
+            "id": brand["id"], "brand": brand.get("brand", ""), "badge": brand.get("badge", ""),
+            "title": brand.get("title", "").format(**values),
+            "description": brand.get("description", "").format(**values),
+            "cta": brand.get("cta", "보기"), "url": url,
+        })
+    return cards
 
 
 def resolve_country_picks(dest: dict[str, Any], affiliates: dict[str, Any]) -> list[dict[str, Any]]:

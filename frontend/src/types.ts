@@ -248,6 +248,17 @@ export interface CountryPick {
   url: string;
 }
 
+/** Travelpayouts brand card (Klook, Airalo, Kiwitaxi, Aviasales...) with an account-generated affiliate link. */
+export interface TravelBrand {
+  id: string;
+  brand: string;
+  badge: string;
+  title: string;
+  description: string;
+  cta: string;
+  url: string;
+}
+
 export interface TravelPartner {
   id: string;
   badge: string;
@@ -322,6 +333,8 @@ export interface TripBriefingResponse {
   city_guide: CityGuide | null;
   recommended_gear: GearItem[];
   country_picks: CountryPick[];
+  travel_brands: TravelBrand[];
+  travel_brands_disclosure: string;
   coupang_disclosure: string;
   travel_partners: TravelPartner[];
   last_sync_at: string | null;

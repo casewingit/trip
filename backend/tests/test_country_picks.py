@@ -50,3 +50,16 @@ def test_api_exposes_picks(api, monkeypatch):
     r = api.get("/api/trip", params={"to": "fr-paris"}).json()
     assert [p["id"] for p in r["country_picks"]][0] == "anti-theft-bag"
     assert all(g.get("url") for g in r["recommended_gear"])
+
+
+def test_travel_brands_use_account_links_and_city_copy(api, monkeypatch):
+    monkeypatch.setattr(main, "CONFIG_PATH", CONFIG_PATH)
+    tokyo = api.get("/api/trip", params={"to": "jp-tokyo"}).json()
+    brands = {b["id"]: b for b in tokyo["travel_brands"]}
+    assert set(brands) == {"klook", "airalo", "kiwitaxi", "aviasales"}
+    assert all(b["url"].startswith("https://") and ".tpx.lv/" in b["url"] for b in brands.values())
+    assert "도쿄" in brands["klook"]["title"] and "일본" in brands["airalo"]["title"]
+    assert "Travelpayouts" in tokyo["travel_brands_disclosure"]
+    interlaken = api.get("/api/trip", params={"to": "ch-interlaken"}).json()
+    assert "취리히" in {b["id"]: b for b in interlaken["travel_brands"]}["kiwitaxi"]["title"]
+    assert api.get("/api/trip", params={"to": "kr-seoul"}).json()["travel_brands"] == []

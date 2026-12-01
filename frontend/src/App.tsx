@@ -10,7 +10,7 @@ import { CurrencyExchange, LocalEssentials, LocalHolidays, LocalWeather, MOFA, S
 import { CityGuideSection } from "./components/CityGuideSection";
 import { FlightPriceTracker } from "./components/FlightPriceTracker";
 import { PackingSection } from "./components/PackingSection";
-import { CountryPicksStrip, CoupangBottomBanner, TravelPartnersStrip } from "./components/AffiliateBlocks";
+import { CountryPicksStrip, CoupangBottomBanner, TravelBrandsStrip, TravelPartnersStrip } from "./components/AffiliateBlocks";
 import { ReservedAd } from "./components/ReservedAd";
 import { BrandMark } from "./components/BrandMark";
 import { BRAND_DOMAIN, BRAND_TAGLINE } from "./config/brand";
@@ -218,6 +218,9 @@ export default function App() {
     }
   });
   const countryPicksAfterIdx = visible[2] === "flights" ? 2 : 1;
+  // Travel booking brands follow the city guide (practical "next step"); fall back to the last module.
+  const guideIdx = visible.indexOf("guide");
+  const brandsAfterIdx = guideIdx >= 0 ? guideIdx : visible.length - 1;
   const sync = bootstrap?.sync;
   const lastSync = sync?.latest?.finished_at;
   const openSafety = (event: MouseEvent<HTMLAnchorElement>) => {
@@ -315,9 +318,18 @@ export default function App() {
               disclosure={currentBriefing.coupang_disclosure}
             />
           )}
-          {/* AdSense slots on complete row breaks only (never stacked directly above the partners strip). */}
+          {!editing && index === brandsAfterIdx && currentBriefing.travel_brands.length > 0 && (
+            <TravelBrandsStrip
+              brands={currentBriefing.travel_brands}
+              cityName={currentBriefing.destination.city_name_ko}
+              cityId={currentBriefing.destination.id}
+              disclosure={currentBriefing.travel_brands_disclosure}
+            />
+          )}
+          {/* AdSense slots on complete row breaks only (never stacked directly above the partners strip or below the brands strip). */}
           {!editing && visible.length > index + 1 && index > countryPicksAfterIdx && rowEnds.has(index) &&
             !(firstEditorialIdx === index + 1 && currentBriefing.travel_partners.length > 0) &&
+            !(index === brandsAfterIdx && currentBriefing.travel_brands.length > 0) &&
             <ReservedAd client={bootstrap.ads.adsense_client} slot={bootstrap.ads.adsense_slot} />}
         </Fragment>)}
         {!editing && firstEditorialIdx === -1 && currentBriefing.travel_partners.length > 0 && (
