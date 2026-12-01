@@ -165,10 +165,10 @@ def build_flight_price_view(
         status_label = f"평균보다 {abs(diff_pct)}% 저렴"
     elif diff_pct >= HIGH_THRESHOLD_PCT:
         status = "high"
-        status_label = f"평균보다 {diff_pct}% 높음"
+        status_label = f"평균보다 {diff_pct}% 비쌈"
     else:
         status = "typical"
-        status_label = "평균 시세 수준"
+        status_label = "평균 수준"
 
     direct_min = latest.get("direct_min_price")
     direct_min_int = int(direct_min) if isinstance(direct_min, int) and direct_min > 0 else None

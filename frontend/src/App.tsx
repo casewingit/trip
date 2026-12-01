@@ -202,6 +202,22 @@ export default function App() {
   const isDefaultOrder = visible.length === DEFAULT_ORDER.length && visible.every((id, i) => id === DEFAULT_ORDER[i]);
   const hiddenCount = layout.order.length - visible.length;
   const firstEditorialIdx = visible.findIndex(id => id === "living" || id === "packing" || id === "guide");
+  // Track complete 2-col row boundaries (full-width modules end their own row) so ads never split a row.
+  const rowEnds = new Set<number>();
+  let rowCol = 0;
+  visible.forEach((id, idx) => {
+    if (id === "flights" || id === "guide") {
+      if (rowCol === 1) rowEnds.add(idx - 1);
+      rowEnds.add(idx);
+      rowCol = 0;
+    } else if (rowCol === 1) {
+      rowEnds.add(idx);
+      rowCol = 0;
+    } else {
+      rowCol = 1;
+    }
+  });
+  const countryPicksAfterIdx = visible[2] === "flights" ? 2 : 1;
   const sync = bootstrap?.sync;
   const lastSync = sync?.latest?.finished_at;
   const openSafety = (event: MouseEvent<HTMLAnchorElement>) => {
@@ -290,7 +306,7 @@ export default function App() {
             />
           )}
           <div className={`tb-module${id === "clock" ? " tb-module-clock" : ""}`} id={`module-${id}`} data-module={id}>{modules[id]}</div>
-          {!editing && index === 1 && visible.length > 2 && (
+          {!editing && index === countryPicksAfterIdx && visible.length > index + 1 && (
             <CountryPicksStrip
               picks={currentBriefing.country_picks}
               countryCode={currentBriefing.destination.country_code}
@@ -299,8 +315,8 @@ export default function App() {
               disclosure={currentBriefing.coupang_disclosure}
             />
           )}
-          {/* AdSense slots every two modules (never stacked directly above the partners strip); render nothing until configured. */}
-          {!editing && visible.length > index + 1 && index % 2 === 1 && index >= 3 &&
+          {/* AdSense slots on complete row breaks only (never stacked directly above the partners strip). */}
+          {!editing && visible.length > index + 1 && index > countryPicksAfterIdx && rowEnds.has(index) &&
             !(firstEditorialIdx === index + 1 && currentBriefing.travel_partners.length > 0) &&
             <ReservedAd client={bootstrap.ads.adsense_client} slot={bootstrap.ads.adsense_slot} />}
         </Fragment>)}

@@ -203,7 +203,7 @@ def city_body(
     if holidays:
         holiday_items = []
         for day in holidays:
-            date_str = day["date"] if not day.get("end_date") else f'{day["date"]}~{day["end_date"][5:]}'
+            date_str = day["date"] if not day.get("end_date") else f'{day["date"]}~{day["end_date"]}'
             label = day.get("name_ko") or day.get("name") or day.get("localName") or ""
             orig = day.get("localName")
             suffix = f" ({orig})" if orig and orig != label else ""
@@ -223,7 +223,7 @@ def city_body(
             today_str = f'{int(f_price["today_price"]):,}{unit}'
             typical_str = f'{int(f_price["typical_price"]):,}{unit}'
             f_price_html = (
-                f'<p>오늘 기준 왕복 참고 최저가 약 {escape(today_str)} '
+                f'<p>오늘 왕복 최저가 약 {escape(today_str)} '
                 f'({escape(str(f_price.get("status_label", "")))}, '
                 f'{escape(str(f_price.get("baseline_label", "평균 시세")))} 약 {escape(typical_str)})</p>'
             )

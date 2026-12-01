@@ -127,11 +127,6 @@ export function LocalEssentials({trip}: {trip: TripBriefingResponse}) {
   </section>;
 }
 
-/** MM-DD within the current local year; the year is added once the list runs into next year. */
-function holidayDate(iso: string, today: string) {
-  return iso.slice(0, 4) === today.slice(0, 4) ? iso.slice(5) : iso;
-}
-
 /** Korean name first, original-language name as a muted aid for local signage. */
 function HolidayName({ day }: {day: PublicHoliday}) {
   const primary = day.name_ko || day.name || day.localName;
@@ -153,8 +148,8 @@ export function LocalHolidays({ trip }: {trip: TripBriefingResponse}) {
     <h2 id="tb-holidays-heading" className="tb-sub">다가오는 현지 공휴일</h2>
     {state === "has_events" && upcoming.length ? <ul className="tb-holiday-list">{upcoming.map((day, index) => <li key={`${day.date}-${index}`}>
       <time dateTime={day.date} className={day.end_date ? "tb-holiday-range" : undefined}>
-        <span>{holidayDate(day.date, today)}</span>
-        {day.end_date && <span className="tb-holiday-end">~ {day.end_date.slice(5)}</span>}
+        <span>{day.date}</span>
+        {day.end_date && <span className="tb-holiday-end">~ {day.end_date}</span>}
       </time>
       <HolidayName day={day} />
     </li>)}</ul> : <p>{message}</p>}

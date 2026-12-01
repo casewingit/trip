@@ -26,7 +26,7 @@ function PriceGauge({ price }: { price: FlightPriceInfo }) {
   const status = price.status ?? "typical";
   const pos = Math.max(6, Math.min(94, price.gauge_position ?? 50));
   const baselineLabel = price.baseline_label || "평균 시세";
-  const ariaLabel = `오늘 항공권 참고 최저가 ${formatFare(today, price.currency)}은 ${baselineLabel} ${formatFare(typical, price.currency)} 대비 ${price.status_label || "평균 시세 수준"}입니다.`;
+  const ariaLabel = `오늘 항공권 참고 최저가 ${formatFare(today, price.currency)}은 ${baselineLabel} ${formatFare(typical, price.currency)} 대비 ${price.status_label || "평균 수준"}입니다.`;
 
   return (
     <div className="tb-flight-gauge" role="img" aria-label={ariaLabel} data-status={status}>
@@ -44,7 +44,7 @@ function PriceGauge({ price }: { price: FlightPriceInfo }) {
       <div className="tb-flight-scale">
         <span>저렴</span>
         <span className="tb-flight-scale-avg">{baselineLabel} {formatFare(typical, price.currency)}</span>
-        <span>높음</span>
+        <span>비쌈</span>
       </div>
     </div>
   );
@@ -79,7 +79,7 @@ export function FlightPriceTracker({ trip }: { trip: TripBriefingResponse }) {
           <div className="tb-flight-hero">
             <div className="tb-flight-amount">
               <div className="tb-flight-eyebrow">
-                <span>오늘 기준 왕복 참고 최저가</span>
+                <span>오늘 왕복 최저가</span>
                 {price.is_direct !== null && price.is_direct !== undefined && (
                   <span className="tb-flight-direct-tag">{price.is_direct ? "직항" : "경유 포함"}</span>
                 )}
@@ -87,20 +87,14 @@ export function FlightPriceTracker({ trip }: { trip: TripBriefingResponse }) {
               <p className="tb-flight-price-value">{formatFare(price.today_price!, price.currency)}~</p>
             </div>
             <span className="tb-flight-status" data-status={price.status || "typical"}>
-              {price.status_label || "평균 시세 수준"}
+              {price.status_label || "평균 수준"}
             </span>
           </div>
 
           <PriceGauge price={price} />
 
           <div className="tb-flight-bottom">
-            <div className="tb-flight-meta">
-              <p>{search.origin.label} → {search.destination.label}</p>
-              <p className="tb-flight-meta-sub">
-                출발일 무관 최근 검색 왕복 기준{price.observed_date ? ` (${price.observed_date} 갱신)` : ""}
-                {price.direct_min_price && !price.is_direct ? `, 직항 최저 ${formatFare(price.direct_min_price, price.currency)}~` : ""}
-              </p>
-            </div>
+            <p className="tb-flight-meta-route">{search.origin.label} → {search.destination.label}</p>
             <div className="tb-flight-actions">
               <a
                 href={search.google_flights_url}
