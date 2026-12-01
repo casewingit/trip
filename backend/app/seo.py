@@ -148,7 +148,13 @@ def home_body() -> str:
                          f'<nav aria-label="도시 목록"><h2>도시 목록</h2>{city_index(DESTINATIONS)}</nav>')
 
 
-def city_body(dest: dict, advisory: dict, origin: dict) -> str:
+def city_body(
+    dest: dict,
+    advisory: dict,
+    origin: dict,
+    holidays: list[dict] | None = None,
+    flight: dict | None = None,
+) -> str:
     city = escape(dest["city_name_ko"])
     entry = dest["entry_requirements"]
     entry_date = entry["verified_at"]
@@ -193,6 +199,40 @@ def city_body(dest: dict, advisory: dict, origin: dict) -> str:
             f'<ul>{transfers}</ul><ul>{prices}</ul><ul>{pitfalls}</ul></section>'
             f'<section><h2>{city} 여행 자주 묻는 질문</h2><dl>{faqs}</dl></section>'
         )
+    holidays_html = ""
+    if holidays:
+        holiday_items = []
+        for day in holidays:
+            date_str = day["date"] if not day.get("end_date") else f'{day["date"]}~{day["end_date"]}'
+            label = day.get("name_ko") or day.get("name") or day.get("localName") or ""
+            orig = day.get("localName")
+            suffix = f" ({orig})" if orig and orig != label else ""
+            holiday_items.append(f'<li><time datetime="{escape(day["date"])}">{escape(date_str)}</time> {escape(label)}{escape(suffix)}</li>')
+        holidays_html = f'<section><h2>다가오는 현지 공휴일</h2><ul>{"".join(holiday_items)}</ul></section>'
+    flight_html = ""
+    if flight:
+        f_orig = flight["origin"]
+        f_dest = flight["destination"]
+        f_hours = dest.get("flight_hours_from_kr") if origin.get("code") == "KR" else None
+        f_time = f'<p>한국 출발 기준 예상 비행 시간: {escape(f_hours)}</p>' if f_hours else ""
+        f_note = f'<p>{escape(f_dest["note"])}</p>' if f_dest.get("note") else ""
+        f_price_html = ""
+        f_price = flight.get("price") or {}
+        if f_price.get("state") == "available" and f_price.get("today_price"):
+            unit = "원" if f_price.get("currency") == "KRW" else f' {f_price.get("currency", "")}'
+            today_str = f'{int(f_price["today_price"]):,}{unit}'
+            typical_str = f'{int(f_price["typical_price"]):,}{unit}'
+            f_price_html = (
+                f'<p>오늘 왕복 최저가 약 {escape(today_str)} '
+                f'({escape(str(f_price.get("status_label", "")))}, '
+                f'{escape(str(f_price.get("baseline_label", "평균 시세")))} 약 {escape(typical_str)})</p>'
+            )
+        flight_html = (
+            f'<section><h2>항공권 가격</h2>'
+            f'<p>{escape(f_orig["code"])} ({escape(f_orig["label"])}) → {escape(f_dest["code"])} ({escape(f_dest["label"])})</p>'
+            f'{f_price_html}{f_time}{f_note}'
+            f'<p>{link("Google 항공편에서 날짜별 추적하기", flight["google_flights_url"])}</p></section>'
+        )
     return document_body(f'''
         <nav aria-label="현재 위치">{link("도시 목록", "/")} / <span aria-current="page">{city}</span></nav>
         <h1>{city} 여행 준비</h1>
@@ -205,7 +245,9 @@ def city_body(dest: dict, advisory: dict, origin: dict) -> str:
         <p>{link("외교부 지역별 경보 지도", safety_url)}</p>
         <p>생활 및 여행 참고사항 (공식 경보와 별도)</p>
         <ul>{''.join(f'<li>{escape(note)}</li>' for note in dest["safety_notes"])}</ul></section>
+        {holidays_html}
         {guide_html}
+        {flight_html}
         <nav aria-label="주요 여행지"><h2>주요 여행지</h2>
         {city_index(d for d in DESTINATIONS if d["popular"] and d["id"] != dest["id"])}</nav>
     ''')

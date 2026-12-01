@@ -19,6 +19,7 @@ from fastapi.staticfiles import StaticFiles
 
 from . import db, seo
 from .airports import flight_search
+from .flight_prices import build_flight_price_view
 from .holiday_supplements import merged_feed, source_note
 from .holidays import city_holidays
 from .city_guides import CITY_GUIDES
@@ -270,7 +271,7 @@ async def get_trip_briefing(
         }},
         **power,
         "flight_from_origin": flight,
-        "flight_search": flight_search(dest, origin),
+        "flight_search": current_flight_search(dest, origin),
         "holidays_state": holiday_state,
         "plug_compatible": plug_compatible,
         "weather": weather,
@@ -346,6 +347,18 @@ def current_mofa(code: str) -> dict:
     return advisory_view(code, db.get_advisory_feeds(), bool(os.getenv("MOFA_API_KEY", "").strip()))
 
 
+def current_flight_search(dest: dict[str, Any], origin: dict[str, Any]) -> dict[str, Any] | None:
+    base = flight_search(dest, origin)
+    if not base:
+        return None
+    currency = origin["currency_code"]
+    history = db.get_flight_price_history(base["origin"]["code"], base["destination"]["code"], currency)
+    return {
+        **base,
+        "price": build_flight_price_view(history, currency=currency),
+    }
+
+
 @app.get("/api/policies/{slug}")
 async def get_policy(slug: str) -> dict:
     if slug not in seo.POLICIES:
@@ -390,7 +403,15 @@ def city_document(dest_id: str, request: Request) -> Response:
         query = f"?{request.url.query}" if request.url.query else ""
         return RedirectResponse(canonical_path + query, status_code=301)
     origin = ORIGIN_MAP.get(request.query_params.get("from"), ORIGIN_MAP["KR"])
-    body = seo.city_body(dest, current_mofa(dest["country_code"]), origin)
+    holidays_row = db.get_holidays(dest["country_code"])
+    holiday_list = city_holidays(dest, merged_feed(dest["country_code"], holidays_row["holidays"] if holidays_row else []))
+    body = seo.city_body(
+        dest,
+        current_mofa(dest["country_code"]),
+        origin,
+        holidays=holiday_list,
+        flight=current_flight_search(dest, origin),
+    )
     return HTMLResponse(seo.render_html(STATIC_DIR, seo.city_meta(dest), body))
 
 

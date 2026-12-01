@@ -74,6 +74,24 @@ def init_db() -> None:
                 PRIMARY KEY (country_code, provider)
             );
 
+            CREATE TABLE IF NOT EXISTS flight_price_history (
+                origin_code TEXT NOT NULL,
+                dest_code TEXT NOT NULL,
+                currency TEXT NOT NULL,
+                observed_date TEXT NOT NULL,
+                fetched_at TEXT NOT NULL,
+                min_price INTEGER NOT NULL,
+                median_price INTEGER NOT NULL,
+                p25_price INTEGER NOT NULL,
+                p75_price INTEGER NOT NULL,
+                sample_count INTEGER NOT NULL,
+                direct_min_price INTEGER,
+                transfers INTEGER,
+                airline TEXT,
+                affiliate_path TEXT,
+                PRIMARY KEY (origin_code, dest_code, currency, observed_date)
+            );
+
             CREATE TABLE IF NOT EXISTS sync_logs (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 started_at TEXT NOT NULL,
@@ -353,5 +371,71 @@ def get_recent_sync_logs(limit: int = 10) -> list[dict[str, Any]]:
     with get_conn() as conn:
         rows = conn.execute(
             "SELECT * FROM sync_logs ORDER BY id DESC LIMIT ?", (limit,)
+        ).fetchall()
+    return [dict(r) for r in rows]
+
+
+def upsert_flight_price_snapshot(
+    origin_code: str,
+    dest_code: str,
+    currency: str,
+    observed_date: str,
+    summary: dict[str, Any],
+) -> None:
+    with get_conn() as conn:
+        conn.execute(
+            """
+            INSERT INTO flight_price_history (
+                origin_code, dest_code, currency, observed_date, fetched_at,
+                min_price, median_price, p25_price, p75_price, sample_count,
+                direct_min_price, transfers, airline, affiliate_path
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(origin_code, dest_code, currency, observed_date) DO UPDATE SET
+                fetched_at = excluded.fetched_at,
+                min_price = excluded.min_price,
+                median_price = excluded.median_price,
+                p25_price = excluded.p25_price,
+                p75_price = excluded.p75_price,
+                sample_count = excluded.sample_count,
+                direct_min_price = excluded.direct_min_price,
+                transfers = excluded.transfers,
+                airline = excluded.airline,
+                affiliate_path = excluded.affiliate_path
+            """,
+            (
+                origin_code.upper(),
+                dest_code.upper(),
+                currency.upper(),
+                observed_date,
+                utc_now_iso(),
+                int(summary["min_price"]),
+                int(summary["median_price"]),
+                int(summary["p25_price"]),
+                int(summary["p75_price"]),
+                int(summary["sample_count"]),
+                summary.get("direct_min_price"),
+                summary.get("transfers"),
+                summary.get("airline"),
+                summary.get("affiliate_path"),
+            ),
+        )
+
+
+def get_flight_price_history(
+    origin_code: str,
+    dest_code: str,
+    currency: str,
+    limit: int = 90,
+) -> list[dict[str, Any]]:
+    with get_conn() as conn:
+        rows = conn.execute(
+            """
+            SELECT * FROM flight_price_history
+            WHERE origin_code = ? AND dest_code = ? AND currency = ?
+            ORDER BY observed_date DESC
+            LIMIT ?
+            """,
+            (origin_code.upper(), dest_code.upper(), currency.upper(), limit),
         ).fetchall()
     return [dict(r) for r in rows]

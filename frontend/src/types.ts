@@ -151,10 +151,32 @@ export interface FlightEndpoint {
   note?: string;
 }
 
+export interface FlightPriceInfo {
+  state: 'available' | 'not_configured' | 'unavailable';
+  provider: string;
+  currency: string;
+  observed_date?: string;
+  fetched_at?: string;
+  today_price?: number;
+  typical_price?: number;
+  diff_pct?: number;
+  status?: 'low' | 'typical' | 'high';
+  status_label?: string;
+  gauge_position?: number;
+  baseline_kind?: 'history_days' | 'upcoming_samples';
+  baseline_count?: number;
+  baseline_label?: string;
+  direct_min_price?: number | null;
+  is_direct?: boolean | null;
+  airline?: string | null;
+  affiliate_url?: string | null;
+}
+
 export interface FlightSearch {
   origin: FlightEndpoint;
   destination: FlightEndpoint;
   google_flights_url: string;
+  price?: FlightPriceInfo;
 }
 
 export interface PublicHoliday {

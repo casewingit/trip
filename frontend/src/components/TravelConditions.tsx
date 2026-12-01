@@ -127,11 +127,6 @@ export function LocalEssentials({trip}: {trip: TripBriefingResponse}) {
   </section>;
 }
 
-/** MM-DD within the current local year; the year is added once the list runs into next year. */
-function holidayDate(iso: string, today: string) {
-  return iso.slice(0, 4) === today.slice(0, 4) ? iso.slice(5) : iso;
-}
-
 /** Korean name first, original-language name as a muted aid for local signage. */
 function HolidayName({ day }: {day: PublicHoliday}) {
   const primary = day.name_ko || day.name || day.localName;
@@ -152,7 +147,11 @@ export function LocalHolidays({ trip }: {trip: TripBriefingResponse}) {
   return <section aria-labelledby="tb-holidays-heading" data-holidays-state={state}>
     <h2 id="tb-holidays-heading" className="tb-sub">다가오는 현지 공휴일</h2>
     {state === "has_events" && upcoming.length ? <ul className="tb-holiday-list">{upcoming.map((day, index) => <li key={`${day.date}-${index}`}>
-      <time dateTime={day.date}>{holidayDate(day.date, today)}{day.end_date && <>~{day.end_date.slice(5)}</>}</time><HolidayName day={day} />
+      <time dateTime={day.date} className={day.end_date ? "tb-holiday-range" : undefined}>
+        <span>{day.date}</span>
+        {day.end_date && <span className="tb-holiday-end">~ {day.end_date}</span>}
+      </time>
+      <HolidayName day={day} />
     </li>)}</ul> : <p>{message}</p>}
     {state === "has_events" && trip.holidays_source && <p className="tb-holiday-source">
       <a className="tb-link" href={trip.holidays_source.url} target="_blank" rel="noopener noreferrer">{trip.holidays_source.label}</a> (검수 {trip.holidays_source.verified_at})
