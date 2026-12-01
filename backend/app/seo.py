@@ -25,6 +25,7 @@ SOURCES = (
     ("외교부 0404 — 여행경보 및 특별여행주의보", MOFA_URL),
     ("U.S. State Department — 미국 국무부 해외여행 경보", "https://travel.state.gov/content/travel/en/traveladvisories/traveladvisories.html"),
     ("Nager.Date — 현지 공휴일", "https://date.nager.at/"),
+    ("Travelpayouts (Aviasales) — 항공권 참고 시세", "https://www.travelpayouts.com/"),
 )
 
 

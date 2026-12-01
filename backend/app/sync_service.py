@@ -339,6 +339,7 @@ async def fetch_flight_prices(
                     return False
                 summary = summarize_travelpayouts_offers(resp.json())
                 if not summary:
+                    logger.info("Flight price empty for %s->%s", origin_code, dest_code)
                     return False
                 db.upsert_flight_price_snapshot(
                     origin_code, dest_code, currency, observed_date, summary
@@ -386,6 +387,11 @@ async def sync_all_data(trigger_type: str = "scheduled") -> dict[str, Any]:
             holidays_ok = await fetch_public_holidays(client, sem)
             flights_ok = await fetch_flight_prices(client, sem)
 
+        flights_total = len({
+            info["code"]
+            for info in DEST_AIRPORTS.values()
+            if info["code"] != ORIGIN_AIRPORTS["KR"]["code"]
+        })
         status = "success" if (weather_ok > 0 and fx_ok) else "partial"
         db.finish_sync_log(
             log_id=log_id,
@@ -397,7 +403,7 @@ async def sync_all_data(trigger_type: str = "scheduled") -> dict[str, Any]:
             error_summary=", ".join(errors) if errors else None,
         )
         logger.info(
-            "Sync complete: status=%s weather=%d/%d fx=%s advisories=%d holidays=%d flights=%d",
+            "Sync complete: status=%s weather=%d/%d fx=%s advisories=%d holidays=%d flights=%d/%d",
             status,
             weather_ok,
             len(DESTINATIONS),
@@ -405,6 +411,7 @@ async def sync_all_data(trigger_type: str = "scheduled") -> dict[str, Any]:
             advisories_ok,
             holidays_ok,
             flights_ok,
+            flights_total,
         )
         return {
             "status": status,
@@ -414,6 +421,7 @@ async def sync_all_data(trigger_type: str = "scheduled") -> dict[str, Any]:
             "advisories_ok": advisories_ok,
             "holidays_ok": holidays_ok,
             "flights_ok": flights_ok,
+            "flights_total": flights_total,
         }
 
 

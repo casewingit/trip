@@ -187,7 +187,7 @@ def test_robots_and_llms(api):
     llms = api.get("/llms.txt")
     assert llms.status_code == 200 and llms.headers["content-type"] == "text/plain; charset=utf-8"
     assert set(re.findall(r"https://tripwiki\.wingcraft\.co/city/[a-z0-9-]+", llms.text)) == {f"{BASE}/city/{slug}" for slug in DESTINATION_MAP}
-    for text in (*POLICIES, "Open-Meteo", "ExchangeRate-API", "외교부 0404", "U.S. State Department", "Nager.Date", "검수일"):
+    for text in (*POLICIES, "Open-Meteo", "ExchangeRate-API", "외교부 0404", "U.S. State Department", "Nager.Date", "Travelpayouts", "검수일"):
         assert text in llms.text
 
 
@@ -206,7 +206,7 @@ def test_ads_txt_only_from_explicit_config(api, monkeypatch):
 
 @pytest.mark.parametrize("path, terms", [
     ("/about", ["편집 기준", "문의 및 정정"]),
-    ("/sources", ["Open-Meteo", "ExchangeRate-API", "외교부 0404", "U.S. State Department", "Nager.Date", "편집 검수일", "잘못된 정보"]),
+    ("/sources", ["Open-Meteo", "ExchangeRate-API", "외교부 0404", "U.S. State Department", "Nager.Date", "Travelpayouts", "편집 검수일", "잘못된 정보"]),
     ("/privacy", ["localStorage", "출발국", "여행지", "즐겨찾기", "체크리스트", "서버", "제휴 링크", "쿠키", "Travelpayouts"]),
     ("/terms", ["참고용 여행 정보", "최신 원문", "쿠팡 파트너스", "수수료", "Travelpayouts"]),
 ])

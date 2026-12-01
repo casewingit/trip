@@ -55,6 +55,7 @@ export function FlightPriceTracker({ trip }: { trip: TripBriefingResponse }) {
   const search = trip.flight_search;
   const price = search?.price;
   const hasPrice = Boolean(price && price.state === "available" && typeof price.today_price === "number");
+  const isUnavailable = price?.state === "unavailable";
   const affiliateUrl = hasPrice ? safeHttps(price?.affiliate_url) : null;
   const flightHours = trip.origin.code === "KR" ? trip.flight_from_origin : null;
 
@@ -135,11 +136,15 @@ export function FlightPriceTracker({ trip }: { trip: TripBriefingResponse }) {
               <span aria-hidden="true">→</span>
               <span><strong>{search.destination.code}</strong><small>{search.destination.label}</small></span>
             </p>
-            <span className="tb-flight-status" data-status="pending">오늘 기준 시세 연동 준비 중</span>
+            <span className="tb-flight-status" data-status="pending">
+              {isUnavailable ? "오늘 수집된 왕복 시세 없음" : "오늘 기준 시세 연동 준비 중"}
+            </span>
           </div>
           <div className="tb-flight-bottom">
             <p className="tb-flight-meta-sub">
-              날짜별 최저가 그래프와 가격 변동 알림은 Google 항공편에서 바로 확인할 수 있습니다.
+              {isUnavailable
+                ? "현재 이 노선의 캐시된 왕복 시세가 없어 Google 항공편으로 안내합니다. 날짜별 최저가와 가격 변동 알림을 바로 확인할 수 있습니다."
+                : "날짜별 최저가 그래프와 가격 변동 알림은 Google 항공편에서 바로 확인할 수 있습니다."}
             </p>
             <div className="tb-flight-actions">
               <a
