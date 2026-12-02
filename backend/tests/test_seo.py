@@ -80,7 +80,7 @@ def test_home_city_index(api):
     assert doc.meta["og:site_name"] == "트립위키"
     assert doc.meta["og:locale"] == "ko_KR"
     assert doc.schema == [{"@type": "WebSite", "name": "트립위키", "alternateName": "TripWiki", "url": BASE + "/", "inLanguage": "ko"}]
-    assert len(DESTINATION_MAP) == 34
+    assert len(DESTINATION_MAP) == 40
     assert [href for href in doc.hrefs if href.startswith("/city/")] == [f"/city/{slug}" for slug in DESTINATION_MAP]
     assert set(POLICIES) <= set(doc.hrefs)
 
@@ -172,7 +172,7 @@ def test_sitemap_only_canonical_200_documents(api):
     root = ET.fromstring(result.content)
     urls = {el.findtext("s:loc", namespaces=ns): el.findtext("s:lastmod", namespaces=ns) for el in root}
     expected = {"/", *POLICIES, *(f"/city/{slug}" for slug in DESTINATION_MAP)}
-    assert len(root) == len(urls) == 39 and set(urls) == {BASE + path for path in expected}
+    assert len(root) == len(urls) == 45 and set(urls) == {BASE + path for path in expected}
     assert urls[BASE + "/city/tw-taipei"] == "2026-11-28"
     assert urls[BASE + "/city/jp-fukuoka"] == "2026-11-28" and urls[BASE + "/"] is None
     for url, lastmod in urls.items():

@@ -1,9 +1,9 @@
-"""Phase 3C practical guide contract tests across all 34 destinations."""
+"""Phase 3C practical guide contract tests across all 40 destinations."""
 from app.city_guides import CITY_GUIDES
 from app.seed_data import DESTINATION_MAP
 
 
-def test_all_34_cities_have_complete_guides_without_middle_dots():
+def test_all_40_cities_have_complete_guides_without_middle_dots():
     assert set(CITY_GUIDES) == set(DESTINATION_MAP)
     for slug, guide in CITY_GUIDES.items():
         assert guide["as_of"], f"{slug} missing as_of"

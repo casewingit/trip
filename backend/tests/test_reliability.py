@@ -144,13 +144,14 @@ def test_entry_data(api,code,terms):
         assert 'CCC' in str(DESTINATION_MAP['cn-shanghai']['safety_notes'])
 
 
-def test_34_city_contract(api):
-    expected = '''jp-tokyo jp-osaka jp-fukuoka jp-sapporo jp-okinawa tw-taipei hk-hongkong cn-shanghai
-        vn-danang vn-nhatrang vn-phuquoc th-bangkok th-chiangmai sg-singapore ph-cebu id-bali my-kotakinabalu
-        fr-paris gb-london it-rome es-barcelona ch-interlaken cz-prague de-frankfurt tr-istanbul us-newyork us-la
-        us-hawaii gu-guam ca-vancouver au-sydney nz-auckland ae-dubai kr-seoul'''.split()
+def test_40_city_contract(api):
+    expected = '''jp-tokyo jp-osaka jp-fukuoka jp-sapporo jp-okinawa tw-taipei hk-hongkong cn-shanghai cn-beijing
+        vn-danang vn-nhatrang vn-phuquoc vn-hanoi vn-hochiminh th-bangkok th-chiangmai th-phuket sg-singapore ph-cebu
+        id-bali my-kotakinabalu my-kualalumpur fr-paris gb-london it-rome es-barcelona ch-interlaken cz-prague
+        de-frankfurt tr-istanbul us-newyork us-la us-hawaii gu-guam ca-vancouver au-sydney au-melbourne
+        nz-auckland ae-dubai kr-seoul'''.split()
     compact = api.get('/api/bootstrap').json()['destinations']
-    assert len(compact) == 34 and {d['id'] for d in compact} == set(expected)
+    assert len(compact) == 40 and {d['id'] for d in compact} == set(expected)
     for slug in expected:
         data = trip(api,slug)
         dest = data['destination']

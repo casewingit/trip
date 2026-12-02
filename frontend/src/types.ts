@@ -157,6 +157,7 @@ export interface FlightPriceInfo {
   currency: string;
   observed_date?: string;
   fetched_at?: string;
+  is_stale?: boolean;
   today_price?: number;
   typical_price?: number;
   diff_pct?: number;
@@ -290,6 +291,48 @@ export interface PolicyContent {
   page_meta: PageMeta;
 }
 
+export interface FreshnessItem {
+  fetched_at: string | null;
+  observed_date?: string | null;
+  provider_updated_at?: string | null;
+  is_stale: boolean;
+  source: 'daily_cache' | 'stale_cache' | 'static_seed' | 'unavailable' | 'not_configured';
+  label: string;
+}
+
+export interface DataFreshness {
+  mode: string;
+  schedule_label: string;
+  last_sync_at: string | null;
+  items: {
+    weather: FreshnessItem;
+    fx: FreshnessItem;
+    holidays: FreshnessItem;
+    flight_price: FreshnessItem;
+    advisory: FreshnessItem;
+  };
+  realtime_policy: {
+    rpm_limit: number;
+    client_rpm_limit: number;
+    cooldown_sec: number;
+  };
+}
+
+export interface RefreshFeedback {
+  status: 'refreshed' | 'cooldown' | 'rate_limited' | 'fallback_cache' | 'network_fallback';
+  scope: 'weather' | 'fx' | 'all';
+  refreshed: string[];
+  retry_after_sec: number;
+  rpm_limit?: number;
+  client_rpm_limit?: number;
+  message: string;
+}
+
+export interface TripRefreshResponse {
+  refresh: RefreshFeedback;
+  briefing: TripBriefingResponse;
+}
+
 export interface BootstrapResponse {
   page_meta: PageMeta;
   origins: OriginCountry[];
@@ -303,6 +346,7 @@ export interface BootstrapResponse {
     } | null;
     next_run_at: string | null;
     schedule_label: string;
+    cache_mode?: string;
   };
   ads: {
     coupang_disclosure: string;
@@ -338,4 +382,5 @@ export interface TripBriefingResponse {
   coupang_disclosure: string;
   travel_partners: TravelPartner[];
   last_sync_at: string | null;
+  freshness?: DataFreshness;
 }

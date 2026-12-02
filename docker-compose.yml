@@ -24,6 +24,10 @@ services:
       - TZ=Asia/Seoul
       - SYNC_HOUR_KST=6
       - SYNC_MINUTE_KST=30
+      - CACHE_STALE_HOURS=${CACHE_STALE_HOURS:-26}
+      - REALTIME_REFRESH_RPM=${REALTIME_REFRESH_RPM:-12}
+      - REALTIME_CLIENT_RPM=${REALTIME_CLIENT_RPM:-4}
+      - REALTIME_COOLDOWN_SEC=${REALTIME_COOLDOWN_SEC:-180}
       - PUBLIC_BASE_URL=${PUBLIC_BASE_URL:-https://tripwiki.wingcraft.co}
       - ADS_TXT_CONTENT=${ADS_TXT_CONTENT:-}
       # 선택 사항: 공공데이터포털 외교부 해외안전여행 API 키. 비어 있으면 미설정으로 처리 (.env에 값만 넣으면 됨)
