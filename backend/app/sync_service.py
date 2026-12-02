@@ -286,7 +286,7 @@ async def fetch_public_holidays(
                     return False
             except Exception as exc:
                 logger.warning("Holiday fetch failed for %s: %s", code, exc)
-            db.upsert_holidays(code, [], "unavailable")
+            db.upsert_holidays(code, [], "unavailable", preserve_existing_on_error=True)
             return False
 
     results = await asyncio.gather(*(_one(c) for c in unique_codes))
@@ -339,6 +339,7 @@ async def fetch_flight_prices(
                     return False
                 summary = summarize_travelpayouts_offers(resp.json())
                 if not summary:
+                    logger.info("Flight price empty for %s->%s", origin_code, dest_code)
                     return False
                 db.upsert_flight_price_snapshot(
                     origin_code, dest_code, currency, observed_date, summary
@@ -386,6 +387,11 @@ async def sync_all_data(trigger_type: str = "scheduled") -> dict[str, Any]:
             holidays_ok = await fetch_public_holidays(client, sem)
             flights_ok = await fetch_flight_prices(client, sem)
 
+        flights_total = len({
+            info["code"]
+            for info in DEST_AIRPORTS.values()
+            if info["code"] != ORIGIN_AIRPORTS["KR"]["code"]
+        })
         status = "success" if (weather_ok > 0 and fx_ok) else "partial"
         db.finish_sync_log(
             log_id=log_id,
@@ -397,7 +403,7 @@ async def sync_all_data(trigger_type: str = "scheduled") -> dict[str, Any]:
             error_summary=", ".join(errors) if errors else None,
         )
         logger.info(
-            "Sync complete: status=%s weather=%d/%d fx=%s advisories=%d holidays=%d flights=%d",
+            "Sync complete: status=%s weather=%d/%d fx=%s advisories=%d holidays=%d flights=%d/%d",
             status,
             weather_ok,
             len(DESTINATIONS),
@@ -405,6 +411,7 @@ async def sync_all_data(trigger_type: str = "scheduled") -> dict[str, Any]:
             advisories_ok,
             holidays_ok,
             flights_ok,
+            flights_total,
         )
         return {
             "status": status,
@@ -414,12 +421,32 @@ async def sync_all_data(trigger_type: str = "scheduled") -> dict[str, Any]:
             "advisories_ok": advisories_ok,
             "holidays_ok": holidays_ok,
             "flights_ok": flights_ok,
+            "flights_total": flights_total,
         }
+
+
+async def refresh_destination_weather(dest: dict[str, Any]) -> bool:
+    """On-demand single-city weather refresh; preserves existing SQLite cache on failure."""
+    timeout = httpx.Timeout(12.0, connect=6.0)
+    headers = {"User-Agent": USER_AGENT}
+    sem = asyncio.Semaphore(1)
+    async with httpx.AsyncClient(timeout=timeout, headers=headers, follow_redirects=True) as client:
+        return await fetch_destination_weather(client, dest, sem)
+
+
+async def refresh_exchange_rates() -> bool:
+    """On-demand FX refresh; preserves existing SQLite cache on failure."""
+    timeout = httpx.Timeout(12.0, connect=6.0)
+    headers = {"User-Agent": USER_AGENT}
+    async with httpx.AsyncClient(timeout=timeout, headers=headers, follow_redirects=True) as client:
+        return await fetch_exchange_rates(client)
 
 
 def is_db_stale(max_age_hours: float = 18.0) -> bool:
     latest = db.get_latest_sync_log()
     if not latest or latest.get("status") not in ("success", "partial"):
+        return True
+    if len(db.get_all_weather_summary()) < len(DESTINATIONS):
         return True
     finished = latest.get("finished_at")
     if not finished:

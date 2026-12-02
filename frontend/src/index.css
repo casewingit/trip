@@ -444,3 +444,19 @@ body:has(.tb-layout-editor[open],.tb-directory[open]) {overflow:hidden}
   .tb-module-grid[data-default-order] > :is([data-module=clock],[data-module=currency],[data-module=living],[data-module=packing],[data-module=guide],[data-module=flights]) {align-self:start}
 }
 @media (max-width:367px) {.tb-ad {display:none}}
+.tb-footer-disclosure {margin-top:8px;max-width:560px;font-size:13px;line-height:1.55}
+/* Travelpayouts brand booking cards: 4 across on wide screens, distinct tint from the Coupang strip. */
+.tb-brands-strip {background:#EEF6FF}
+@media(min-width:1024px){.tb-brands-grid {grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:768px) and (max-width:1023px){.tb-brands-grid {grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tb-freshness-wrap {margin-top:16px;padding-top:12px;border-top:var(--tb-rule)}
+.tb-freshness-bar {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.tb-freshness-label {font:500 13px/19px var(--tb-sans);color:var(--tb-muted);font-variant-numeric:tabular-nums}
+.tb-freshness-stale {color:var(--tb-visa);font-weight:600}
+.tb-refresh-btn {padding:4px 10px;border:var(--tb-rule);border-radius:var(--tb-button);background:var(--tb-paper);color:var(--tb-body);font:600 12.5px/18px var(--tb-sans)}
+.tb-refresh-btn:hover:not(:disabled) {border-color:var(--tb-brand);color:var(--tb-brand)}
+.tb-refresh-btn:disabled {opacity:.55;cursor:wait}
+.tb-refresh-note {margin:6px 0 0;font:500 13px/19px var(--tb-sans);color:var(--tb-muted)}
+.tb-refresh-note[data-status=refreshed] {color:var(--tb-free)}
+.tb-refresh-note[data-status=rate_limited],.tb-refresh-note[data-status=fallback_cache],.tb-refresh-note[data-status=network_fallback] {color:var(--tb-visa)}
+.tb-flight-freshness {margin:10px 0 0}

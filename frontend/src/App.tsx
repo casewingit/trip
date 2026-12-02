@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useState, type MouseEvent, type ReactNode } from "react";
 import { AlertTriangle, Star } from "lucide-react";
-import type { BootstrapResponse, TripBriefingResponse } from "./types";
+import type { BootstrapResponse, RefreshFeedback, TripBriefingResponse, TripRefreshResponse } from "./types";
 import { HeaderSelector } from "./components/HeaderSelector";
 import { CountryFlag } from "./components/CountryFlag";
 import { ClockModule } from "./components/ClockModule";
@@ -10,7 +10,7 @@ import { CurrencyExchange, LocalEssentials, LocalHolidays, LocalWeather, MOFA, S
 import { CityGuideSection } from "./components/CityGuideSection";
 import { FlightPriceTracker } from "./components/FlightPriceTracker";
 import { PackingSection } from "./components/PackingSection";
-import { CountryPicksStrip, CoupangBottomBanner, TravelPartnersStrip } from "./components/AffiliateBlocks";
+import { CountryPicksStrip, CoupangBottomBanner, TravelBrandsStrip, TravelPartnersStrip } from "./components/AffiliateBlocks";
 import { ReservedAd } from "./components/ReservedAd";
 import { BrandMark } from "./components/BrandMark";
 import { BRAND_DOMAIN, BRAND_TAGLINE } from "./config/brand";
@@ -60,6 +60,8 @@ export default function App() {
   const [bootstrapError, setBootstrapError] = useState<string | null>(null);
   const [tripError, setTripError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [refreshingScope, setRefreshingScope] = useState<"weather" | "fx" | null>(null);
+  const [refreshFeedback, setRefreshFeedback] = useState<Partial<Record<"weather" | "fx", RefreshFeedback>>>({});
 
   const policyPath = isPolicyPath(pathname) ? pathname : null;
   const isBriefing = !policyPath;
@@ -176,6 +178,38 @@ export default function App() {
     setFocusRequest(null);
   }, [policyPath, currentBriefing, focusRequest]);
 
+  useEffect(() => {
+    setRefreshingScope(null);
+    setRefreshFeedback({});
+  }, [destId, originCode]);
+
+  const handleRealtimeRefresh = async (scope: "weather" | "fx") => {
+    if (refreshingScope) return;
+    setRefreshingScope(scope);
+    try {
+      const params = new URLSearchParams({ from: originCode, to: destId, scope });
+      const resp = await fetch(`/api/trip/refresh?${params}`, { method: "POST" });
+      if (!resp.ok) throw new Error("실시간 조회에 실패했습니다.");
+      const data: TripRefreshResponse = await resp.json();
+      setBriefing(data.briefing);
+      setRefreshFeedback((prev) => ({ ...prev, [scope]: data.refresh }));
+      trackEvent("realtime_refresh", { scope, status: data.refresh.status, city: destId });
+    } catch {
+      setRefreshFeedback((prev) => ({
+        ...prev,
+        [scope]: {
+          status: "network_fallback",
+          scope,
+          refreshed: [],
+          retry_after_sec: 0,
+          message: "네트워크 지연으로 기존 캐시 데이터를 유지합니다.",
+        },
+      }));
+    } finally {
+      setRefreshingScope(null);
+    }
+  };
+
   const handleToggleFavorite = (id: string) => {
     setFavorites((prev) => {
       const next = prev.includes(id) ? prev.filter((x) => x !== id) : [id, ...prev];
@@ -220,6 +254,9 @@ export default function App() {
     }
   });
   const countryPicksAfterIdx = visible[2] === "flights" ? 2 : 1;
+  // Travel booking brands follow the city guide (practical "next step"); fall back to the last module.
+  const guideIdx = visible.indexOf("guide");
+  const brandsAfterIdx = guideIdx >= 0 ? guideIdx : visible.length - 1;
   const sync = bootstrap?.sync;
   const lastSync = sync?.latest?.finished_at;
   const openSafety = (event: MouseEvent<HTMLAnchorElement>) => {
@@ -229,8 +266,16 @@ export default function App() {
   };
   const modules: Record<ModuleId, ReactNode> | null = currentBriefing && bootstrap ? {
     clock: <ClockModule key={`${destId}/${originCode}`} origin={currentBriefing.origin} destination={currentBriefing.destination} />,
-    weather: <LocalWeather key={destId} weather={currentBriefing.weather} destination={currentBriefing.destination} />,
-    currency: <CurrencyExchange key={`${destId}/${originCode}`} fx={currentBriefing.fx} />,
+    weather: <LocalWeather key={destId} weather={currentBriefing.weather} destination={currentBriefing.destination}
+      freshness={currentBriefing.freshness?.items.weather}
+      refreshing={refreshingScope === "weather"}
+      feedback={refreshFeedback.weather}
+      onRefresh={() => void handleRealtimeRefresh("weather")} />,
+    currency: <CurrencyExchange key={`${destId}/${originCode}`} fx={currentBriefing.fx}
+      freshness={currentBriefing.freshness?.items.fx}
+      refreshing={refreshingScope === "fx"}
+      feedback={refreshFeedback.fx}
+      onRefresh={() => void handleRealtimeRefresh("fx")} />,
     entry: <section id="entry" aria-labelledby="tb-entry-title">
       <h2 className="tb-sub" id="tb-entry-title">입국 조건</h2>
       <EntryDecision trip={currentBriefing} origins={bootstrap.origins} destinations={bootstrap.destinations} passport={passport}
@@ -291,7 +336,7 @@ export default function App() {
             </label>
           </div>
           <div className="tb-cover-description">
-            {sync && <p className="tb-label tb-sync">{sync.schedule_label}, {lastSync ? `최근 ${formatSyncTimeKst(lastSync).replace(/ KST$/, "")}${sync.latest?.status === "partial" ? " (일부)" : ""}` : "최근 수집 기록 없음"}</p>}
+            {sync && <p className="tb-label tb-sync">{sync.schedule_label} 갱신 후 캐시 제공, {lastSync ? `최근 ${formatSyncTimeKst(lastSync).replace(/ KST$/, "")}${sync.latest?.status === "partial" ? " (일부)" : ""}` : "최근 수집 기록 없음"}</p>}
             <div className="tb-module-jumps" role="group" aria-label="자주 찾는 도구">
               {visible.includes("currency") && <a href="#module-currency">환율 계산 ↓</a>}
               {visible.includes("holidays") && <a href="#module-holidays">공휴일 ↓</a>}
@@ -317,9 +362,18 @@ export default function App() {
               disclosure={currentBriefing.coupang_disclosure}
             />
           )}
-          {/* AdSense slots on complete row breaks only (never stacked directly above the partners strip). */}
+          {!editing && index === brandsAfterIdx && currentBriefing.travel_brands.length > 0 && (
+            <TravelBrandsStrip
+              brands={currentBriefing.travel_brands}
+              cityName={currentBriefing.destination.city_name_ko}
+              cityId={currentBriefing.destination.id}
+              disclosure={currentBriefing.travel_brands_disclosure}
+            />
+          )}
+          {/* AdSense slots on complete row breaks only (never stacked directly above the partners strip or below the brands strip). */}
           {!editing && visible.length > index + 1 && index > countryPicksAfterIdx && rowEnds.has(index) &&
             !(firstEditorialIdx === index + 1 && currentBriefing.travel_partners.length > 0) &&
+            !(index === brandsAfterIdx && currentBriefing.travel_brands.length > 0) &&
             <ReservedAd client={bootstrap.ads.adsense_client} slot={bootstrap.ads.adsense_slot} />}
         </Fragment>)}
         {!editing && firstEditorialIdx === -1 && currentBriefing.travel_partners.length > 0 && (
@@ -346,7 +400,8 @@ export default function App() {
       }} />}
     </main>}
     <footer className="tb-footer"><div className={policyPath ? "document-shell tb-footer-grid" : "tb-wrap tb-footer-grid"}>
-      <div><BrandMark onNavigate={onNavigate} /><p className="tb-label">{BRAND_TAGLINE} ({BRAND_DOMAIN})</p></div>
+      <div><BrandMark onNavigate={onNavigate} /><p className="tb-label">{BRAND_TAGLINE} ({BRAND_DOMAIN})</p>
+        <p className="tb-label tb-footer-disclosure" data-disclosure>이 사이트의 일부 링크는 쿠팡 파트너스, Travelpayouts 등 제휴 링크로, 구매나 예약이 이루어지면 일정액의 수수료를 제공받을 수 있습니다.</p></div>
       <nav aria-label="서비스 안내">{Object.entries(POLICY_LINKS).map(([path, label]) => <a key={path} className="tb-link" href={path} onClick={onNavigate}
         aria-current={pathname === path ? "page" : undefined}>{label}</a>)}</nav>
     </div></footer>

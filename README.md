@@ -41,7 +41,8 @@ curl -X POST http://127.0.0.1:9002/api/admin/sync
 
 ## 공개 문서·검색 인프라
 
-- `/`는 34개 도시 색인, `/city/{seed-id}`는 공유할 수 있는 도시 브리핑 URL입니다. 도시 URL이 브라우저의 저장 도시보다 우선합니다. 표준 URL에는 출발국 쿼리를 포함하지 않습니다.
+- `/`는 40개 도시 색인, `/city/{seed-id}`는 공유할 수 있는 도시 브리핑 URL입니다. 도시 URL이 브라우저의 저장 도시보다 우선합니다. 표준 URL에는 출발국 쿼리를 포함하지 않습니다.
+- 일반 조회(`/api/bootstrap`, `/api/trip`)는 매일 오전 `06:30 KST` 1회 수집된 SQLite 스냅샷과 인메모리 캐시로 응답합니다. 실시간 재조회가 필요할 때는 `POST /api/trip/refresh`가 전역·클라이언트별 RPM 및 대상별 쿨다운(`REALTIME_REFRESH_RPM`, `REALTIME_CLIENT_RPM`, `REALTIME_COOLDOWN_SEC`)을 적용하고, 제한 초과나 외부 지연 시에도 마지막 정상 캐시와 기준 시각(`freshness`)을 그대로 표시합니다.
 - FastAPI는 초기 HTML의 메타·JSON-LD·브리핑을 렌더링하고, Vite 번들이 설치되어 있으면 React가 기존 도구 화면을 표시합니다. 배포 이미지에는 같은 리비전의 프런트 빌드를 사용하세요. 도시 `dateModified`/`lastmod`는 문서 작성·편집일에 근거하며, 개별 정보의 원문 검수일과는 구분합니다.
 - `PUBLIC_BASE_URL`은 canonical·사이트맵·크롤러 안내의 공개 기준 주소입니다(기본 `https://tripwiki.wingcraft.co`). `ADS_TXT_CONTENT`에는 승인된 판매자 레코드만 넣으세요. 비어 있으면 `/ads.txt`는 404입니다. 이 설정은 광고 표시를 켜지 않습니다.
 - 신뢰·정책 문서는 `/about`, `/sources`, `/privacy`, `/terms`에 있습니다. `.venv/bin/pytest -v backend/tests`는 자동 수집을 시작하지 않고 문서 및 브리핑 API를 검증합니다.

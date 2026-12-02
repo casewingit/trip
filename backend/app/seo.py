@@ -25,6 +25,7 @@ SOURCES = (
     ("외교부 0404 — 여행경보 및 특별여행주의보", MOFA_URL),
     ("U.S. State Department — 미국 국무부 해외여행 경보", "https://travel.state.gov/content/travel/en/traveladvisories/traveladvisories.html"),
     ("Nager.Date — 현지 공휴일", "https://date.nager.at/"),
+    ("Travelpayouts (Aviasales) — 항공권 참고 시세", "https://www.travelpayouts.com/"),
 )
 
 
@@ -48,28 +49,30 @@ POLICIES = {
         "description": f"{SITE_NAME}의 날씨, 환율, 경보, 공휴일 출처와 갱신 시각, 검수일의 차이, 오류 정정 방법을 안내합니다.",
         "sections": (
             section("데이터 제공 기관", "날씨와 예보, 환율, 공휴일, 여행경보는 아래 기관에서 수집합니다. 국가별 입국 조건과 원문 링크는 도시별 브리핑을 참고하세요. 외교부 경보 자동 수집은 키가 설정된 경우 사용하며, 미국 국무부 경보와 별도로 표시합니다.", *SOURCES),
-            section("수집 시각과 편집 검수일", "자동 수집은 기본 매일 오전 6시 30분(한국 시간)에 시도합니다. 공급자가 제공한 기준 시각과 서버 수집 시각은 다를 수 있습니다. 편집 검수일은 특정 항목의 원문을 대조한 날짜로, 발효일이나 전체 DB 갱신일이 아닙니다. 미검수, 미지원, 조회 실패는 확인 완료로 처리하지 않습니다."),
+            section("수집 시각과 편집 검수일", "자동 수집은 기본 매일 오전 6시 30분(한국 시간)에 1회 실행하며, 이후 일반 조회에는 저장된 캐시 데이터를 우선 제공합니다. 실시간 재조회가 필요한 경우에도 분당 요청 수(RPM) 제한과 대상별 쿨다운으로 외부 API 오동작을 방지하며, 제한 초과나 일시 장애 시에는 마지막 정상 캐시 데이터를 기준 시각과 함께 표시합니다. 공급자가 제공한 기준 시각과 서버 수집 시각은 다를 수 있습니다. 편집 검수일은 특정 항목의 원문을 대조한 날짜로, 발효일이나 전체 DB 갱신일이 아닙니다. 미검수, 미지원, 조회 실패는 확인 완료로 처리하지 않습니다."),
             section("잘못된 정보가 있나요?", "도시 URL, 수정할 문장, 확인 날짜와 공식 근거를 제보해 주세요. 입국과 경보처럼 여행에 바로 영향을 주는 정보는 여행 전에 공식 기관의 최신 안내를 먼저 확인하세요.", ("프로젝트 이슈 및 정정 제보 (GitHub)", ISSUES_URL)),
         ),
     },
     "privacy": {
         "heading": "개인정보처리방침",
-        "description": f"{SITE_NAME}의 브라우저 저장 항목과 서버 요청, 방문 통계, 제휴 링크 및 광고 쿠키에 관한 안내입니다.",
+        "description": f"{SITE_NAME}의 브라우저 저장 항목과 서버 요청, 방문 통계, 제휴 링크와 제휴 스크립트, 광고 쿠키에 관한 안내입니다.",
         "sections": (
             section("이 브라우저에 저장하는 정보", "출발국, 선택한 여행지, 즐겨찾기, 도시별 체크리스트(직접 작성한 항목과 체크 상태 포함)를 브라우저 localStorage에 저장합니다. 다른 기기로 동기화하지 않으며 브라우저 설정에서 이 사이트의 저장 데이터를 삭제할 수 있습니다."),
             section("서버 요청과 개인정보", "회원가입이나 개인정보 입력 양식을 제공하지 않으며, 이름, 이메일, 여권정보를 서비스 서버에 수집하거나 저장하지 않습니다. 즐겨찾기, 체크리스트와 화면에서 선택한 여권 발급국은 서버에 보내지 않습니다. 브리핑을 조회할 때는 도시 ID와 출발국 코드가 요청에 포함됩니다. 통신 및 보안, 장애 대응 과정의 접속 로그에는 IP 주소 등 기술 정보가 남을 수 있습니다."),
             section("방문 통계와 이용 분석", "서비스를 개선하기 위해 Google Analytics 4와 Microsoft Clarity를 사용합니다. 두 도구는 쿠키나 유사 기술로 방문한 페이지, 클릭과 스크롤 같은 이용 행태, 기기와 브라우저 정보, 대략적인 지역을 수집하며, Clarity는 화면 이용 과정을 재구성한 세션 기록을 만들 수 있습니다. 이름이나 이메일 같은 개인정보는 보내지 않고, 직접 작성한 체크리스트 항목은 Clarity 기록에서 가립니다. 브라우저의 쿠키 설정에서 저장을 거부할 수 있습니다.", ("Google 애널리틱스 개인정보 보호", "https://support.google.com/analytics/answer/6004245?hl=ko"), ("Microsoft 개인정보처리방침", "https://www.microsoft.com/ko-kr/privacy/privacystatement")),
+            section("Travelpayouts 제휴 스크립트", "여행 서비스 제휴를 위해 모든 페이지에서 Travelpayouts(Go Travel Un Limited)가 제공하는 Drive 스크립트를 불러옵니다. 이 스크립트는 페이지의 일부 여행 서비스 링크(항공, 숙소, 투어 등)를 제휴 링크로 바꾸거나 관련 여행 상품을 표시할 수 있으며, 이를 위해 Travelpayouts와 해당 여행 서비스가 브라우저 정보, 방문 및 클릭 내역을 처리하거나 쿠키를 사용할 수 있습니다. 브라우저의 쿠키 설정과 추적 차단 기능으로 제한할 수 있습니다.", ("Travelpayouts 개인정보처리방침", "https://support.travelpayouts.com/hc/en-us/articles/4408491722898-Privacy-Policy")),
             section("제휴 서비스와 광고 쿠키", "준비물의 제휴 링크를 열면 제휴사가 브라우저 정보와 이용 내역을 자체 방침에 따라 처리하거나 쿠키를 사용할 수 있습니다. 향후 Google 광고를 표시하면 Google 및 광고 파트너가 광고 게재, 측정, 맞춤 설정을 위해 쿠키나 유사 식별자를 사용할 수 있습니다. 광고 활성화 전 적용되는 동의 및 선택 절차를 제공하며, 브라우저의 쿠키 설정과 Google 광고 설정에서 선택을 변경할 수 있습니다.", ("Google 광고에 관한 개인정보 안내", "https://policies.google.com/technologies/ads?hl=ko"), ("Google 광고 설정", "https://myadcenter.google.com/")),
             section("문의", "일반적인 개인정보 처리 문의 방법은 서비스 소개를 참고하세요. 외부 문의 게시물에 개인정보를 포함하지 마세요.", ("문의 방법", "/about")),
         ),
     },
     "terms": {
         "heading": "이용조건 및 제휴 안내",
-        "description": f"{SITE_NAME}의 이용조건, 여행 정보의 한계와 쿠팡 파트너스 수수료 고지 원칙입니다.",
+        "description": f"{SITE_NAME}의 이용조건, 여행 정보의 한계와 쿠팡 파트너스, 여행 서비스 제휴 수수료 고지 원칙입니다.",
         "sections": (
             section("참고용 여행 정보", "이 서비스는 여행 준비를 돕는 참고자료이며 법률이나 의료 조언, 입국 가능 여부에 관한 공식 판정이 아닙니다. 여권 종류, 방문 목적, 체류 기간, 경유지에 따라 조건이 달라질 수 있습니다."),
             section("최종 확인과 이용 범위", "정보는 변경되거나 갱신이 늦을 수 있고, 환율은 결제와 환전 수수료를 반영하지 않습니다. 신청, 결제, 출발 전에는 관련 정부 기관, 대사관, 항공사 등 최종 권한이 있는 곳의 최신 원문을 확인하세요. 정상적인 서비스 이용을 방해하거나 출처를 오인시키는 방식으로 정보를 사용하지 마세요.", ("데이터 출처 확인", "/sources")),
             section("쿠팡 파트너스와 광고", "쿠팡 파트너스 활동의 일환으로 제휴 링크를 통한 구매가 이루어지면 일정액의 수수료를 제공받을 수 있습니다. 대가성 제휴는 이용자가 쉽게 알아볼 수 있게 표시하며, 상품의 가격, 배송, 거래 조건은 판매처에서 확인해야 합니다."),
+            section("여행 서비스 제휴 (Travelpayouts)", "항공, 숙소, 투어 등 일부 여행 서비스 링크는 Travelpayouts 제휴 링크로 연결될 수 있으며, 이를 통해 예약이 이루어지면 일정액의 수수료를 제공받을 수 있습니다. 가격, 예약, 환불 조건은 각 여행 서비스에서 확인해야 합니다."),
         ),
     },
 }
@@ -271,6 +274,19 @@ BARE_TEMPLATE = f'<!doctype html><html lang="ko"><head><meta charset="utf-8">' \
                 f'</head><body>{ROOT}</body></html>'
 
 
+# Travelpayouts Drive (affiliate link conversion and travel offers), installed site-wide by the owner's
+# decision on 2026-12-01. Disclosed in /privacy and /terms and in the footer. Snippet as issued by Travelpayouts.
+TRAVELPAYOUTS_DRIVE_SNIPPET = """<script nowprocket data-noptimize="1" data-cfasync="false" data-wpfc-render="false" seraph-accel-crit="1" data-no-defer="1" data-cmp-ab="2">
+  (function () {
+      var script = document.createElement("script");
+      script.async = 1;
+      script.setAttribute("data-cmp-ab","2");
+      script.src = 'https://emrldco.com/NjA5NzY1.js?t=609765';
+      document.head.appendChild(script);
+  })();
+</script>"""
+
+
 def render_html(static_dir: Path, meta: dict, body: str) -> str:
     try:
         template = (static_dir / "index.html").read_text(encoding="utf-8")
@@ -294,6 +310,7 @@ def render_html(static_dir: Path, meta: dict, body: str) -> str:
     <meta property="og:type" content="{og_type}">
     <meta name="twitter:card" content="summary">
     <script id="trip-schema" type="application/ld+json">{schema}</script>
+    {TRAVELPAYOUTS_DRIVE_SNIPPET}
     '''
     return before + head + after.replace(ROOT, f'<div id="root">{body}</div>', 1)
 

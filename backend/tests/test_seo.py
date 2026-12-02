@@ -80,7 +80,7 @@ def test_home_city_index(api):
     assert doc.meta["og:site_name"] == "트립위키"
     assert doc.meta["og:locale"] == "ko_KR"
     assert doc.schema == [{"@type": "WebSite", "name": "트립위키", "alternateName": "TripWiki", "url": BASE + "/", "inLanguage": "ko"}]
-    assert len(DESTINATION_MAP) == 34
+    assert len(DESTINATION_MAP) == 40
     assert [href for href in doc.hrefs if href.startswith("/city/")] == [f"/city/{slug}" for slug in DESTINATION_MAP]
     assert set(POLICIES) <= set(doc.hrefs)
 
@@ -172,7 +172,7 @@ def test_sitemap_only_canonical_200_documents(api):
     root = ET.fromstring(result.content)
     urls = {el.findtext("s:loc", namespaces=ns): el.findtext("s:lastmod", namespaces=ns) for el in root}
     expected = {"/", *POLICIES, *(f"/city/{slug}" for slug in DESTINATION_MAP)}
-    assert len(root) == len(urls) == 39 and set(urls) == {BASE + path for path in expected}
+    assert len(root) == len(urls) == 45 and set(urls) == {BASE + path for path in expected}
     assert urls[BASE + "/city/tw-taipei"] == "2026-11-28"
     assert urls[BASE + "/city/jp-fukuoka"] == "2026-11-28" and urls[BASE + "/"] is None
     for url, lastmod in urls.items():
@@ -187,7 +187,7 @@ def test_robots_and_llms(api):
     llms = api.get("/llms.txt")
     assert llms.status_code == 200 and llms.headers["content-type"] == "text/plain; charset=utf-8"
     assert set(re.findall(r"https://tripwiki\.wingcraft\.co/city/[a-z0-9-]+", llms.text)) == {f"{BASE}/city/{slug}" for slug in DESTINATION_MAP}
-    for text in (*POLICIES, "Open-Meteo", "ExchangeRate-API", "외교부 0404", "U.S. State Department", "Nager.Date", "검수일"):
+    for text in (*POLICIES, "Open-Meteo", "ExchangeRate-API", "외교부 0404", "U.S. State Department", "Nager.Date", "Travelpayouts", "검수일"):
         assert text in llms.text
 
 
@@ -206,9 +206,9 @@ def test_ads_txt_only_from_explicit_config(api, monkeypatch):
 
 @pytest.mark.parametrize("path, terms", [
     ("/about", ["편집 기준", "문의 및 정정"]),
-    ("/sources", ["Open-Meteo", "ExchangeRate-API", "외교부 0404", "U.S. State Department", "Nager.Date", "편집 검수일", "잘못된 정보"]),
-    ("/privacy", ["localStorage", "출발국", "여행지", "즐겨찾기", "체크리스트", "서버", "제휴 링크", "쿠키"]),
-    ("/terms", ["참고용 여행 정보", "최신 원문", "쿠팡 파트너스", "수수료"]),
+    ("/sources", ["Open-Meteo", "ExchangeRate-API", "외교부 0404", "U.S. State Department", "Nager.Date", "Travelpayouts", "편집 검수일", "잘못된 정보"]),
+    ("/privacy", ["localStorage", "출발국", "여행지", "즐겨찾기", "체크리스트", "서버", "제휴 링크", "쿠키", "Travelpayouts"]),
+    ("/terms", ["참고용 여행 정보", "최신 원문", "쿠팡 파트너스", "수수료", "Travelpayouts"]),
 ])
 def test_policies_server_html_and_spa_payload(api, path, terms):
     doc, html = get_document(api, path)
@@ -261,3 +261,11 @@ def test_public_documents_have_no_middle_dots(api):
     for path in ("/", *POLICIES, "/city/jp-tokyo", "/city/tw-taipei", "/city/ae-dubai"):
         _, html = get_document(api, path)
         assert "\u00b7" not in html, path
+
+
+@pytest.mark.parametrize("path", ["/", "/city/jp-tokyo", "/privacy", "/terms"])
+def test_travelpayouts_drive_in_every_document_head(api, path):
+    _, html = get_document(api, path)
+    head = html.split("</head>", 1)[0]
+    assert head.count("https://emrldco.com/NjA5NzY1.js?t=609765") == 1
+    assert html.count("emrldco.com") == 1  # only once, and only in <head>

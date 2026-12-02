@@ -32,7 +32,7 @@ function PriceGauge({ price }: { price: FlightPriceInfo }) {
     <div className="tb-flight-gauge" role="img" aria-label={ariaLabel} data-status={status}>
       <div className="tb-flight-gauge-stage">
         <div className="tb-flight-pin" style={{ left: `${pos}%` }}>
-          <span className="tb-flight-pin-tag">오늘</span>
+          <span className="tb-flight-pin-tag">{price.is_stale ? "최근" : "오늘"}</span>
           <span className="tb-flight-pin-dot" aria-hidden="true" />
         </div>
         <div className="tb-flight-track-bar" aria-hidden="true">
@@ -55,6 +55,7 @@ export function FlightPriceTracker({ trip }: { trip: TripBriefingResponse }) {
   const search = trip.flight_search;
   const price = search?.price;
   const hasPrice = Boolean(price && price.state === "available" && typeof price.today_price === "number");
+  const isUnavailable = price?.state === "unavailable";
   const affiliateUrl = hasPrice ? safeHttps(price?.affiliate_url) : null;
   const flightHours = trip.origin.code === "KR" ? trip.flight_from_origin : null;
 
@@ -79,7 +80,7 @@ export function FlightPriceTracker({ trip }: { trip: TripBriefingResponse }) {
           <div className="tb-flight-hero">
             <div className="tb-flight-amount">
               <div className="tb-flight-eyebrow">
-                <span>오늘 왕복 최저가</span>
+                <span>{price.is_stale ? "최근 왕복 최저가 (캐시)" : "오늘 왕복 최저가"}</span>
                 {price.is_direct !== null && price.is_direct !== undefined && (
                   <span className="tb-flight-direct-tag">{price.is_direct ? "직항" : "경유 포함"}</span>
                 )}
@@ -121,6 +122,11 @@ export function FlightPriceTracker({ trip }: { trip: TripBriefingResponse }) {
               )}
             </div>
           </div>
+          {trip.freshness?.items.flight_price && (
+            <p className={trip.freshness.items.flight_price.is_stale ? "tb-freshness-label tb-freshness-stale tb-flight-freshness" : "tb-freshness-label tb-flight-freshness"}>
+              {trip.freshness.items.flight_price.label}
+            </p>
+          )}
           {affiliateUrl && (
             <p className="tb-flight-disclosure" data-disclosure>
               최저가 항공권 보기 링크는 제휴 링크로, 예약 시 일정 수수료를 제공받을 수 있습니다.
@@ -135,11 +141,15 @@ export function FlightPriceTracker({ trip }: { trip: TripBriefingResponse }) {
               <span aria-hidden="true">→</span>
               <span><strong>{search.destination.code}</strong><small>{search.destination.label}</small></span>
             </p>
-            <span className="tb-flight-status" data-status="pending">오늘 기준 시세 연동 준비 중</span>
+            <span className="tb-flight-status" data-status="pending">
+              {isUnavailable ? "오늘 수집된 왕복 시세 없음" : "오늘 기준 시세 연동 준비 중"}
+            </span>
           </div>
           <div className="tb-flight-bottom">
             <p className="tb-flight-meta-sub">
-              날짜별 최저가 그래프와 가격 변동 알림은 Google 항공편에서 바로 확인할 수 있습니다.
+              {isUnavailable
+                ? "현재 이 노선의 캐시된 왕복 시세가 없어 Google 항공편으로 안내합니다. 날짜별 최저가와 가격 변동 알림을 바로 확인할 수 있습니다."
+                : "날짜별 최저가 그래프와 가격 변동 알림은 Google 항공편에서 바로 확인할 수 있습니다."}
             </p>
             <div className="tb-flight-actions">
               <a

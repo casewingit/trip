@@ -36,7 +36,7 @@ def test_no_key_or_static_default(api):
     assert '전 지역 3단계' in review['summary'] and review['official_sources'] and review['verified_at']
     assert '3단계' not in data['advisory']['mofa_label']
     # The reviewed level stays a dated review fact, separate from the live label.
-    assert review['country_level'] == 3 and review['verified_at'] == '2026-11-30'
+    assert review['country_level'] == 3 and review['verified_at'] == '2026-12-01'
     assert trip(api, 'my-kotakinabalu')['destination']['safety_review'].get('country_level') is None
     assert '시내 전체' in trip(api, 'my-kotakinabalu')['destination']['safety_review']['summary']
 
@@ -125,7 +125,7 @@ def test_legacy_empty_db_migration(tmp_path, monkeypatch):
 
 
 @pytest.mark.parametrize('code, terms', {
-    'TW':['TWAC','7일'], 'TH':['TDAC','무료','포함 3일'], 'CN':['2026-12-31','30일','전자 입국신고서'],
+    'TW':['TWAC','7일'], 'TH':['TDAC','무료','포함 3일'], 'CN':['2028-12-31','30일','전자 입국신고서'],
     'ID':['All Indonesia','500,000','150,000'], 'US':['ESTA','40.62'], 'GU':['G-CNMI','45일'],
     'GB':['GBP 20','airside'], 'AU':['AUD 20'], 'CA':['CAD 7','육로'], 'NZ':['117','123','면제'],
     **dict.fromkeys(['FR','IT','ES','CH','CZ','DE'],['EES','ETIAS','미시행']),
@@ -144,13 +144,14 @@ def test_entry_data(api,code,terms):
         assert 'CCC' in str(DESTINATION_MAP['cn-shanghai']['safety_notes'])
 
 
-def test_34_city_contract(api):
-    expected = '''jp-tokyo jp-osaka jp-fukuoka jp-sapporo jp-okinawa tw-taipei hk-hongkong cn-shanghai
-        vn-danang vn-nhatrang vn-phuquoc th-bangkok th-chiangmai sg-singapore ph-cebu id-bali my-kotakinabalu
-        fr-paris gb-london it-rome es-barcelona ch-interlaken cz-prague de-frankfurt tr-istanbul us-newyork us-la
-        us-hawaii gu-guam ca-vancouver au-sydney nz-auckland ae-dubai kr-seoul'''.split()
+def test_40_city_contract(api):
+    expected = '''jp-tokyo jp-osaka jp-fukuoka jp-sapporo jp-okinawa tw-taipei hk-hongkong cn-shanghai cn-beijing
+        vn-danang vn-nhatrang vn-phuquoc vn-hanoi vn-hochiminh th-bangkok th-chiangmai th-phuket sg-singapore ph-cebu
+        id-bali my-kotakinabalu my-kualalumpur fr-paris gb-london it-rome es-barcelona ch-interlaken cz-prague
+        de-frankfurt tr-istanbul us-newyork us-la us-hawaii gu-guam ca-vancouver au-sydney au-melbourne
+        nz-auckland ae-dubai kr-seoul'''.split()
     compact = api.get('/api/bootstrap').json()['destinations']
-    assert len(compact) == 34 and {d['id'] for d in compact} == set(expected)
+    assert len(compact) == 40 and {d['id'] for d in compact} == set(expected)
     for slug in expected:
         data = trip(api,slug)
         dest = data['destination']

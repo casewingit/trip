@@ -25,6 +25,7 @@ CITY_SUBDIVISIONS: dict[str, str] = {
     "ch-interlaken": "CH-BE",
     "ca-vancouver": "CA-BC",
     "au-sydney": "AU-NSW",
+    "au-melbourne": "AU-VIC",
     "nz-auckland": "NZ-AUK",
 }
 
