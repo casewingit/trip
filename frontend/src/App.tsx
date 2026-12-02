@@ -17,7 +17,7 @@ import { BRAND_DOMAIN, BRAND_TAGLINE } from "./config/brand";
 import { PolicyPage } from "./components/PolicyPage";
 import { applyPageMeta, cityAt, cityHref, followLocalLink, isPolicyPath, POLICY_LINKS, type FollowLink } from "./utils/routes";
 import { formatSyncTimeKst } from "./utils/time";
-import { trackEvent } from "./utils/analytics";
+import { initAnalytics, trackEvent } from "./utils/analytics";
 
 import { DEFAULT_ORDER, readLayout, saveLayout, type ModuleId } from "./utils/layout";
 
@@ -88,7 +88,9 @@ export default function App() {
         const resp = await fetch("/api/bootstrap", { signal: controller.signal });
         if (!resp.ok) throw new Error("초기 데이터를 불러오지 못했습니다.");
         const data: BootstrapResponse = await resp.json();
-        if (!controller.signal.aborted) setBootstrap(data);
+        if (controller.signal.aborted) return;
+        setBootstrap(data);
+        initAnalytics(data.analytics);
       } catch (err) {
         if (!controller.signal.aborted) setBootstrapError(err instanceof Error ? err.message : "네트워크 오류");
       }

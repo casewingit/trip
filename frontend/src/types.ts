@@ -1,3 +1,4 @@
+import type { AnalyticsConfig } from "./utils/analytics";
 export interface OriginCountry {
   code: string;
   name_ko: string;
@@ -355,6 +356,7 @@ export interface BootstrapResponse {
     adsense_slot: string;
     travel_partners: TravelPartner[];
   };
+  analytics?: AnalyticsConfig;
 }
 
 export interface TripBriefingResponse {

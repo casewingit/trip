@@ -55,10 +55,11 @@ POLICIES = {
     },
     "privacy": {
         "heading": "개인정보처리방침",
-        "description": f"{SITE_NAME}의 브라우저 저장 항목과 서버 요청, 제휴 링크와 제휴 스크립트, 광고 쿠키에 관한 안내입니다.",
+        "description": f"{SITE_NAME}의 브라우저 저장 항목과 서버 요청, 방문 통계, 제휴 링크와 제휴 스크립트, 광고 쿠키에 관한 안내입니다.",
         "sections": (
             section("이 브라우저에 저장하는 정보", "출발국, 선택한 여행지, 즐겨찾기, 도시별 체크리스트(직접 작성한 항목과 체크 상태 포함)를 브라우저 localStorage에 저장합니다. 다른 기기로 동기화하지 않으며 브라우저 설정에서 이 사이트의 저장 데이터를 삭제할 수 있습니다."),
             section("서버 요청과 개인정보", "회원가입이나 개인정보 입력 양식을 제공하지 않으며, 이름, 이메일, 여권정보를 서비스 서버에 수집하거나 저장하지 않습니다. 즐겨찾기, 체크리스트와 화면에서 선택한 여권 발급국은 서버에 보내지 않습니다. 브리핑을 조회할 때는 도시 ID와 출발국 코드가 요청에 포함됩니다. 통신 및 보안, 장애 대응 과정의 접속 로그에는 IP 주소 등 기술 정보가 남을 수 있습니다."),
+            section("방문 통계와 이용 분석", "서비스를 개선하기 위해 Google Analytics 4와 Microsoft Clarity를 사용합니다. 두 도구는 쿠키나 유사 기술로 방문한 페이지, 클릭과 스크롤 같은 이용 행태, 기기와 브라우저 정보, 대략적인 지역을 수집하며, Clarity는 화면 이용 과정을 재구성한 세션 기록을 만들 수 있습니다. 이름이나 이메일 같은 개인정보는 보내지 않고, 직접 작성한 체크리스트 항목은 Clarity 기록에서 가립니다. 브라우저의 쿠키 설정에서 저장을 거부할 수 있습니다.", ("Google 애널리틱스 개인정보 보호", "https://support.google.com/analytics/answer/6004245?hl=ko"), ("Microsoft 개인정보처리방침", "https://www.microsoft.com/ko-kr/privacy/privacystatement")),
             section("Travelpayouts 제휴 스크립트", "여행 서비스 제휴를 위해 모든 페이지에서 Travelpayouts(Go Travel Un Limited)가 제공하는 Drive 스크립트를 불러옵니다. 이 스크립트는 페이지의 일부 여행 서비스 링크(항공, 숙소, 투어 등)를 제휴 링크로 바꾸거나 관련 여행 상품을 표시할 수 있으며, 이를 위해 Travelpayouts와 해당 여행 서비스가 브라우저 정보, 방문 및 클릭 내역을 처리하거나 쿠키를 사용할 수 있습니다. 브라우저의 쿠키 설정과 추적 차단 기능으로 제한할 수 있습니다.", ("Travelpayouts 개인정보처리방침", "https://support.travelpayouts.com/hc/en-us/articles/4408491722898-Privacy-Policy")),
             section("제휴 서비스와 광고 쿠키", "준비물의 제휴 링크를 열면 제휴사가 브라우저 정보와 이용 내역을 자체 방침에 따라 처리하거나 쿠키를 사용할 수 있습니다. 향후 Google 광고를 표시하면 Google 및 광고 파트너가 광고 게재, 측정, 맞춤 설정을 위해 쿠키나 유사 식별자를 사용할 수 있습니다. 광고 활성화 전 적용되는 동의 및 선택 절차를 제공하며, 브라우저의 쿠키 설정과 Google 광고 설정에서 선택을 변경할 수 있습니다.", ("Google 광고에 관한 개인정보 안내", "https://policies.google.com/technologies/ads?hl=ko"), ("Google 광고 설정", "https://myadcenter.google.com/")),
             section("문의", "일반적인 개인정보 처리 문의 방법은 서비스 소개를 참고하세요. 외부 문의 게시물에 개인정보를 포함하지 마세요.", ("문의 방법", "/about")),
