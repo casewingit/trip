@@ -8,9 +8,11 @@ from __future__ import annotations
 
 import math
 import os
+from datetime import datetime
 from statistics import median
 from typing import Any
 from urllib.parse import quote
+from zoneinfo import ZoneInfo
 
 TRAVELPAYOUTS_ENDPOINT = "https://api.travelpayouts.com/aviasales/v3/prices_for_dates"
 AVIASALES_BASE = "https://www.aviasales.com"
@@ -121,6 +123,7 @@ def build_flight_price_view(
     currency: str,
     token_configured: bool | None = None,
     marker: str | None = None,
+    today: str | None = None,
 ) -> dict[str, Any]:
     """Build API payload for the flight price & market-gauge module.
 
@@ -175,12 +178,16 @@ def build_flight_price_view(
     transfers = latest.get("transfers")
     is_direct = transfers == 0 if isinstance(transfers, int) else None
 
+    today_str = today or datetime.now(ZoneInfo("Asia/Seoul")).date().isoformat()
+    is_stale = str(latest["observed_date"]) < today_str
+
     return {
         "state": "available",
         "provider": "Travelpayouts (Aviasales)",
         "currency": currency,
         "observed_date": latest["observed_date"],
         "fetched_at": latest["fetched_at"],
+        "is_stale": is_stale,
         "today_price": today_price,
         "typical_price": typical_price,
         "diff_pct": diff_pct,

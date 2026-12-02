@@ -7,6 +7,9 @@ MISSION_PHONES = {
     # overseas.mofa.go.kr/vn-hochiminh-ko: 대표번호 +84-(0)28-3822-5757 (나트랑, 푸꾸옥 관할)
     "vn-nhatrang": "+84-28-3822-5757",
     "vn-phuquoc": "+84-28-3822-5757",
+    "vn-hochiminh": "+84-28-3822-5757",
+    # overseas.mofa.go.kr/vn-ko: 대표번호 +84-24-3831-5111
+    "vn-hanoi": "+84-24-3831-5111",
     # overseas.mofa.go.kr/vn-danang-ko: 대표번호 +84-23-6356-6100~6104
     "vn-danang": "+84-236-356-6100",
     # overseas.mofa.go.kr/id-bali-ko: 발리 분관 대표 +62-361-9588-040
@@ -24,10 +27,13 @@ MISSION_PHONES = {
     "tw-taipei": "+886-2-2758-8320",
     "hk-hongkong": "+852-2529-4141",
     "cn-shanghai": "+86-21-6295-5000",
+    "cn-beijing": "+86-10-8531-0700",
     "th-bangkok": "+66-2-481-6000",
     "th-chiangmai": "+66-2-481-6000",
+    "th-phuket": "+66-2-481-6000",
     "sg-singapore": "+65-6256-1188",
     "my-kotakinabalu": "+60-3-4251-2336",
+    "my-kualalumpur": "+60-3-4251-2336",
     "fr-paris": "+33-1-4753-0101",
     "gb-london": "+44-20-7227-5500",
     "it-rome": "+39-06-420-4021",
@@ -41,6 +47,7 @@ MISSION_PHONES = {
     "gu-guam": "+1-671-647-6488",
     "ca-vancouver": "+1-604-681-9581",
     "au-sydney": "+61-2-9210-0200",
+    "au-melbourne": "+61-3-9533-3800",
     "nz-auckland": "+64-9-379-0818",
 }
 
@@ -50,7 +57,7 @@ def test_mission_phone_matches_official_page(dest_id, phone):
     assert DESTINATION_MAP[dest_id]["emergency"]["embassy"] == phone
 
 
-@pytest.mark.parametrize("dest_id", ["vn-danang", "vn-nhatrang", "vn-phuquoc"])
+@pytest.mark.parametrize("dest_id", ["vn-danang", "vn-nhatrang", "vn-phuquoc", "vn-hanoi", "vn-hochiminh"])
 def test_vietnam_pre_arrival_declaration_and_vape_ban(dest_id):
     d = DESTINATION_MAP[dest_id]
     assert "사전입국신고(PAI)" in d["visa_summary"] and "72시간" in d["visa_summary"]

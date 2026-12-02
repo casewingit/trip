@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useState, type MouseEvent, type ReactNode } from "react";
 import { AlertTriangle, Star } from "lucide-react";
-import type { BootstrapResponse, TripBriefingResponse } from "./types";
+import type { BootstrapResponse, RefreshFeedback, TripBriefingResponse, TripRefreshResponse } from "./types";
 import { HeaderSelector } from "./components/HeaderSelector";
 import { CountryFlag } from "./components/CountryFlag";
 import { ClockModule } from "./components/ClockModule";
@@ -60,6 +60,8 @@ export default function App() {
   const [bootstrapError, setBootstrapError] = useState<string | null>(null);
   const [tripError, setTripError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [refreshingScope, setRefreshingScope] = useState<"weather" | "fx" | null>(null);
+  const [refreshFeedback, setRefreshFeedback] = useState<Partial<Record<"weather" | "fx", RefreshFeedback>>>({});
 
   const policyPath = isPolicyPath(pathname) ? pathname : null;
   const isBriefing = !policyPath;
@@ -174,6 +176,38 @@ export default function App() {
     setFocusRequest(null);
   }, [policyPath, currentBriefing, focusRequest]);
 
+  useEffect(() => {
+    setRefreshingScope(null);
+    setRefreshFeedback({});
+  }, [destId, originCode]);
+
+  const handleRealtimeRefresh = async (scope: "weather" | "fx") => {
+    if (refreshingScope) return;
+    setRefreshingScope(scope);
+    try {
+      const params = new URLSearchParams({ from: originCode, to: destId, scope });
+      const resp = await fetch(`/api/trip/refresh?${params}`, { method: "POST" });
+      if (!resp.ok) throw new Error("실시간 조회에 실패했습니다.");
+      const data: TripRefreshResponse = await resp.json();
+      setBriefing(data.briefing);
+      setRefreshFeedback((prev) => ({ ...prev, [scope]: data.refresh }));
+      trackEvent("realtime_refresh", { scope, status: data.refresh.status, city: destId });
+    } catch {
+      setRefreshFeedback((prev) => ({
+        ...prev,
+        [scope]: {
+          status: "network_fallback",
+          scope,
+          refreshed: [],
+          retry_after_sec: 0,
+          message: "네트워크 지연으로 기존 캐시 데이터를 유지합니다.",
+        },
+      }));
+    } finally {
+      setRefreshingScope(null);
+    }
+  };
+
   const handleToggleFavorite = (id: string) => {
     setFavorites((prev) => {
       const next = prev.includes(id) ? prev.filter((x) => x !== id) : [id, ...prev];
@@ -230,8 +264,16 @@ export default function App() {
   };
   const modules: Record<ModuleId, ReactNode> | null = currentBriefing && bootstrap ? {
     clock: <ClockModule key={`${destId}/${originCode}`} origin={currentBriefing.origin} destination={currentBriefing.destination} />,
-    weather: <LocalWeather key={destId} weather={currentBriefing.weather} destination={currentBriefing.destination} />,
-    currency: <CurrencyExchange key={`${destId}/${originCode}`} fx={currentBriefing.fx} />,
+    weather: <LocalWeather key={destId} weather={currentBriefing.weather} destination={currentBriefing.destination}
+      freshness={currentBriefing.freshness?.items.weather}
+      refreshing={refreshingScope === "weather"}
+      feedback={refreshFeedback.weather}
+      onRefresh={() => void handleRealtimeRefresh("weather")} />,
+    currency: <CurrencyExchange key={`${destId}/${originCode}`} fx={currentBriefing.fx}
+      freshness={currentBriefing.freshness?.items.fx}
+      refreshing={refreshingScope === "fx"}
+      feedback={refreshFeedback.fx}
+      onRefresh={() => void handleRealtimeRefresh("fx")} />,
     entry: <section id="entry" aria-labelledby="tb-entry-title">
       <h2 className="tb-sub" id="tb-entry-title">입국 조건</h2>
       <EntryDecision trip={currentBriefing} origins={bootstrap.origins} destinations={bootstrap.destinations} passport={passport}
@@ -292,7 +334,7 @@ export default function App() {
             </label>
           </div>
           <div className="tb-cover-description">
-            {sync && <p className="tb-label tb-sync">{sync.schedule_label}, {lastSync ? `최근 ${formatSyncTimeKst(lastSync).replace(/ KST$/, "")}${sync.latest?.status === "partial" ? " (일부)" : ""}` : "최근 수집 기록 없음"}</p>}
+            {sync && <p className="tb-label tb-sync">{sync.schedule_label} 갱신 후 캐시 제공, {lastSync ? `최근 ${formatSyncTimeKst(lastSync).replace(/ KST$/, "")}${sync.latest?.status === "partial" ? " (일부)" : ""}` : "최근 수집 기록 없음"}</p>}
             <div className="tb-module-jumps" role="group" aria-label="자주 찾는 도구">
               {visible.includes("currency") && <a href="#module-currency">환율 계산 ↓</a>}
               {visible.includes("holidays") && <a href="#module-holidays">공휴일 ↓</a>}

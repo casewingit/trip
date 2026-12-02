@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import sqlite3
+import threading
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
@@ -12,6 +13,21 @@ from typing import Any, Iterator
 
 DATA_DIR = Path(os.environ.get("TRIP_DATA_DIR", "/app/data"))
 DB_PATH = DATA_DIR / "trip.db"
+
+_cache_lock = threading.Lock()
+_cache_version = 0
+
+
+def get_cache_version() -> int:
+    with _cache_lock:
+        return _cache_version
+
+
+def bump_cache_version() -> int:
+    global _cache_version
+    with _cache_lock:
+        _cache_version += 1
+        return _cache_version
 
 
 def ensure_data_dir() -> None:
@@ -143,6 +159,7 @@ def upsert_weather(
                 json.dumps(aqi_data, ensure_ascii=False),
             ),
         )
+    bump_cache_version()
 
 
 def get_weather(destination_id: str) -> dict[str, Any] | None:
@@ -197,6 +214,7 @@ def upsert_exchange_rates(
                 json.dumps(rates, ensure_ascii=False),
             ),
         )
+    bump_cache_version()
 
 
 def get_exchange_rates(base_code: str = "USD") -> dict[str, Any] | None:
@@ -251,6 +269,7 @@ def upsert_advisory(
                 mofa_summary,
             ),
         )
+    bump_cache_version()
 
 
 def get_advisory(country_code: str) -> dict[str, Any] | None:
@@ -273,6 +292,7 @@ def save_advisory_feed(code: str, provider: str, rows: list[dict] | None) -> Non
         else:
             conn.execute("INSERT OR REPLACE INTO advisory_feeds VALUES (?, ?, 'available', ?, ?)",
                          (code, provider, utc_now_iso(), json.dumps(rows, ensure_ascii=False)))
+    bump_cache_version()
 
 
 def get_advisory_feeds() -> dict:
@@ -283,8 +303,22 @@ def get_advisory_feeds() -> dict:
     } for r in rows}
 
 
-def upsert_holidays(country_code: str, holidays: list[dict[str, Any]], state: str) -> None:
+def upsert_holidays(
+    country_code: str,
+    holidays: list[dict[str, Any]],
+    state: str,
+    *,
+    preserve_existing_on_error: bool = False,
+) -> None:
     with get_conn() as conn:
+        if preserve_existing_on_error and state == "unavailable":
+            existing = conn.execute(
+                "SELECT state, holidays_json FROM public_holidays WHERE country_code = ?",
+                (country_code,),
+            ).fetchone()
+            if existing and existing["state"] in ("has_events", "confirmed_empty"):
+                # Keep the last known good holiday cache intact rather than wiping it on transient upstream errors.
+                return
         conn.execute(
             """
             INSERT INTO public_holidays (country_code, fetched_at, holidays_json, state)
@@ -295,6 +329,7 @@ def upsert_holidays(country_code: str, holidays: list[dict[str, Any]], state: st
             """,
             (country_code, utc_now_iso(), json.dumps(holidays, ensure_ascii=False), state),
         )
+    bump_cache_version()
 
 
 def get_holidays(country_code: str) -> dict[str, Any] | None:
@@ -357,6 +392,7 @@ def finish_sync_log(
                 log_id,
             ),
         )
+    bump_cache_version()
 
 
 def get_latest_sync_log() -> dict[str, Any] | None:
@@ -420,6 +456,7 @@ def upsert_flight_price_snapshot(
                 summary.get("affiliate_path"),
             ),
         )
+    bump_cache_version()
 
 
 def get_flight_price_history(

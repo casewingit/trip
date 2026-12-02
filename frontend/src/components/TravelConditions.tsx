@@ -1,8 +1,50 @@
 import { useState } from "react";
-import type { PublicHoliday, TripBriefingResponse } from "../types";
+import type { FreshnessItem, PublicHoliday, RefreshFeedback, TripBriefingResponse } from "../types";
 import { formatShortWeekday, getAqiMeta, getOutfitTip, getWeatherMeta } from "../utils/time";
 import { WeatherIcon } from "./WeatherIcon";
 import { trackEvent } from "../utils/analytics";
+
+function FreshnessFooter({
+  item,
+  refreshing,
+  feedback,
+  onRefresh,
+  refreshLabel = "최신 확인",
+}: {
+  item?: FreshnessItem;
+  refreshing?: boolean;
+  feedback?: RefreshFeedback | null;
+  onRefresh?: () => void;
+  refreshLabel?: string;
+}) {
+  if (!item && !onRefresh && !feedback) return null;
+  return (
+    <div className="tb-freshness-wrap">
+      <div className="tb-freshness-bar">
+        {item && (
+          <span className={item.is_stale ? "tb-freshness-label tb-freshness-stale" : "tb-freshness-label"}>
+            {item.label}
+          </span>
+        )}
+        {onRefresh && (
+          <button
+            type="button"
+            className="tb-refresh-btn"
+            disabled={refreshing}
+            onClick={onRefresh}
+          >
+            {refreshing ? "확인 중..." : refreshLabel}
+          </button>
+        )}
+      </div>
+      {feedback && (
+        <p className="tb-refresh-note" role="status" data-status={feedback.status}>
+          {feedback.message}
+        </p>
+      )}
+    </div>
+  );
+}
 
 export const MOFA = "https://www.0404.go.kr/ntnSafetyInfo/list";
 export function SafetyBrief({ trip }: {trip: TripBriefingResponse}) {
@@ -26,7 +68,19 @@ const measure = (value: number | null | undefined, unit: string) => typeof value
 const localDate = (zone: string) => new Intl.DateTimeFormat("sv-SE", {timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit"}).format(new Date());
 const sunTime = (value?: string | null) => value?.match(/T(\d{2}:\d{2})/)?.[1] ?? null;
 
-export function LocalWeather({ weather, destination }: Pick<TripBriefingResponse, "weather" | "destination">) {
+export function LocalWeather({
+  weather,
+  destination,
+  freshness,
+  refreshing,
+  feedback,
+  onRefresh,
+}: Pick<TripBriefingResponse, "weather" | "destination"> & {
+  freshness?: FreshnessItem;
+  refreshing?: boolean;
+  feedback?: RefreshFeedback | null;
+  onRefresh?: () => void;
+}) {
   const current = weather?.current;
   const first = weather?.daily[0];
   const aq = weather?.aqi.us_aqi;
@@ -64,6 +118,7 @@ export function LocalWeather({ weather, destination }: Pick<TripBriefingResponse
         </li>;
       })}</ul> : <p>예보를 확인할 수 없습니다.</p>}
     </> : <p>현재 날씨를 확인할 수 없습니다.</p>}
+    <FreshnessFooter item={freshness} refreshing={refreshing} feedback={feedback} onRefresh={onRefresh} refreshLabel="실시간 날씨 확인" />
   </section>;
 }
 
@@ -75,7 +130,18 @@ function convert(value: string, rate: number) {
   const decimals = result >= 1 ? 2 : 4;
   return String(Number(result.toFixed(decimals)));
 }
-export function CurrencyExchange({fx}: Pick<TripBriefingResponse, "fx">) {
+export function CurrencyExchange({
+  fx,
+  freshness,
+  refreshing,
+  feedback,
+  onRefresh,
+}: Pick<TripBriefingResponse, "fx"> & {
+  freshness?: FreshnessItem;
+  refreshing?: boolean;
+  feedback?: RefreshFeedback | null;
+  onRefresh?: () => void;
+}) {
   const [amount, setAmount] = useState({ side: "dest", value: String(fx?.unit ?? 1) });
   return <section aria-labelledby="tb-fx-heading"><h2 id="tb-fx-heading" className="tb-sub">환율 계산기</h2>
     {fx ? <>
@@ -107,6 +173,7 @@ export function CurrencyExchange({fx}: Pick<TripBriefingResponse, "fx">) {
         )}
       </div>
     </> : <p>환율을 확인할 수 없습니다.</p>}
+    <FreshnessFooter item={freshness} refreshing={refreshing} feedback={feedback} onRefresh={onRefresh} refreshLabel="실시간 환율 확인" />
   </section>;
 }
 
@@ -156,5 +223,6 @@ export function LocalHolidays({ trip }: {trip: TripBriefingResponse}) {
     {state === "has_events" && trip.holidays_source && <p className="tb-holiday-source">
       <a className="tb-link" href={trip.holidays_source.url} target="_blank" rel="noopener noreferrer">{trip.holidays_source.label}</a> (검수 {trip.holidays_source.verified_at})
     </p>}
+    <FreshnessFooter item={trip.freshness?.items.holidays} />
   </section>;
 }
