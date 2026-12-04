@@ -55,6 +55,21 @@ curl -X POST http://127.0.0.1:9002/api/admin/sync
 - `PUBLIC_BASE_URL`은 canonical·사이트맵·크롤러 안내의 공개 기준 주소입니다(기본 `https://tripwiki.wingcraft.co`). `ADS_TXT_CONTENT`에는 승인된 판매자 레코드만 넣으세요. 비어 있으면 `/ads.txt`는 404입니다. 이 설정은 광고 표시를 켜지 않습니다.
 - 신뢰·정책 문서는 `/about`, `/sources`, `/privacy`, `/terms`에 있습니다. `.venv/bin/pytest -v backend/tests`는 자동 수집을 시작하지 않고 문서 및 브리핑 API를 검증합니다.
 
+## SEO · GEO(AI 검색 크롤러) · KPI 계측
+
+- **크롤러 엔드포인트**:
+  - [`/robots.txt`](https://tripwiki.wingcraft.co/robots.txt), [`/sitemap.xml`](https://tripwiki.wingcraft.co/sitemap.xml), [`/llms.txt`](https://tripwiki.wingcraft.co/llms.txt)
+- **검색 등록**:
+  - **Google Search Console**: `wingcraft.co` 도메인 속성(Cloudflare DNS TXT 인증)에서 `https://tripwiki.wingcraft.co/sitemap.xml` 제출
+  - **네이버 서치어드바이저**: SSR `<head>`의 `<meta name="naver-site-verification" ...>`로 소유 확인 후 `https://tripwiki.wingcraft.co/sitemap.xml` 제출
+- **Cloudflare AI 봇 설정 (GEO)**:
+  - Cloudflare `AI Crawl Control`에서 `OAI-SearchBot`, `ChatGPT-User`, `PerplexityBot`, `Claude-SearchBot`, `Google-Extended` 등 **검색·인용 봇 허용(Allow)** 및 **Cloudflare Managed `robots.txt` 끄기(Off)** 권장
+  - `Security → Events`에서 네이버 `Yeti`나 AI 검색봇이 `Bot Fight Mode`에 차단되지 않는지 점검
+- **KPI 계측 (GA4 · Microsoft Clarity)**:
+  - `.env`에 `GA4_MEASUREMENT_ID=G-XXXXXXXXXX`(대문자 `G-`)와 `CLARITY_PROJECT_ID=abcdefghij`를 넣고 `docker compose up -d --no-build`로 재시작하면 자동 활성화됩니다(미설정 시 외부 스크립트 0개 로드).
+  - 반영 확인: `https://tripwiki.wingcraft.co/api/bootstrap` 응답의 `analytics` 필드 확인.
+
 ## 운영 체크리스트
 
-키·계정 설정, 결정 대기 항목, 정기 검수 일정, 배포 절차는 [`docs/OPERATIONS.md`](docs/OPERATIONS.md)에 있습니다.
+- 키·계정 설정, 결정 대기 항목, 정기 검수 일정, 배포 절차는 [`docs/OPERATIONS.md`](docs/OPERATIONS.md)에 있습니다.
+- 홈서버 공통 런칭·`home-deployer`·GA4/Clarity·검색 등록·Cloudflare AI 봇 운영 플레이북은 [casewingit/linux-server-setting `docs/09-launch-seo-analytics-and-ops-playbook.md`](https://github.com/casewingit/linux-server-setting/blob/main/docs/09-launch-seo-analytics-and-ops-playbook.md)를 참고합니다.
