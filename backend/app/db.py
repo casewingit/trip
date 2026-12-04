@@ -105,6 +105,10 @@ def init_db() -> None:
                 transfers INTEGER,
                 airline TEXT,
                 affiliate_path TEXT,
+                annual_p25_price INTEGER,
+                window_label TEXT,
+                sample_depart_date TEXT,
+                sample_return_date TEXT,
                 PRIMARY KEY (origin_code, dest_code, currency, observed_date)
             );
 
@@ -128,6 +132,16 @@ def init_db() -> None:
             # Legacy [] meant either no events or unsupported; never infer confirmed_empty.
             conn.execute("ALTER TABLE public_holidays ADD COLUMN state TEXT NOT NULL DEFAULT 'unavailable'")
             conn.execute("UPDATE public_holidays SET state='has_events' WHERE holidays_json != '[]'")
+
+        flight_cols = {r['name'] for r in conn.execute('PRAGMA table_info(flight_price_history)')}
+        if 'annual_p25_price' not in flight_cols:
+            conn.execute("ALTER TABLE flight_price_history ADD COLUMN annual_p25_price INTEGER")
+        if 'window_label' not in flight_cols:
+            conn.execute("ALTER TABLE flight_price_history ADD COLUMN window_label TEXT")
+        if 'sample_depart_date' not in flight_cols:
+            conn.execute("ALTER TABLE flight_price_history ADD COLUMN sample_depart_date TEXT")
+        if 'sample_return_date' not in flight_cols:
+            conn.execute("ALTER TABLE flight_price_history ADD COLUMN sample_return_date TEXT")
 
 
 def utc_now_iso() -> str:
@@ -424,9 +438,10 @@ def upsert_flight_price_snapshot(
             INSERT INTO flight_price_history (
                 origin_code, dest_code, currency, observed_date, fetched_at,
                 min_price, median_price, p25_price, p75_price, sample_count,
-                direct_min_price, transfers, airline, affiliate_path
+                direct_min_price, transfers, airline, affiliate_path,
+                annual_p25_price, window_label, sample_depart_date, sample_return_date
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(origin_code, dest_code, currency, observed_date) DO UPDATE SET
                 fetched_at = excluded.fetched_at,
                 min_price = excluded.min_price,
@@ -437,7 +452,11 @@ def upsert_flight_price_snapshot(
                 direct_min_price = excluded.direct_min_price,
                 transfers = excluded.transfers,
                 airline = excluded.airline,
-                affiliate_path = excluded.affiliate_path
+                affiliate_path = excluded.affiliate_path,
+                annual_p25_price = excluded.annual_p25_price,
+                window_label = excluded.window_label,
+                sample_depart_date = excluded.sample_depart_date,
+                sample_return_date = excluded.sample_return_date
             """,
             (
                 origin_code.upper(),
@@ -454,6 +473,10 @@ def upsert_flight_price_snapshot(
                 summary.get("transfers"),
                 summary.get("airline"),
                 summary.get("affiliate_path"),
+                summary.get("annual_p25_price"),
+                summary.get("window_label"),
+                summary.get("sample_depart_date"),
+                summary.get("sample_return_date"),
             ),
         )
     bump_cache_version()

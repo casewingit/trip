@@ -15,7 +15,11 @@ import httpx
 
 from . import db
 from .airports import DEST_AIRPORTS, ORIGIN_AIRPORTS
-from .flight_prices import TRAVELPAYOUTS_ENDPOINT, summarize_travelpayouts_offers
+from .flight_prices import (
+    TRAVELPAYOUTS_ENDPOINT,
+    near_departure_months,
+    summarize_realistic_offers,
+)
 from .seed_data import DESTINATIONS
 
 logger = logging.getLogger("trip.sync")
@@ -297,47 +301,69 @@ async def fetch_public_holidays(
 async def fetch_flight_prices(
     client: httpx.AsyncClient, sem: asyncio.Semaphore
 ) -> int:
-    """Fetch cached round-trip flight price snapshots from Travelpayouts Data API v3."""
+    """Fetch realistic near-term (+1..+30d) and annual round-trip flight snapshots from Travelpayouts v3."""
     token = os.environ.get("TRAVELPAYOUTS_API_TOKEN", "").strip()
     if not token:
         return 0
 
     origin_code = ORIGIN_AIRPORTS["KR"]["code"]
     currency = "KRW"
-    observed_date = datetime.now(ZoneInfo("Asia/Seoul")).date().isoformat()
-    dest_codes = sorted(
-        {
-            info["code"]
-            for info in DEST_AIRPORTS.values()
-            if info["code"] != origin_code
-        }
-    )
+    today = datetime.now(ZoneInfo("Asia/Seoul")).date()
+    observed_date = today.isoformat()
+    months = near_departure_months(today)
 
-    async def _one(dest_code: str) -> bool:
+    # Map each unique destination airport code to its country code for regional stay-length bands.
+    code_to_country: dict[str, str] = {}
+    for dest in DESTINATIONS:
+        airport = DEST_AIRPORTS.get(dest["id"])
+        if airport and airport["code"] != origin_code:
+            code_to_country.setdefault(airport["code"], dest["country_code"])
+
+    async def _query(dest_code: str, departure_at: str | None) -> list[Any]:
+        params: dict[str, Any] = {
+            "origin": origin_code,
+            "destination": dest_code,
+            "currency": currency.lower(),
+            "one_way": "false",
+            "sorting": "price",
+            "limit": 50,
+            "unique": "false",
+        }
+        if departure_at:
+            params["departure_at"] = departure_at
+        resp = await client.get(
+            TRAVELPAYOUTS_ENDPOINT,
+            params=params,
+            headers={"X-Access-Token": token},
+        )
+        if resp.status_code != 200:
+            logger.warning(
+                "Flight price fetch returned HTTP %s for %s->%s (%s)",
+                resp.status_code,
+                origin_code,
+                dest_code,
+                departure_at or "annual",
+            )
+            return []
+        payload = resp.json()
+        if not isinstance(payload, dict) or payload.get("success") is False:
+            return []
+        rows = payload.get("data")
+        return rows if isinstance(rows, list) else []
+
+    async def _one(dest_code: str, country_code: str) -> bool:
         async with sem:
             try:
-                resp = await client.get(
-                    TRAVELPAYOUTS_ENDPOINT,
-                    params={
-                        "origin": origin_code,
-                        "destination": dest_code,
-                        "currency": currency.lower(),
-                        "one_way": "false",
-                        "sorting": "price",
-                        "limit": 30,
-                        "unique": "false",
-                    },
-                    headers={"X-Access-Token": token},
+                near_rows: list[Any] = []
+                for ym in months:
+                    near_rows.extend(await _query(dest_code, ym))
+                annual_rows = await _query(dest_code, None)
+                summary = summarize_realistic_offers(
+                    near_rows,
+                    annual_rows,
+                    today=today,
+                    country_code=country_code,
                 )
-                if resp.status_code != 200:
-                    logger.warning(
-                        "Flight price fetch returned HTTP %s for %s->%s",
-                        resp.status_code,
-                        origin_code,
-                        dest_code,
-                    )
-                    return False
-                summary = summarize_travelpayouts_offers(resp.json())
                 if not summary:
                     logger.info("Flight price empty for %s->%s", origin_code, dest_code)
                     return False
@@ -350,7 +376,9 @@ async def fetch_flight_prices(
                 logger.warning("Flight price fetch failed for %s->%s", origin_code, dest_code)
                 return False
 
-    results = await asyncio.gather(*(_one(code) for code in dest_codes))
+    results = await asyncio.gather(
+        *(_one(code, country) for code, country in sorted(code_to_country.items()))
+    )
     return sum(1 for ok in results if ok)
 
 

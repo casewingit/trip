@@ -48,9 +48,10 @@ input[type=checkbox]{accent-color:var(--tb-brand)}
 .tb-city-list a {flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 12px;padding:10px 5px;text-decoration:none}
 .tb-city-list a:is(:hover,[aria-current=page]) strong {color:var(--tb-brand);text-decoration:underline}
 .tb-soft,.tb-times {border:0;border-radius:var(--tb-card);padding:var(--tb-pad);background:var(--tb-wash)}
-.tb-times {background:var(--tb-ink);color:var(--tb-paper)}
+.tb-times {background:var(--tb-ink);color:var(--tb-paper);height:100%;display:flex;flex-direction:column}
 .tb-times .tb-label,.tb-times small {color:var(--tb-wash)}
 .tb-times dl {margin:16px 0}
+.tb-times details {margin-top:auto}
 .tb-time-row {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px solid var(--tb-muted)}
 .tb-time-row small {display:block;font-size:12px;line-height:1.4}
 @media(min-width:1200px){.tb-time-row small {display:inline;margin-left:6px}}
@@ -272,22 +273,22 @@ input[type=checkbox]{accent-color:var(--tb-brand)}
 .tb-holiday-original {font:var(--tb-label);color:var(--tb-muted)}
 .tb-holiday-source {margin-top:12px;font:var(--tb-label);color:var(--tb-muted)}
 .tb-holiday-source .tb-link {font-weight:500}
-.tb-flight-head {gap:10px 16px;margin-bottom:14px;flex-wrap:wrap}
-.tb-flight-route-chip {display:inline-flex;align-items:center;gap:7px;border-radius:999px;background:var(--tb-wash);padding:5px 12px;color:var(--tb-muted);font:var(--tb-label);font-variant-numeric:tabular-nums}
+.tb-flight-head {gap:10px 16px;margin-bottom:16px;flex-wrap:wrap}
+.tb-flight-route-chip {display:inline-flex;align-items:center;gap:7px;border-radius:999px;background:var(--tb-paper);padding:5px 12px;color:var(--tb-muted);font:var(--tb-label);font-variant-numeric:tabular-nums}
 .tb-flight-route-chip strong {color:var(--tb-ink);font-weight:700}
 .tb-flight-route-chip small {margin-left:4px;padding-left:8px;border-left:1px solid rgba(0,27,55,.14);color:var(--tb-body);font-weight:500}
 .tb-flight-empty {margin-top:8px;color:var(--tb-muted)}
-.tb-flight-card {border-radius:20px;background:var(--tb-wash);padding:22px 24px}
+.tb-flight-panel {border-radius:16px;background:var(--tb-paper);padding:20px 22px}
 .tb-flight-hero {display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px 16px}
 .tb-flight-eyebrow {display:flex;align-items:center;flex-wrap:wrap;gap:8px;font:var(--tb-label);color:var(--tb-muted)}
-.tb-flight-direct-tag {border-radius:6px;background:var(--tb-paper);padding:2px 7px;color:var(--tb-body);font-size:12px;font-weight:600}
+.tb-flight-direct-tag {border-radius:6px;background:var(--tb-wash);padding:2px 7px;color:var(--tb-body);font-size:12px;font-weight:600}
 .tb-flight-price-value {margin-top:4px;font:700 clamp(26px,3.2vw,32px)/1.2 var(--tb-sans);letter-spacing:-.02em;color:var(--tb-ink);font-variant-numeric:tabular-nums}
 .tb-flight-status {display:inline-flex;align-items:center;border-radius:999px;padding:6px 13px;font:700 13.5px/1.25 var(--tb-sans);white-space:nowrap}
 .tb-flight-status[data-status=low] {background:#E2FBEA;color:#009E40}
-.tb-flight-status[data-status=typical] {background:var(--tb-paper);color:#4E5968;border:1px solid rgba(0,27,55,.12)}
+.tb-flight-status[data-status=typical] {background:var(--tb-wash);color:#4E5968}
 .tb-flight-status[data-status=high] {background:#FFF0E5;color:#D95200}
-.tb-flight-status[data-status=pending] {background:var(--tb-paper);color:var(--tb-muted);border:1px solid rgba(0,27,55,.1)}
-.tb-flight-gauge {margin:20px 0 22px}
+.tb-flight-status[data-status=pending] {background:var(--tb-wash);color:var(--tb-muted)}
+.tb-flight-gauge {margin:18px 0 2px}
 .tb-flight-gauge-stage {position:relative;padding-top:30px}
 .tb-flight-pin {position:absolute;bottom:-3px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none;z-index:2}
 .tb-flight-pin-tag {border-radius:999px;background:#737F8C;color:#fff;padding:2px 8px;font:700 11.5px/1.35 var(--tb-sans);white-space:nowrap}
@@ -303,12 +304,13 @@ input[type=checkbox]{accent-color:var(--tb-brand)}
 .tb-flight-zone-high[data-active] {background:#FF6B00}
 .tb-flight-scale {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;margin-top:12px;font:var(--tb-label);color:var(--tb-muted);font-variant-numeric:tabular-nums}
 .tb-flight-scale-avg {text-align:center;color:var(--tb-body);font-weight:600}
-.tb-flight-pending-top {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 16px;margin-bottom:14px}
+.tb-flight-pending-top {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 16px;margin-bottom:10px}
 .tb-flight-route {display:flex;align-items:center;gap:14px;color:var(--tb-muted)}
 .tb-flight-route > span:not([aria-hidden]) {display:grid;min-width:0}
 .tb-flight-route strong {font:var(--tb-sub);color:var(--tb-ink);font-variant-numeric:tabular-nums}
 .tb-flight-route small {font:var(--tb-label);color:var(--tb-muted);overflow-wrap:anywhere}
-.tb-flight-bottom {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px 20px;padding-top:16px;border-top:var(--tb-rule)}
+.tb-flight-bottom {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px 20px;margin-top:16px}
+.tb-flight-foot-meta {display:grid;gap:2px;min-width:0}
 .tb-flight-meta-route {font-size:15px;font-weight:600;color:var(--tb-ink);min-width:0;line-height:1.45}
 .tb-flight-meta-sub {font:var(--tb-label);color:var(--tb-muted);font-variant-numeric:tabular-nums}
 .tb-flight-actions {display:flex;flex-wrap:wrap;gap:8px;flex:none}
@@ -317,7 +319,7 @@ input[type=checkbox]{accent-color:var(--tb-brand)}
 .tb-flight-btn-primary:hover {background:#6D28D9;color:#fff}
 .tb-flight-btn-outline {background:var(--tb-paper);border:1px solid rgba(0,27,55,.16);color:var(--tb-ink)}
 .tb-flight-btn-outline:hover {border-color:rgba(124,58,237,.4);color:var(--tb-brand)}
-.tb-flight-disclosure {margin-top:12px;font-size:12.5px;line-height:1.5;color:var(--tb-muted)}
+.tb-flight-disclosure {margin-top:10px;font-size:12.5px;line-height:1.5;color:var(--tb-muted)}
 .tb-flight-note {margin-top:10px;font:var(--tb-label);color:var(--tb-muted)}
 #entry > section:first-of-type {margin-top:12px}
 #entry .tb-conditions {margin:16px 0 20px}
@@ -358,8 +360,6 @@ body:has(.tb-layout-editor[open],.tb-directory[open]) {overflow:hidden}
 @media(max-width:1199px){.tb-module,.tb-times{padding:28px 28px}.tb-module-clock{padding:0}}
 /* Option B: Reading, checklist & practical guide modules sit on pure white paper under a crisp 2px Toss section rule. */
 .tb-module:is([data-module=living],[data-module=packing],[data-module=guide]) {background:var(--tb-paper);border-radius:0;border-top:2px solid var(--tb-ink);padding:28px 4px 12px}
-/* Flight module sits directly on white paper (separated header + soft price card, no top divider rule). */
-.tb-module[data-module=flights] {background:var(--tb-paper);border-radius:0;border-top:0;padding:12px 4px 4px}
 .tb-module:is([data-module=living],[data-module=packing],[data-module=guide]) :is(.tb-decision,.tb-commerce) {background:var(--tb-wash)}
 @media(min-width:1024px){
   .tb-module[data-module=guide],
@@ -404,7 +404,7 @@ body:has(.tb-layout-editor[open],.tb-directory[open]) {overflow:hidden}
   .tb-ticker-track {animation:none}
   .tb-ticker-clone,.tb-ticker-toggle {display:none}
 }
-@media(min-width:1024px){.tb-module[data-module=clock]:first-child {align-self:start;display:grid}.tb-module[data-module=clock]:first-child .tb-times {display:flex;flex-direction:column;justify-content:flex-start}.tb-module[data-module=clock]:first-child dl {margin:16px 0 14px}.tb-module[data-module=clock]:first-child .tb-time-row {padding:8px 0}.tb-module[data-module=clock]:first-child .tb-clock-details {margin-top:4px}}
+@media(min-width:1024px){.tb-module[data-module=clock]:first-child {align-self:stretch;display:grid}.tb-module[data-module=clock]:first-child .tb-times {display:flex;flex-direction:column;justify-content:flex-start;height:100%}.tb-module[data-module=clock]:first-child dl {margin:16px 0 14px}.tb-module[data-module=clock]:first-child .tb-time-row {padding:8px 0}.tb-module[data-module=clock]:first-child .tb-clock-details {margin-top:auto;padding-top:12px}}
 @media(max-width:1023px){.tb-module-jumps:not(:empty){display:flex;flex-wrap:wrap;gap:14px}.tb-module-jumps a {text-decoration:underline;text-underline-offset:.18em}}
 @media(max-width:639px){
   .tb-header-bar {min-height:56px;gap:8px}
@@ -418,13 +418,12 @@ body:has(.tb-layout-editor[open],.tb-directory[open]) {overflow:hidden}
   .tb-cover-description {font-size:15px;line-height:1.55;gap:6px 14px}.tb-cover-description a {font-size:14px}
   .tb-module-grid {gap:16px}.tb-module,.tb-times {padding:22px 20px}.tb-module-clock {padding:0}
   .tb-module:is([data-module=living],[data-module=packing],[data-module=guide]) {padding:24px 0 8px}
-  .tb-module[data-module=flights] {padding:10px 0 4px}
   .tb-partners-strip {padding:18px 16px 20px}
   .tb-coupang-banner {padding:16px 16px 18px}
   .tb-country-picks {padding:18px 16px 20px}
   .tb-emergency-grid {grid-template-columns:minmax(0,1fr)}
   .tb-price-grid {grid-template-columns:minmax(0,1fr)}
-  .tb-flight-card {padding:18px 16px}
+  .tb-flight-panel {padding:16px}
   .tb-flight-actions {width:100%}
   .tb-flight-btn {flex:1 1 100%}
   .tb-module .tb-sub {font-size:21px;line-height:1.45}.tb-time-row {padding:8px 0}.tb-times dl {margin:12px 0 14px}
@@ -441,7 +440,7 @@ body:has(.tb-layout-editor[open],.tb-directory[open]) {overflow:hidden}
 
 @media (min-width:1024px) {
   .tb-module-grid[data-default-order] {align-items:stretch}
-  .tb-module-grid[data-default-order] > :is([data-module=clock],[data-module=currency],[data-module=living],[data-module=packing],[data-module=guide],[data-module=flights]) {align-self:start}
+  .tb-module-grid[data-default-order] > :is([data-module=currency],[data-module=living],[data-module=packing],[data-module=guide],[data-module=flights]) {align-self:start}
 }
 @media (max-width:367px) {.tb-ad {display:none}}
 .tb-footer-disclosure {margin-top:8px;max-width:560px;font-size:13px;line-height:1.55}

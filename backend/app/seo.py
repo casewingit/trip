@@ -224,10 +224,13 @@ def city_body(
         f_price = flight.get("price") or {}
         if f_price.get("state") == "available" and f_price.get("today_price"):
             unit = "원" if f_price.get("currency") == "KRW" else f' {f_price.get("currency", "")}'
-            today_str = f'{int(f_price["today_price"]):,}{unit}'
+            low_val = int(f_price.get("price_low") or f_price["today_price"])
+            high_val = int(f_price.get("price_high") or low_val)
+            fare_str = f'{low_val:,}~{high_val:,}{unit}' if high_val > low_val else f'{low_val:,}{unit}'
             typical_str = f'{int(f_price["typical_price"]):,}{unit}'
+            window = f_price.get("window_label") or "왕복"
             f_price_html = (
-                f'<p>오늘 왕복 최저가 약 {escape(today_str)} '
+                f'<p>{escape(str(window))} 시세 약 {escape(fare_str)} '
                 f'({escape(str(f_price.get("status_label", "")))}, '
                 f'{escape(str(f_price.get("baseline_label", "평균 시세")))} 약 {escape(typical_str)})</p>'
             )

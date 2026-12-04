@@ -816,9 +816,14 @@ def current_flight_search(dest: dict[str, Any], origin: dict[str, Any]) -> dict[
         return None
     currency = origin["currency_code"]
     history = db.get_flight_price_history(base["origin"]["code"], base["destination"]["code"], currency)
+    price = build_flight_price_view(
+        history,
+        currency=currency,
+        country_code=dest.get("country_code"),
+    )
     return {
         **base,
-        "price": build_flight_price_view(history, currency=currency),
+        "price": price,
     }
 
 

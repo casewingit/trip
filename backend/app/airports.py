@@ -10,8 +10,11 @@ search covers every airport in that city.
 
 from __future__ import annotations
 
+from datetime import date
 from typing import Any
 from urllib.parse import urlencode
+
+from .flight_prices import default_search_dates
 
 # Destination id -> IATA city/airport code, Korean label, optional caveat.
 DEST_AIRPORTS: dict[str, dict[str, str]] = {
@@ -73,19 +76,43 @@ ORIGIN_AIRPORTS: dict[str, dict[str, str]] = {
 }
 
 
-def google_flights_url(origin_code: str, dest_code: str, currency: str) -> str:
-    query = urlencode({"q": f"Flights to {dest_code} from {origin_code}", "hl": "ko", "curr": currency})
+def google_flights_url(
+    origin_code: str,
+    dest_code: str,
+    currency: str,
+    depart_date: str | None = None,
+    return_date: str | None = None,
+) -> str:
+    q = f"Flights to {dest_code} from {origin_code}"
+    if depart_date and return_date:
+        q += f" on {depart_date} through {return_date}"
+    query = urlencode({"q": q, "hl": "ko", "curr": currency})
     return f"https://www.google.com/travel/flights?{query}"
 
 
-def flight_search(dest: dict[str, Any], origin: dict[str, Any]) -> dict[str, Any] | None:
-    """Route summary plus tracking link, or None when there is no flight to look up."""
+def flight_search(
+    dest: dict[str, Any],
+    origin: dict[str, Any],
+    *,
+    depart_date: str | None = None,
+    return_date: str | None = None,
+    today: date | None = None,
+) -> dict[str, Any] | None:
+    """Route summary plus tracking link with realistic near-term dates, or None for same city."""
     to = DEST_AIRPORTS.get(dest["id"])
     frm = ORIGIN_AIRPORTS.get(origin["code"])
     if not to or not frm or to["code"] == frm["code"]:
         return None
+    if not (depart_date and return_date):
+        depart_date, return_date = default_search_dates(dest.get("country_code"), today=today)
     return {
         "origin": dict(frm),
         "destination": dict(to),
-        "google_flights_url": google_flights_url(frm["code"], to["code"], origin["currency_code"]),
+        "google_flights_url": google_flights_url(
+            frm["code"],
+            to["code"],
+            origin["currency_code"],
+            depart_date=depart_date,
+            return_date=return_date,
+        ),
     }
