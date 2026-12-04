@@ -312,6 +312,7 @@ def render_html(static_dir: Path, meta: dict, body: str) -> str:
     <meta property="og:url" content="{canonical}">
     <meta property="og:type" content="{og_type}">
     <meta name="twitter:card" content="summary">
+    <meta name="naver-site-verification" content="9a71d3642bcff349e60419174b1d8513d34d72c7">
     <script id="trip-schema" type="application/ld+json">{schema}</script>
     {TRAVELPAYOUTS_DRIVE_SNIPPET}
     '''

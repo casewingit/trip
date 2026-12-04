@@ -77,6 +77,7 @@ def get_document(api, path, url=None):
 def test_home_city_index(api):
     doc, _ = get_document(api, "/")
     assert doc.text["h1"] == "트립위키"
+    assert doc.meta["naver-site-verification"] == "9a71d3642bcff349e60419174b1d8513d34d72c7"
     assert doc.meta["og:site_name"] == "트립위키"
     assert doc.meta["og:locale"] == "ko_KR"
     assert doc.schema == [{"@type": "WebSite", "name": "트립위키", "alternateName": "TripWiki", "url": BASE + "/", "inLanguage": "ko"}]
