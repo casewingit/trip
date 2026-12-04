@@ -17,7 +17,15 @@
   - 여행지 특성(전압·수질·치안·장거리 비행)과 오늘 날씨(강수·자외선)에 따라 맞춤 준비물 자동 추천
   - `config/affiliates.json` 파일만 수정하면 코드 재빌드 없이 쿠팡 파트너스 링크·eSIM/보험 제휴 링크·Google AdSense ID를 바로 반영할 수 있습니다.
 
-## 홈서버 배포 방법 (`127.0.0.1:9002` → `tripwiki.wingcraft.co`)
+## CI/CD 및 홈서버 배포 (`127.0.0.1:9002` → `tripwiki.wingcraft.co`)
+
+- 워크플로: [`.github/workflows/ci.yml`](.github/workflows/ci.yml)
+  - PR과 `main` 푸시 때 `ubuntu-latest`에서 프런트엔드 빌드(`tsc -b && vite build`)와 `pytest`로 검증합니다.
+  - `main` 푸시에서 테스트를 통과하면 Docker 이미지를 `ghcr.io/casewingit/trip:sha-<커밋>`과 `:main`으로 GHCR에 올립니다.
+- 홈서버의 `home-deployer`가 5분마다 확인해 새 이미지가 있으면 받아서 교체합니다. 서버에서는 빌드하지 않습니다.
+  - 결과는 이 저장소 이슈(`deploy:success` / `deploy:failed`)로 남습니다.
+  - 배포기 설명: [casewingit/linux-server-setting `deployer/`](https://github.com/casewingit/linux-server-setting/tree/main/deployer)
+- 비상시 수동 빌드·배포는 [`docs/OPERATIONS.md`](docs/OPERATIONS.md) 4장을 따릅니다:
 
 ```bash
 cd /srv/users/hyojin/trip
