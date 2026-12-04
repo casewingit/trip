@@ -17,7 +17,7 @@
 | 방문 분석 | GA4·Microsoft Clarity 연결 코드 반영(#21). `GA4_MEASUREMENT_ID`·`CLARITY_PROJECT_ID` 미설정이면 스크립트를 불러오지 않음 | GA4 웹 스트림 측정 ID와 Clarity 프로젝트 ID를 만들어 `.env`에 추가 → `docker compose up -d` → `/api/bootstrap`의 `analytics` 확인 | #21 |
 | 검색 등록 | 신규 도메인 미등록 | Google Search Console, 네이버 서치어드바이저에 `tripwiki.wingcraft.co` 등록, `sitemap.xml` 제출 | #6 |
 | 쿠팡 파트너스 링크 | ~~링크 대기 상품 6개~~ 2026-11-30 연결 완료 (PR #15) | 새 상품은 `gear_items`에 추가하고 `url`이 비어 있으면 자동으로 숨겨집니다. 파일을 교체했다면 `docker compose restart` (README 참고) | 나라별 필수템 |
-| 홈서버 배포 방식 | `/srv/users/hyojin/trip`이 git 체크아웃이 아닌 파일 복사본 | 비공개 저장소라 서버에 읽기 전용 배포 키(GitHub Deploy key)를 등록하면 `git pull` 배포로 전환 가능 | #1 |
+| 홈서버 배포 방식 | CI가 GHCR(`ghcr.io/casewingit/trip`)에 이미지를 게시(`.github/workflows/ci.yml`). 서버의 `home-deployer` 설치·초기화 후 5분마다 자동 배포 | `linux-server-setting/deployer/README.md` 절차대로 서버에 `home-deployer` 1회 설치 후 `home-deployer init trip <현재 SHA>` 실행 | #1 |
 
 ### 키 적용 절차
 
@@ -56,7 +56,12 @@ docker exec hyojin-trip python -c "import urllib.request as u; print(u.urlopen(u
 
 검수 원칙: 공식 문서를 사람이 직접 읽고 옮깁니다. 스크래핑, CAPTCHA 우회, 외부 사이트 자동 대량 조회는 하지 않습니다.
 
-## 4. 배포 절차 (현재)
+## 4. 배포 절차
+
+평소에는 자동 배포입니다. `main`에 머지하면 CI(`.github/workflows/ci.yml`)가 테스트 후 `ghcr.io/casewingit/trip:sha-<커밋>` 이미지를 올리고, 홈서버의 `home-deployer`가 5분 안에 백업·동기화·교체·헬스체크를 수행합니다.
+
+비상시 수동 배포(자동 배포기가 꺼져 있거나 멈췄을 때):
+> 수동 배포 전에 자동 배포 타이머가 켜져 있다면 멈춥니다: `sudo systemctl stop home-deployer@hyojin.timer`. 끝나면 다시 켭니다: `sudo systemctl start home-deployer@hyojin.timer`.
 
 1. PR 머지
 2. 서버 파일이 직전 배포 커밋과 같은지 해시로 확인(서버에서 직접 고친 파일이 없는지)
