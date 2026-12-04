@@ -1,6 +1,8 @@
-"""Travelpayouts (Aviasales) Data API v3 price summary and gauge logic (issue #5, phase 5-B).
+"""Travelpayouts (Aviasales) Data API v3 realistic flight price summary and gauge logic (issue #5, phase 5-B).
 
 Official affiliate data API (cached round-trip fares across upcoming dates).
+Uses near-term departures (+1 to +30 days), regional stay-length bands, and lower-quartile (p25)
+to median price ranges with apple-to-apple comparisons against annual p25 or rolling daily p25 history.
 No scraping, no fabricated fares when unconfigured, and tokens are never logged.
 """
 
@@ -8,7 +10,7 @@ from __future__ import annotations
 
 import math
 import os
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from statistics import median
 from typing import Any
 from urllib.parse import quote
@@ -19,6 +21,67 @@ AVIASALES_BASE = "https://www.aviasales.com"
 MIN_HISTORY_DAYS = 7
 LOW_THRESHOLD_PCT = -10
 HIGH_THRESHOLD_PCT = 10
+
+NEAR_MIN_LEAD_DAYS = 1
+NEAR_MAX_LEAD_DAYS = 30
+RELAXED_MIN_NIGHTS = 2
+RELAXED_MAX_NIGHTS = 21
+MIN_BAND_SAMPLES = 3
+
+SHORT_HAUL_COUNTRIES = frozenset({"JP", "TW", "HK", "CN"})
+MEDIUM_HAUL_COUNTRIES = frozenset({"VN", "TH", "SG", "PH", "ID", "MY", "GU", "AE"})
+
+
+def stay_band_for_country(country_code: str | None) -> tuple[int, int, str]:
+    """Return (min_nights, max_nights, Korean label) based on Korean traveler stay norms."""
+    code = (country_code or "").upper()
+    if code in SHORT_HAUL_COUNTRIES:
+        return (2, 5, "2~5박")
+    if code in MEDIUM_HAUL_COUNTRIES:
+        return (3, 7, "3~7박")
+    return (5, 14, "5~14박")
+
+
+def default_search_dates(country_code: str | None, today: date | None = None) -> tuple[str, str]:
+    """Return tomorrow-anchored (depart_iso, return_iso) dates based on regional stay norms."""
+    base = today or datetime.now(ZoneInfo("Asia/Seoul")).date()
+    code = (country_code or "").upper()
+    lead_days = NEAR_MIN_LEAD_DAYS
+    if code in SHORT_HAUL_COUNTRIES:
+        nights = 3
+    elif code in MEDIUM_HAUL_COUNTRIES:
+        nights = 4
+    else:
+        nights = 7
+    depart = base + timedelta(days=lead_days)
+    ret = depart + timedelta(days=nights)
+    return depart.isoformat(), ret.isoformat()
+
+
+def near_departure_months(today: date) -> list[str]:
+    """Unique YYYY-MM strings covering today+1d through today+30d."""
+    start = today + timedelta(days=NEAR_MIN_LEAD_DAYS)
+    end = today + timedelta(days=NEAR_MAX_LEAD_DAYS)
+    months: list[str] = []
+    cur_y, cur_m = start.year, start.month
+    while (cur_y, cur_m) <= (end.year, end.month):
+        months.append(f"{cur_y:04d}-{cur_m:02d}")
+        if cur_m == 12:
+            cur_y, cur_m = cur_y + 1, 1
+        else:
+            cur_m += 1
+    return months
+
+
+def window_month_label(today: date, stay_label: str) -> str:
+    """Human-readable departure + stay label, e.g. '12~1월 출발, 2~5박 왕복'."""
+    start = today + timedelta(days=NEAR_MIN_LEAD_DAYS)
+    end = today + timedelta(days=NEAR_MAX_LEAD_DAYS)
+    if start.month == end.month:
+        month_part = f"{start.month}월 출발"
+    else:
+        month_part = f"{start.month}~{end.month}월 출발"
+    return f"{month_part}, {stay_label} 왕복"
 
 
 def _percentile(sorted_vals: list[int], pct: float) -> int:
@@ -45,6 +108,15 @@ def _safe_affiliate_path(value: Any) -> str | None:
     return cleaned
 
 
+def _parse_iso_date(value: Any) -> date | None:
+    if not isinstance(value, str) or len(value) < 10:
+        return None
+    try:
+        return date.fromisoformat(value[:10])
+    except ValueError:
+        return None
+
+
 def build_affiliate_url(affiliate_path: str | None, marker: str | None) -> str | None:
     path = _safe_affiliate_path(affiliate_path)
     clean_marker = (marker or "").strip()
@@ -54,15 +126,9 @@ def build_affiliate_url(affiliate_path: str | None, marker: str | None) -> str |
     return f"{AVIASALES_BASE}{path}{sep}marker={quote(clean_marker, safe='')}"
 
 
-def summarize_travelpayouts_offers(payload: dict[str, Any]) -> dict[str, Any] | None:
-    """Summarize raw Travelpayouts v3/prices_for_dates response into a daily route snapshot."""
-    if not isinstance(payload, dict) or payload.get("success") is False:
-        return None
-    rows = payload.get("data")
-    if not isinstance(rows, list):
-        return None
-
+def _extract_valid_offers(rows: list[Any]) -> list[dict[str, Any]]:
     valid: list[dict[str, Any]] = []
+    seen: set[tuple[Any, ...]] = set()
     for row in rows:
         if not isinstance(row, dict):
             continue
@@ -72,23 +138,60 @@ def summarize_travelpayouts_offers(payload: dict[str, Any]) -> dict[str, Any] | 
         price = round(raw_price)
         if price <= 0:
             continue
-        valid.append({**row, "_price": price})
+        dep = _parse_iso_date(row.get("departure_at"))
+        ret = _parse_iso_date(row.get("return_at"))
+        nights = (ret - dep).days if (dep and ret and ret > dep) else None
+        key = (price, dep, ret, row.get("airline"), row.get("transfers"), row.get("link"))
+        if key in seen:
+            continue
+        seen.add(key)
+        valid.append({**row, "_price": price, "_depart": dep, "_return": ret, "_nights": nights})
+    return valid
 
-    if not valid:
-        return None
 
-    valid.sort(key=lambda r: r["_price"])
-    best = valid[0]
-    prices = [r["_price"] for r in valid]
-    direct_prices = [
-        r["_price"]
-        for r in valid
-        if r.get("transfers") == 0 and (r.get("return_transfers") in (0, None))
+def _filter_by_stay(offers: list[dict[str, Any]], min_nights: int, max_nights: int) -> list[dict[str, Any]]:
+    strict = [
+        o for o in offers
+        if o["_nights"] is not None and min_nights <= o["_nights"] <= max_nights
     ]
-    transfers = best.get("transfers")
+    if len(strict) >= MIN_BAND_SAMPLES:
+        return strict
+    relaxed = [
+        o for o in offers
+        if o["_nights"] is not None and RELAXED_MIN_NIGHTS <= o["_nights"] <= RELAXED_MAX_NIGHTS
+    ]
+    if relaxed:
+        return relaxed
+    # Offers without return_at metadata (e.g. minimal fixtures) fall back cleanly.
+    return strict or offers
+
+
+def _is_direct_offer(offer: dict[str, Any]) -> bool:
+    return offer.get("transfers") == 0 and (offer.get("return_transfers") in (0, None))
+
+
+def _summarize_pool(pool: list[dict[str, Any]], *, pick_closest_to_p25: bool) -> dict[str, Any] | None:
+    if not pool:
+        return None
+    ordered = sorted(pool, key=lambda r: r["_price"])
+    prices = [r["_price"] for r in ordered]
+    p25 = _percentile(prices, 0.25)
+    p75 = _percentile(prices, 0.75)
+    med = round(median(prices))
+
+    if pick_closest_to_p25:
+        rep = min(
+            ordered,
+            key=lambda r: (abs(r["_price"] - p25), 0 if _is_direct_offer(r) else 1, r["_price"]),
+        )
+    else:
+        rep = ordered[0]
+
+    direct_prices = [r["_price"] for r in ordered if _is_direct_offer(r)]
+    transfers = rep.get("transfers")
     if isinstance(transfers, bool) or not isinstance(transfers, int) or transfers < 0:
         transfers = None
-    airline = best.get("airline")
+    airline = rep.get("airline")
     if not isinstance(airline, str) or not airline.strip():
         airline = None
     else:
@@ -96,15 +199,69 @@ def summarize_travelpayouts_offers(payload: dict[str, Any]) -> dict[str, Any] | 
 
     return {
         "min_price": prices[0],
-        "median_price": round(median(prices)),
-        "p25_price": _percentile(prices, 0.25),
-        "p75_price": _percentile(prices, 0.75),
+        "median_price": med,
+        "p25_price": p25,
+        "p75_price": p75,
         "sample_count": len(prices),
         "direct_min_price": direct_prices[0] if direct_prices else None,
         "transfers": transfers,
         "airline": airline,
-        "affiliate_path": _safe_affiliate_path(best.get("link")),
+        "affiliate_path": _safe_affiliate_path(rep.get("link")),
+        "sample_depart_date": rep["_depart"].isoformat() if rep.get("_depart") else None,
+        "sample_return_date": rep["_return"].isoformat() if rep.get("_return") else None,
     }
+
+
+def summarize_travelpayouts_offers(payload: dict[str, Any]) -> dict[str, Any] | None:
+    """Summarize a single raw Travelpayouts v3/prices_for_dates response (legacy helper)."""
+    if not isinstance(payload, dict) or payload.get("success") is False:
+        return None
+    rows = payload.get("data")
+    if not isinstance(rows, list):
+        return None
+    valid = _extract_valid_offers(rows)
+    return _summarize_pool(valid, pick_closest_to_p25=False)
+
+
+def summarize_realistic_offers(
+    near_rows: list[Any],
+    annual_rows: list[Any],
+    *,
+    today: date,
+    country_code: str | None = None,
+) -> dict[str, Any] | None:
+    """Summarize near-term (+1..+30d, regional stay band) p25..median fare alongside annual p25 baseline."""
+    min_nights, max_nights, stay_label = stay_band_for_country(country_code)
+    start_date = today + timedelta(days=NEAR_MIN_LEAD_DAYS)
+    end_date = today + timedelta(days=NEAR_MAX_LEAD_DAYS)
+
+    near_valid = _extract_valid_offers(near_rows)
+    annual_valid = _extract_valid_offers(annual_rows)
+
+    # Combine near + annual rows when selecting near-term departures in case annual payload holds extra near dates.
+    combined_near = [
+        o for o in _extract_valid_offers([*near_rows, *annual_rows])
+        if o["_depart"] is not None and start_date <= o["_depart"] <= end_date
+    ]
+    near_pool = _filter_by_stay(combined_near, min_nights, max_nights) if combined_near else []
+
+    annual_pool = _filter_by_stay(annual_valid or near_valid, min_nights, max_nights) if (annual_valid or near_valid) else []
+    annual_summary = _summarize_pool(annual_pool, pick_closest_to_p25=True) if annual_pool else None
+
+    if near_pool:
+        summary = _summarize_pool(near_pool, pick_closest_to_p25=True)
+        window_label = window_month_label(today, stay_label)
+    elif annual_summary:
+        # Rare route with zero cached near-term offers: fall back cleanly to stay-filtered annual pool.
+        summary = dict(annual_summary)
+        window_label = f"향후 일정, {stay_label} 왕복"
+    else:
+        return None
+
+    assert summary is not None
+    summary["annual_p25_price"] = annual_summary["p25_price"] if annual_summary else summary["p25_price"]
+    summary["window_label"] = window_label
+    return summary
 
 
 def _gauge_position(today_price: int, typical_price: int) -> int:
@@ -124,6 +281,7 @@ def build_flight_price_view(
     token_configured: bool | None = None,
     marker: str | None = None,
     today: str | None = None,
+    country_code: str | None = None,
 ) -> dict[str, Any]:
     """Build API payload for the flight price & market-gauge module.
 
@@ -142,20 +300,34 @@ def build_flight_price_view(
         }
 
     latest = history_rows[0]
-    today_price = int(latest["min_price"])
+    today_price = int(latest.get("p25_price") or latest.get("min_price") or 0)
     if today_price <= 0:
         return {
             "state": "unavailable" if token_configured else "not_configured",
             "provider": "Travelpayouts (Aviasales)",
             "currency": currency,
         }
+    raw_median = int(latest.get("median_price") or 0)
+    price_low = today_price
+    price_high = raw_median if raw_median > price_low else price_low
 
-    valid_history = [int(r["min_price"]) for r in history_rows if int(r.get("min_price") or 0) > 0]
-    if len(valid_history) >= MIN_HISTORY_DAYS:
-        typical_price = round(median(valid_history))
+    valid_history_p25 = [
+        int(r.get("p25_price") or r.get("min_price") or 0)
+        for r in history_rows
+        if int(r.get("p25_price") or r.get("min_price") or 0) > 0
+    ]
+    annual_p25 = int(latest.get("annual_p25_price") or 0)
+
+    if len(valid_history_p25) >= MIN_HISTORY_DAYS:
+        typical_price = round(median(valid_history_p25))
         baseline_kind = "history_days"
-        baseline_count = len(valid_history)
+        baseline_count = len(valid_history_p25)
         baseline_label = f"최근 {baseline_count}일 평균 시세"
+    elif annual_p25 > 0:
+        typical_price = annual_p25
+        baseline_kind = "annual_p25"
+        baseline_count = int(latest.get("sample_count") or 1)
+        baseline_label = "연간 평균 시세"
     else:
         typical_price = int(latest.get("median_price") or today_price)
         baseline_kind = "upcoming_samples"
@@ -181,6 +353,20 @@ def build_flight_price_view(
     today_str = today or datetime.now(ZoneInfo("Asia/Seoul")).date().isoformat()
     is_stale = str(latest["observed_date"]) < today_str
 
+    dep_date = _parse_iso_date(latest.get("sample_depart_date"))
+    ret_date = _parse_iso_date(latest.get("sample_return_date"))
+    today_obj = date.fromisoformat(today_str)
+    if dep_date and ret_date and dep_date >= today_obj and ret_date > dep_date:
+        valid_depart_iso, valid_return_iso = dep_date.isoformat(), ret_date.isoformat()
+    else:
+        valid_depart_iso, valid_return_iso = None, None
+
+    window_label = latest.get("window_label")
+    if not window_label and country_code:
+        _, _, stay_label = stay_band_for_country(country_code)
+        obs_date = _parse_iso_date(latest.get("observed_date")) or today_obj
+        window_label = window_month_label(obs_date, stay_label)
+
     return {
         "state": "available",
         "provider": "Travelpayouts (Aviasales)",
@@ -188,7 +374,12 @@ def build_flight_price_view(
         "observed_date": latest["observed_date"],
         "fetched_at": latest["fetched_at"],
         "is_stale": is_stale,
+        "window_label": window_label,
+        "depart_date": valid_depart_iso,
+        "return_date": valid_return_iso,
         "today_price": today_price,
+        "price_low": price_low,
+        "price_high": price_high,
         "typical_price": typical_price,
         "diff_pct": diff_pct,
         "status": status,
