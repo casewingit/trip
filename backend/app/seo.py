@@ -10,6 +10,7 @@ from urllib.parse import urlsplit
 from xml.etree.ElementTree import Element, SubElement, tostring
 
 from .city_guides import CITY_GUIDES
+from .flight_prices import round_display_fare
 from .reliability import power_view
 from .seed_data import DESTINATIONS
 
@@ -223,11 +224,12 @@ def city_body(
         f_price_html = ""
         f_price = flight.get("price") or {}
         if f_price.get("state") == "available" and f_price.get("today_price"):
-            unit = "원" if f_price.get("currency") == "KRW" else f' {f_price.get("currency", "")}'
-            low_val = int(f_price.get("price_low") or f_price["today_price"])
-            high_val = int(f_price.get("price_high") or low_val)
-            fare_str = f'{low_val:,}~{high_val:,}{unit}' if high_val > low_val else f'{low_val:,}{unit}'
-            typical_str = f'{int(f_price["typical_price"]):,}{unit}'
+            currency_code = str(f_price.get("currency", ""))
+            unit = "원" if currency_code == "KRW" else f" {currency_code}"
+            today_val = round_display_fare(int(f_price["today_price"]), currency_code)
+            typical_val = round_display_fare(int(f_price["typical_price"]), currency_code)
+            fare_str = f"{today_val:,}{unit}"
+            typical_str = f"{typical_val:,}{unit}"
             window = f_price.get("window_label") or "왕복"
             f_price_html = (
                 f'<p>{escape(str(window))} 시세 약 {escape(fare_str)} '

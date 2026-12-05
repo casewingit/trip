@@ -106,6 +106,7 @@ def init_db() -> None:
                 airline TEXT,
                 affiliate_path TEXT,
                 annual_p25_price INTEGER,
+                annual_p75_price INTEGER,
                 window_label TEXT,
                 sample_depart_date TEXT,
                 sample_return_date TEXT,
@@ -136,6 +137,8 @@ def init_db() -> None:
         flight_cols = {r['name'] for r in conn.execute('PRAGMA table_info(flight_price_history)')}
         if 'annual_p25_price' not in flight_cols:
             conn.execute("ALTER TABLE flight_price_history ADD COLUMN annual_p25_price INTEGER")
+        if 'annual_p75_price' not in flight_cols:
+            conn.execute("ALTER TABLE flight_price_history ADD COLUMN annual_p75_price INTEGER")
         if 'window_label' not in flight_cols:
             conn.execute("ALTER TABLE flight_price_history ADD COLUMN window_label TEXT")
         if 'sample_depart_date' not in flight_cols:
@@ -439,9 +442,9 @@ def upsert_flight_price_snapshot(
                 origin_code, dest_code, currency, observed_date, fetched_at,
                 min_price, median_price, p25_price, p75_price, sample_count,
                 direct_min_price, transfers, airline, affiliate_path,
-                annual_p25_price, window_label, sample_depart_date, sample_return_date
+                annual_p25_price, annual_p75_price, window_label, sample_depart_date, sample_return_date
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(origin_code, dest_code, currency, observed_date) DO UPDATE SET
                 fetched_at = excluded.fetched_at,
                 min_price = excluded.min_price,
@@ -454,6 +457,7 @@ def upsert_flight_price_snapshot(
                 airline = excluded.airline,
                 affiliate_path = excluded.affiliate_path,
                 annual_p25_price = excluded.annual_p25_price,
+                annual_p75_price = excluded.annual_p75_price,
                 window_label = excluded.window_label,
                 sample_depart_date = excluded.sample_depart_date,
                 sample_return_date = excluded.sample_return_date
@@ -474,6 +478,7 @@ def upsert_flight_price_snapshot(
                 summary.get("airline"),
                 summary.get("affiliate_path"),
                 summary.get("annual_p25_price"),
+                summary.get("annual_p75_price"),
                 summary.get("window_label"),
                 summary.get("sample_depart_date"),
                 summary.get("sample_return_date"),
@@ -499,3 +504,15 @@ def get_flight_price_history(
             (origin_code.upper(), dest_code.upper(), currency.upper(), limit),
         ).fetchall()
     return [dict(r) for r in rows]
+
+
+def needs_flight_p75_upgrade() -> bool:
+    """True when legacy flight rows exist without annual_p75_price (triggers one-time deploy refresh)."""
+    with get_conn() as conn:
+        has_any = conn.execute("SELECT 1 FROM flight_price_history LIMIT 1").fetchone()
+        if not has_any:
+            return False
+        has_upgraded = conn.execute(
+            "SELECT 1 FROM flight_price_history WHERE annual_p75_price IS NOT NULL LIMIT 1"
+        ).fetchone()
+    return has_upgraded is None

@@ -16,6 +16,7 @@ import httpx
 from . import db
 from .airports import DEST_AIRPORTS, ORIGIN_AIRPORTS
 from .flight_prices import (
+    MIN_BAND_SAMPLES,
     TRAVELPAYOUTS_ENDPOINT,
     near_departure_months,
     summarize_realistic_offers,
@@ -301,7 +302,7 @@ async def fetch_public_holidays(
 async def fetch_flight_prices(
     client: httpx.AsyncClient, sem: asyncio.Semaphore
 ) -> int:
-    """Fetch realistic near-term (+1..+30d) and annual round-trip flight snapshots from Travelpayouts v3."""
+    """Fetch direct-first near-term (+1..+30d) and annual round-trip snapshots from Travelpayouts v3."""
     token = os.environ.get("TRAVELPAYOUTS_API_TOKEN", "").strip()
     if not token:
         return 0
@@ -319,14 +320,20 @@ async def fetch_flight_prices(
         if airport and airport["code"] != origin_code:
             code_to_country.setdefault(airport["code"], dest["country_code"])
 
-    async def _query(dest_code: str, departure_at: str | None) -> list[Any]:
+    async def _query(
+        dest_code: str,
+        departure_at: str | None,
+        *,
+        direct: bool,
+    ) -> list[Any]:
         params: dict[str, Any] = {
             "origin": origin_code,
             "destination": dest_code,
             "currency": currency.lower(),
             "one_way": "false",
+            "direct": "true" if direct else "false",
             "sorting": "price",
-            "limit": 50,
+            "limit": 1000,
             "unique": "false",
         }
         if departure_at:
@@ -338,11 +345,12 @@ async def fetch_flight_prices(
         )
         if resp.status_code != 200:
             logger.warning(
-                "Flight price fetch returned HTTP %s for %s->%s (%s)",
+                "Flight price fetch returned HTTP %s for %s->%s (%s, direct=%s)",
                 resp.status_code,
                 origin_code,
                 dest_code,
                 departure_at or "annual",
+                direct,
             )
             return []
         payload = resp.json()
@@ -354,16 +362,30 @@ async def fetch_flight_prices(
     async def _one(dest_code: str, country_code: str) -> bool:
         async with sem:
             try:
-                near_rows: list[Any] = []
+                direct_near: list[Any] = []
                 for ym in months:
-                    near_rows.extend(await _query(dest_code, ym))
-                annual_rows = await _query(dest_code, None)
+                    direct_near.extend(await _query(dest_code, ym, direct=True))
+                direct_annual = await _query(dest_code, None, direct=True)
                 summary = summarize_realistic_offers(
-                    near_rows,
-                    annual_rows,
+                    direct_near,
+                    direct_annual,
                     today=today,
                     country_code=country_code,
+                    prefer_direct=True,
                 )
+                # Fall back to all flights (direct + <=1 stop preferred) only when direct near-term supply is sparse.
+                if not summary or summary.get("near_sample_count", 0) < MIN_BAND_SAMPLES:
+                    all_near: list[Any] = list(direct_near)
+                    for ym in months:
+                        all_near.extend(await _query(dest_code, ym, direct=False))
+                    all_annual = [*direct_annual, *(await _query(dest_code, None, direct=False))]
+                    summary = summarize_realistic_offers(
+                        all_near,
+                        all_annual,
+                        today=today,
+                        country_code=country_code,
+                        prefer_direct=True,
+                    )
                 if not summary:
                     logger.info("Flight price empty for %s->%s", origin_code, dest_code)
                     return False
@@ -475,6 +497,8 @@ def is_db_stale(max_age_hours: float = 18.0) -> bool:
     if not latest or latest.get("status") not in ("success", "partial"):
         return True
     if len(db.get_all_weather_summary()) < len(DESTINATIONS):
+        return True
+    if os.environ.get("TRAVELPAYOUTS_API_TOKEN", "").strip() and db.needs_flight_p75_upgrade():
         return True
     finished = latest.get("finished_at")
     if not finished:

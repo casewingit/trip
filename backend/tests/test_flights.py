@@ -1,5 +1,5 @@
 """Flight route links and Travelpayouts Data API v3 price gauge (issue #5, phase 5-A & 5-B)."""
-from datetime import date
+from datetime import date, datetime, timezone
 from urllib.parse import parse_qs, urlparse
 
 import pytest
@@ -11,6 +11,7 @@ from app.flight_prices import (
     build_flight_price_view,
     default_search_dates,
     near_departure_months,
+    round_display_fare,
     stay_band_for_country,
     summarize_realistic_offers,
     summarize_travelpayouts_offers,
@@ -172,19 +173,20 @@ def test_api_and_ssr_expose_stored_flight_price_snapshot(api, monkeypatch):
         "SEL",
         "TYO",
         "KRW",
-        "2026-12-04",
+        "2026-12-05",
         {
-            "min_price": 260000,
-            "median_price": 350000,
-            "p25_price": 294000,
-            "p75_price": 390000,
-            "annual_p25_price": 342000,
+            "min_price": 310000,
+            "median_price": 365000,
+            "p25_price": 335000,
+            "p75_price": 394812,
+            "annual_p25_price": 294000,
+            "annual_p75_price": 342174,
             "window_label": "12~1월 출발, 2~5박 왕복",
-            "sample_count": 24,
-            "direct_min_price": 318000,
+            "sample_count": 48,
+            "direct_min_price": 310000,
             "transfers": 0,
-            "airline": "7C",
-            "affiliate_path": "/search/SEL1512TYO19121?t=7C",
+            "airline": "KE",
+            "affiliate_path": "/search/SEL1512TYO19121?t=KE",
             "sample_depart_date": "2026-12-15",
             "sample_return_date": "2026-12-19",
         },
@@ -192,20 +194,22 @@ def test_api_and_ssr_expose_stored_flight_price_snapshot(api, monkeypatch):
     r = api.get("/api/trip", params={"to": "jp-tokyo", "from": "KR"}).json()
     price = r["flight_search"]["price"]
     assert price["state"] == "available"
-    assert price["today_price"] == 294000
-    assert price["price_low"] == 294000
-    assert price["price_high"] == 350000
-    assert price["typical_price"] == 342000
-    assert price["baseline_kind"] == "annual_p25"
+    assert price["today_price"] == 394812
+    assert "price_low" not in price and "price_high" not in price
+    assert price["typical_price"] == 342174
+    assert price["baseline_kind"] == "annual_p75"
     assert price["window_label"] == "12~1월 출발, 2~5박 왕복"
-    assert price["status"] == "low"
-    assert price["status_label"] == "평균보다 14% 저렴"
-    assert price["affiliate_url"] == "https://www.aviasales.com/search/SEL1512TYO19121?t=7C&marker=54321"
+    assert price["status"] == "high"
+    assert price["status_label"] == "평균보다 15% 비쌈"
+    assert price["affiliate_url"] == "https://www.aviasales.com/search/SEL1512TYO19121?t=KE&marker=54321"
     expected_dep, expected_ret = default_search_dates("JP")
     assert f"on+{expected_dep}+through+{expected_ret}" in r["flight_search"]["google_flights_url"]
 
     ssr_html = api.get("/city/jp-tokyo").text
-    assert "294,000~350,000원" in ssr_html and "평균보다 14% 저렴" in ssr_html
+    assert "약 395,000원" in ssr_html
+    assert "연간 평균 시세 약 342,000원" in ssr_html
+    assert "평균보다 15% 비쌈" in ssr_html
+    assert "~" not in ssr_html.split("항공권 가격</h2>", 1)[1].split("</p>", 2)[1].split("시세", 1)[1]
 
 
 def test_api_exposes_unavailable_when_configured_without_cached_route(api, monkeypatch):
@@ -226,47 +230,98 @@ def test_regional_stay_bands_and_near_departure_months():
     assert near_departure_months(date(2026, 12, 31)) == ["2027-01"]
 
 
-def test_summarize_realistic_offers_excludes_far_future_and_unrealistic_stays():
-    today = date(2026, 12, 4)
-    # Near-term realistic Paris stays (5-14 nights, +1..+30d) + 2-night outlier & >30d offer to exclude.
+def test_summarize_realistic_offers_prioritizes_direct_fresh_p75_and_excludes_layovers():
+    today = date(2026, 12, 5)
+    now_utc = datetime(2026, 12, 5, 5, 0, tzinfo=timezone.utc)
+    fresh = "2026-12-04T12:00:00Z"
+    stale = "2026-11-28T12:00:00Z"
+    # Direct Tokyo offers (2-5 nights, +1..+30d) mixed with cheap Jeju layover, stale cache, 1-night outlier, and >30d fare.
     near_rows = [
-        {"price": 820000, "departure_at": "2026-12-11T10:00:00+09:00", "return_at": "2026-12-13T10:00:00+09:00", "transfers": 1, "airline": "CA", "link": "/search/SEL1112PAR13121?t=CA"},
-        {"price": 1180000, "departure_at": "2026-12-10T10:00:00+09:00", "return_at": "2026-12-18T10:00:00+09:00", "transfers": 0, "airline": "KE", "link": "/search/SEL1012PAR18121?t=KE"},
-        {"price": 1240000, "departure_at": "2026-12-18T10:00:00+09:00", "return_at": "2026-12-26T10:00:00+09:00", "transfers": 0, "airline": "AF", "link": "/search/SEL1812PAR26121?t=AF"},
-        {"price": 1320000, "departure_at": "2026-12-26T10:00:00+09:00", "return_at": "2027-01-03T10:00:00+09:00", "transfers": 1, "airline": "LH", "link": "/search/SEL2612PAR03011?t=LH"},
-        {"price": 1450000, "departure_at": "2027-01-02T10:00:00+09:00", "return_at": "2027-01-12T10:00:00+09:00", "transfers": 0, "airline": "OZ", "link": "/search/SEL0201PAR12011?t=OZ"},
-        {"price": 950000, "departure_at": "2027-01-18T10:00:00+09:00", "return_at": "2027-01-28T10:00:00+09:00", "transfers": 0, "airline": "OZ", "link": "/search/SEL1801PAR28011?t=OZ"},
+        # Absurd 18.5h Jeju layover (must be excluded when >=3 direct offers exist)
+        {"price": 325000, "departure_at": "2026-12-12T10:00:00+09:00", "return_at": "2026-12-16T10:00:00+09:00", "transfers": 1, "return_transfers": 0, "found_at": fresh, "airline": "ZE", "link": "/search/SEL1212TYO16121?t=ZE"},
+        # 7-day-old stale direct lowball (must be excluded when >=3 fresh direct offers exist)
+        {"price": 270000, "departure_at": "2026-12-10T10:00:00+09:00", "return_at": "2026-12-13T10:00:00+09:00", "transfers": 0, "return_transfers": 0, "found_at": stale, "airline": "7C", "link": "/search/SEL1012TYO13121?t=7C"},
+        # 1-night outlier (outside 2-5 nights)
+        {"price": 250000, "departure_at": "2026-12-11T10:00:00+09:00", "return_at": "2026-12-12T10:00:00+09:00", "transfers": 0, "return_transfers": 0, "found_at": fresh, "airline": "TW", "link": "/search/SEL1112TYO12121?t=TW"},
+        # Four fresh direct realistic Tokyo offers -> p75 = 407,500
+        {"price": 350000, "departure_at": "2026-12-09T10:00:00+09:00", "return_at": "2026-12-12T10:00:00+09:00", "transfers": 0, "return_transfers": 0, "found_at": fresh, "airline": "7C", "link": "/search/SEL0912TYO12121?t=7C"},
+        {"price": 380000, "departure_at": "2026-12-14T10:00:00+09:00", "return_at": "2026-12-17T10:00:00+09:00", "transfers": 0, "return_transfers": 0, "found_at": fresh, "airline": "OZ", "link": "/search/SEL1412TYO17121?t=OZ"},
+        {"price": 400000, "departure_at": "2026-12-20T10:00:00+09:00", "return_at": "2026-12-23T10:00:00+09:00", "transfers": 0, "return_transfers": 0, "found_at": fresh, "airline": "KE", "link": "/search/SEL2012TYO23121?t=KE"},
+        {"price": 430000, "departure_at": "2026-12-28T10:00:00+09:00", "return_at": "2027-01-01T10:00:00+09:00", "transfers": 0, "return_transfers": 0, "found_at": fresh, "airline": "KE", "link": "/search/SEL2812TYO01011?t=KE"},
+        # Beyond +30d (excluded from near window)
+        {"price": 290000, "departure_at": "2027-01-20T10:00:00+09:00", "return_at": "2027-01-23T10:00:00+09:00", "transfers": 0, "return_transfers": 0, "found_at": fresh, "airline": "7C", "link": "/search/SEL2001TYO23011?t=7C"},
     ]
-    # Annual includes cheap May 2027 off-peak offers that must NOT hijack today's near-term price.
     annual_rows = [
-        {"price": 900000, "departure_at": "2027-05-10T10:00:00+09:00", "return_at": "2027-05-18T10:00:00+09:00", "transfers": 1, "airline": "TK", "link": "/search/SEL1005PAR18051?t=TK"},
-        {"price": 980000, "departure_at": "2027-05-15T10:00:00+09:00", "return_at": "2027-05-24T10:00:00+09:00", "transfers": 0, "airline": "AF", "link": "/search/SEL1505PAR24051?t=AF"},
-        {"price": 1080000, "departure_at": "2027-06-02T10:00:00+09:00", "return_at": "2027-06-11T10:00:00+09:00", "transfers": 0, "airline": "KE", "link": "/search/SEL0206PAR11061?t=KE"},
-        {"price": 1150000, "departure_at": "2027-09-10T10:00:00+09:00", "return_at": "2027-09-18T10:00:00+09:00", "transfers": 0, "airline": "KE", "link": "/search/SEL1009PAR18091?t=KE"},
+        {"price": 290000, "departure_at": "2027-03-10T10:00:00+09:00", "return_at": "2027-03-13T10:00:00+09:00", "transfers": 0, "return_transfers": 0, "airline": "7C", "link": "/search/SEL1003TYO13031?t=7C"},
+        {"price": 320000, "departure_at": "2027-05-15T10:00:00+09:00", "return_at": "2027-05-18T10:00:00+09:00", "transfers": 0, "return_transfers": 0, "airline": "OZ", "link": "/search/SEL1505TYO18051?t=OZ"},
+        {"price": 340000, "departure_at": "2027-06-02T10:00:00+09:00", "return_at": "2027-06-05T10:00:00+09:00", "transfers": 0, "return_transfers": 0, "airline": "KE", "link": "/search/SEL0206TYO05061?t=KE"},
+        {"price": 360000, "departure_at": "2027-09-10T10:00:00+09:00", "return_at": "2027-09-13T10:00:00+09:00", "transfers": 0, "return_transfers": 0, "airline": "KE", "link": "/search/SEL1009TYO13091?t=KE"},
     ]
-    summary = summarize_realistic_offers(near_rows, annual_rows, today=today, country_code="FR")
+    summary = summarize_realistic_offers(
+        near_rows, annual_rows, today=today, country_code="JP", prefer_direct=True, now_utc=now_utc
+    )
     assert summary is not None
-    # 2-night 820k outlier, >30d Jan 18 offer, AND May 2027 off-peak must all be excluded from near-term p25..median.
-    assert summary["p25_price"] == 1225000
-    assert summary["median_price"] == 1280000
-    assert summary["annual_p25_price"] == 960000
-    # Affiliate link points to realistic near-term offer closest to p25 (Dec 18-26).
-    assert summary["affiliate_path"] == "/search/SEL1812PAR26121?t=AF"
-    assert summary["window_label"] == "12~1월 출발, 5~14박 왕복"
+    assert summary["transfers"] == 0
+    assert summary["p75_price"] == 407500
+    assert summary["annual_p75_price"] == 345000
+    # Affiliate link picks realistic direct offer closest to p75 (KE 400k), NOT layover or stale cache!
+    assert summary["affiliate_path"] == "/search/SEL2012TYO23121?t=KE"
+    assert summary["window_label"] == "12~1월 출발, 2~5박 왕복"
 
-    # Comparing near-term p25 (1,225,000) vs annual p25 (960,000) honestly classifies peak winter as HIGH!
     view = build_flight_price_view(
-        [{**summary, "observed_date": "2026-12-04", "fetched_at": "2026-12-04T00:00:00+00:00"}],
+        [{**summary, "observed_date": "2026-12-05", "fetched_at": "2026-12-05T00:00:00+00:00"}],
         currency="KRW",
         token_configured=True,
         marker="815074",
-        today="2026-12-04",
-        country_code="FR",
+        today="2026-12-05",
+        country_code="JP",
     )
-    assert view["price_low"] == 1225000
-    assert view["price_high"] == 1280000
+    assert view["today_price"] == 407500
+    assert view["typical_price"] == 345000
+    assert view["baseline_kind"] == "annual_p75"
     assert view["status"] == "high"
-    assert view["diff_pct"] == 28
-    assert view["status_label"] == "평균보다 28% 비쌈"
-    assert view["baseline_kind"] == "annual_p25"
-    assert view["baseline_label"] == "연간 평균 시세"
+    assert view["diff_pct"] == 18
+    assert view["status_label"] == "평균보다 18% 비쌈"
+    assert view["is_direct"] is True
+
+
+def test_round_display_fare_and_legacy_upgrade_detection(api):
+    assert round_display_fare(394812, "KRW") == 395000
+    assert round_display_fare(325400, "KRW") == 325000
+    assert round_display_fare(39450, "JPY") == 39500
+    assert round_display_fare(342.6, "USD") == 343
+
+    assert db.needs_flight_p75_upgrade() is False
+    # Legacy row without annual_p75_price triggers upgrade flag
+    db.upsert_flight_price_snapshot(
+        "SEL",
+        "TYO",
+        "KRW",
+        "2026-12-04",
+        {
+            "min_price": 280000,
+            "median_price": 330000,
+            "p25_price": 325000,
+            "p75_price": 340000,
+            "annual_p25_price": 294000,
+            "sample_count": 12,
+        },
+    )
+    assert db.needs_flight_p75_upgrade() is True
+    # Upgraded row clears upgrade flag
+    db.upsert_flight_price_snapshot(
+        "SEL",
+        "TYO",
+        "KRW",
+        "2026-12-05",
+        {
+            "min_price": 350000,
+            "median_price": 390000,
+            "p25_price": 370000,
+            "p75_price": 405000,
+            "annual_p25_price": 310000,
+            "annual_p75_price": 350000,
+            "sample_count": 40,
+        },
+    )
+    assert db.needs_flight_p75_upgrade() is False

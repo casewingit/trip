@@ -161,14 +161,12 @@ export interface FlightPriceInfo {
   is_stale?: boolean;
   window_label?: string | null;
   today_price?: number;
-  price_low?: number;
-  price_high?: number;
   typical_price?: number;
   diff_pct?: number;
   status?: 'low' | 'typical' | 'high';
   status_label?: string;
   gauge_position?: number;
-  baseline_kind?: 'history_days' | 'annual_p25' | 'upcoming_samples';
+  baseline_kind?: 'history_days' | 'annual_p75' | 'annual_p25' | 'upcoming_samples';
   baseline_count?: number;
   baseline_label?: string;
   direct_min_price?: number | null;
