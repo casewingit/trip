@@ -1,39 +1,21 @@
 import type { FlightPriceInfo, TripBriefingResponse } from "../types";
 import { trackEvent } from "../utils/analytics";
 
+function roundDisplayFare(amount: number, currency: string): number {
+  const val = Math.round(amount);
+  if (currency === "KRW" && val >= 10000) return Math.round(val / 1000) * 1000;
+  if (currency === "JPY" && val >= 1000) return Math.round(val / 100) * 100;
+  return val;
+}
+
 function formatFare(amount: number, currency: string): string {
-  const formatted = Math.round(amount).toLocaleString("ko-KR");
+  const formatted = roundDisplayFare(amount, currency).toLocaleString("ko-KR");
   if (currency === "KRW") return `약 ${formatted}원`;
   if (currency === "USD") return `약 $${formatted}`;
   if (currency === "JPY") return `약 ¥${formatted}`;
   if (currency === "EUR") return `약 €${formatted}`;
   if (currency === "GBP") return `약 £${formatted}`;
   return `약 ${formatted} ${currency}`;
-}
-
-function formatFareRange(low: number, high: number | undefined, currency: string): string {
-  if (typeof high !== "number" || high <= low) {
-    return formatFare(low, currency);
-  }
-  const lo = Math.round(low);
-  const hi = Math.round(high);
-  if (currency === "KRW") {
-    if (lo >= 10000) {
-      const loMan = Math.round(lo / 10000);
-      const hiMan = Math.round(hi / 10000);
-      if (hiMan > loMan) {
-        return `약 ${loMan.toLocaleString("ko-KR")}만~${hiMan.toLocaleString("ko-KR")}만 원`;
-      }
-    }
-    return `약 ${lo.toLocaleString("ko-KR")}~${hi.toLocaleString("ko-KR")}원`;
-  }
-  const loStr = lo.toLocaleString("ko-KR");
-  const hiStr = hi.toLocaleString("ko-KR");
-  if (currency === "USD") return `약 $${loStr}~${hiStr}`;
-  if (currency === "JPY") return `약 ¥${loStr}~${hiStr}`;
-  if (currency === "EUR") return `약 €${loStr}~${hiStr}`;
-  if (currency === "GBP") return `약 £${loStr}~${hiStr}`;
-  return `약 ${loStr}~${hiStr} ${currency}`;
 }
 
 function safeHttps(url?: string | null): string | null {
@@ -46,14 +28,12 @@ function safeHttps(url?: string | null): string | null {
 }
 
 function PriceGauge({ price }: { price: FlightPriceInfo }) {
-  const low = price.price_low ?? price.today_price ?? 0;
-  const high = price.price_high;
-  const typical = price.typical_price ?? low;
+  const today = price.today_price ?? 0;
+  const typical = price.typical_price ?? today;
   const status = price.status ?? "typical";
   const pos = Math.max(6, Math.min(94, price.gauge_position ?? 50));
   const baselineLabel = price.baseline_label || "평균 시세";
-  const rangeLabel = formatFareRange(low, high, price.currency);
-  const ariaLabel = `항공권 예상 시세 ${rangeLabel}은 ${baselineLabel} ${formatFare(typical, price.currency)} 대비 ${price.status_label || "평균 수준"}입니다.`;
+  const ariaLabel = `항공권 예상 시세 ${formatFare(today, price.currency)}은 ${baselineLabel} ${formatFare(typical, price.currency)} 대비 ${price.status_label || "평균 수준"}입니다.`;
 
   return (
     <div className="tb-flight-gauge" role="img" aria-label={ariaLabel} data-status={status}>
@@ -91,8 +71,6 @@ export function FlightPriceTracker({ trip }: { trip: TripBriefingResponse }) {
     : price?.is_stale
       ? "최근 왕복 시세 (캐시)"
       : "오늘 왕복 시세";
-  const priceLow = price?.price_low ?? price?.today_price ?? 0;
-  const priceHigh = price?.price_high;
 
   return (
     <section aria-labelledby="tb-flights-heading">
@@ -121,7 +99,7 @@ export function FlightPriceTracker({ trip }: { trip: TripBriefingResponse }) {
                     <span className="tb-flight-direct-tag">{price.is_direct ? "직항" : "경유 포함"}</span>
                   )}
                 </div>
-                <p className="tb-flight-price-value">{formatFareRange(priceLow, priceHigh, price.currency)}</p>
+                <p className="tb-flight-price-value">{formatFare(price.today_price!, price.currency)}</p>
               </div>
               <span className="tb-flight-status" data-status={price.status || "typical"}>
                 {price.status_label || "평균 수준"}

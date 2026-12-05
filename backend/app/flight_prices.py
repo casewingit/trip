@@ -1,8 +1,9 @@
 """Travelpayouts (Aviasales) Data API v3 realistic flight price summary and gauge logic (issue #5, phase 5-B).
 
 Official affiliate data API (cached round-trip fares across upcoming dates).
-Uses near-term departures (+1 to +30 days), regional stay-length bands, and lower-quartile (p25)
-to median price ranges with apple-to-apple comparisons against annual p25 or rolling daily p25 history.
+Prioritizes direct flights (`direct=true`, `limit=1000`), near-term departures (+1 to +30 days),
+regional stay-length bands, fresh cache entries (<=72h), and upper-quartile (p75) realistic fares
+with apple-to-apple comparisons against annual p75 or rolling daily p75 history.
 No scraping, no fabricated fares when unconfigured, and tokens are never logged.
 """
 
@@ -10,7 +11,7 @@ from __future__ import annotations
 
 import math
 import os
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from statistics import median
 from typing import Any
 from urllib.parse import quote
@@ -24,6 +25,7 @@ HIGH_THRESHOLD_PCT = 10
 
 NEAR_MIN_LEAD_DAYS = 1
 NEAR_MAX_LEAD_DAYS = 30
+FRESH_CACHE_MAX_HOURS = 72
 RELAXED_MIN_NIGHTS = 2
 RELAXED_MAX_NIGHTS = 21
 MIN_BAND_SAMPLES = 3
@@ -108,11 +110,34 @@ def _safe_affiliate_path(value: Any) -> str | None:
     return cleaned
 
 
+def round_display_fare(amount: int | float, currency: str) -> int:
+    """Round fare half-up to a clean human-readable step (KRW 1,000원, JPY ¥100), matching JS Math.round."""
+    val = math.floor(amount + 0.5)
+    code = (currency or "").upper()
+    if code == "KRW" and val >= 10000:
+        return math.floor(val / 1000 + 0.5) * 1000
+    if code == "JPY" and val >= 1000:
+        return math.floor(val / 100 + 0.5) * 100
+    return val
+
+
 def _parse_iso_date(value: Any) -> date | None:
     if not isinstance(value, str) or len(value) < 10:
         return None
     try:
         return date.fromisoformat(value[:10])
+    except ValueError:
+        return None
+
+
+def _parse_iso_datetime(value: Any) -> datetime | None:
+    if not isinstance(value, str) or not value.strip():
+        return None
+    try:
+        dt = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(timezone.utc)
     except ValueError:
         return None
 
@@ -141,11 +166,21 @@ def _extract_valid_offers(rows: list[Any]) -> list[dict[str, Any]]:
         dep = _parse_iso_date(row.get("departure_at"))
         ret = _parse_iso_date(row.get("return_at"))
         nights = (ret - dep).days if (dep and ret and ret > dep) else None
+        found_at = _parse_iso_datetime(row.get("found_at"))
         key = (price, dep, ret, row.get("airline"), row.get("transfers"), row.get("link"))
         if key in seen:
             continue
         seen.add(key)
-        valid.append({**row, "_price": price, "_depart": dep, "_return": ret, "_nights": nights})
+        valid.append(
+            {
+                **row,
+                "_price": price,
+                "_depart": dep,
+                "_return": ret,
+                "_nights": nights,
+                "_found_at": found_at,
+            }
+        )
     return valid
 
 
@@ -170,7 +205,60 @@ def _is_direct_offer(offer: dict[str, Any]) -> bool:
     return offer.get("transfers") == 0 and (offer.get("return_transfers") in (0, None))
 
 
-def _summarize_pool(pool: list[dict[str, Any]], *, pick_closest_to_p25: bool) -> dict[str, Any] | None:
+def _is_one_stop_or_less(offer: dict[str, Any]) -> bool:
+    t = offer.get("transfers")
+    rt = offer.get("return_transfers")
+    t_ok = isinstance(t, int) and not isinstance(t, bool) and 0 <= t <= 1
+    rt_ok = rt is None or (isinstance(rt, int) and not isinstance(rt, bool) and 0 <= rt <= 1)
+    return t_ok and rt_ok
+
+
+def _filter_fresh(offers: list[dict[str, Any]], *, now_utc: datetime) -> list[dict[str, Any]]:
+    fresh = [
+        o
+        for o in offers
+        if o["_found_at"] is not None
+        and -3600 <= (now_utc - o["_found_at"]).total_seconds() <= FRESH_CACHE_MAX_HOURS * 3600
+    ]
+    if len(fresh) >= MIN_BAND_SAMPLES:
+        return fresh
+    return offers
+
+
+def _select_pool(
+    offers: list[dict[str, Any]],
+    *,
+    min_nights: int,
+    max_nights: int,
+    prefer_direct: bool,
+    now_utc: datetime | None = None,
+) -> tuple[list[dict[str, Any]], bool]:
+    """Filter by direct-flight priority (or <=1 stop fallback), stay band, and cache freshness."""
+    if not offers:
+        return [], False
+
+    if prefer_direct:
+        direct_offers = [o for o in offers if _is_direct_offer(o)]
+        direct_stay = _filter_by_stay(direct_offers, min_nights, max_nights) if direct_offers else []
+        if len(direct_stay) >= MIN_BAND_SAMPLES:
+            pool = _filter_fresh(direct_stay, now_utc=now_utc) if now_utc else direct_stay
+            return pool, True
+
+    stay_pool = _filter_by_stay(offers, min_nights, max_nights)
+    one_stop = [o for o in stay_pool if _is_one_stop_or_less(o)]
+    chosen = one_stop if len(one_stop) >= MIN_BAND_SAMPLES else stay_pool
+    if now_utc:
+        chosen = _filter_fresh(chosen, now_utc=now_utc)
+    used_direct = bool(chosen) and all(_is_direct_offer(o) for o in chosen)
+    return chosen, used_direct
+
+
+def _summarize_pool(
+    pool: list[dict[str, Any]],
+    *,
+    representative: str = "p75",
+    direct_min_override: int | None = None,
+) -> dict[str, Any] | None:
     if not pool:
         return None
     ordered = sorted(pool, key=lambda r: r["_price"])
@@ -179,15 +267,23 @@ def _summarize_pool(pool: list[dict[str, Any]], *, pick_closest_to_p25: bool) ->
     p75 = _percentile(prices, 0.75)
     med = round(median(prices))
 
-    if pick_closest_to_p25:
+    if representative == "p75":
+        target = p75
         rep = min(
             ordered,
-            key=lambda r: (abs(r["_price"] - p25), 0 if _is_direct_offer(r) else 1, r["_price"]),
+            key=lambda r: (abs(r["_price"] - target), 0 if _is_direct_offer(r) else 1, r["_price"]),
+        )
+    elif representative == "p25":
+        target = p25
+        rep = min(
+            ordered,
+            key=lambda r: (abs(r["_price"] - target), 0 if _is_direct_offer(r) else 1, r["_price"]),
         )
     else:
         rep = ordered[0]
 
     direct_prices = [r["_price"] for r in ordered if _is_direct_offer(r)]
+    direct_min = direct_prices[0] if direct_prices else direct_min_override
     transfers = rep.get("transfers")
     if isinstance(transfers, bool) or not isinstance(transfers, int) or transfers < 0:
         transfers = None
@@ -203,7 +299,7 @@ def _summarize_pool(pool: list[dict[str, Any]], *, pick_closest_to_p25: bool) ->
         "p25_price": p25,
         "p75_price": p75,
         "sample_count": len(prices),
-        "direct_min_price": direct_prices[0] if direct_prices else None,
+        "direct_min_price": direct_min,
         "transfers": transfers,
         "airline": airline,
         "affiliate_path": _safe_affiliate_path(rep.get("link")),
@@ -220,7 +316,7 @@ def summarize_travelpayouts_offers(payload: dict[str, Any]) -> dict[str, Any] | 
     if not isinstance(rows, list):
         return None
     valid = _extract_valid_offers(rows)
-    return _summarize_pool(valid, pick_closest_to_p25=False)
+    return _summarize_pool(valid, representative="min")
 
 
 def summarize_realistic_offers(
@@ -229,27 +325,50 @@ def summarize_realistic_offers(
     *,
     today: date,
     country_code: str | None = None,
+    prefer_direct: bool = True,
+    now_utc: datetime | None = None,
 ) -> dict[str, Any] | None:
-    """Summarize near-term (+1..+30d, regional stay band) p25..median fare alongside annual p25 baseline."""
+    """Summarize direct-first near-term (+1..+30d, regional stay band, fresh cache) p75 fare vs annual p75."""
     min_nights, max_nights, stay_label = stay_band_for_country(country_code)
     start_date = today + timedelta(days=NEAR_MIN_LEAD_DAYS)
     end_date = today + timedelta(days=NEAR_MAX_LEAD_DAYS)
+    ref_now = now_utc or datetime.now(timezone.utc)
 
     near_valid = _extract_valid_offers(near_rows)
     annual_valid = _extract_valid_offers(annual_rows)
 
-    # Combine near + annual rows when selecting near-term departures in case annual payload holds extra near dates.
     combined_near = [
         o for o in _extract_valid_offers([*near_rows, *annual_rows])
         if o["_depart"] is not None and start_date <= o["_depart"] <= end_date
     ]
-    near_pool = _filter_by_stay(combined_near, min_nights, max_nights) if combined_near else []
+    all_near_direct_prices = sorted(o["_price"] for o in combined_near if _is_direct_offer(o))
+    near_direct_min = all_near_direct_prices[0] if all_near_direct_prices else None
 
-    annual_pool = _filter_by_stay(annual_valid or near_valid, min_nights, max_nights) if (annual_valid or near_valid) else []
-    annual_summary = _summarize_pool(annual_pool, pick_closest_to_p25=True) if annual_pool else None
+    near_pool, used_direct = _select_pool(
+        combined_near,
+        min_nights=min_nights,
+        max_nights=max_nights,
+        prefer_direct=prefer_direct,
+        now_utc=ref_now,
+    )
+
+    # Keep annual baseline aligned with near-term transfer mode for apple-to-apple comparison.
+    annual_source = annual_valid or near_valid
+    annual_pool, _ = _select_pool(
+        annual_source,
+        min_nights=min_nights,
+        max_nights=max_nights,
+        prefer_direct=used_direct if near_pool else prefer_direct,
+        now_utc=None,
+    )
+    annual_summary = _summarize_pool(annual_pool, representative="p75") if annual_pool else None
 
     if near_pool:
-        summary = _summarize_pool(near_pool, pick_closest_to_p25=True)
+        summary = _summarize_pool(
+            near_pool,
+            representative="p75",
+            direct_min_override=near_direct_min,
+        )
         window_label = window_month_label(today, stay_label)
     elif annual_summary:
         # Rare route with zero cached near-term offers: fall back cleanly to stay-filtered annual pool.
@@ -260,7 +379,9 @@ def summarize_realistic_offers(
 
     assert summary is not None
     summary["annual_p25_price"] = annual_summary["p25_price"] if annual_summary else summary["p25_price"]
+    summary["annual_p75_price"] = annual_summary["p75_price"] if annual_summary else summary["p75_price"]
     summary["window_label"] = window_label
+    summary["near_sample_count"] = len(near_pool)
     return summary
 
 
@@ -300,30 +421,52 @@ def build_flight_price_view(
         }
 
     latest = history_rows[0]
-    today_price = int(latest.get("p25_price") or latest.get("min_price") or 0)
+    p75_val = int(latest.get("p75_price") or 0)
+    annual_p75 = int(latest.get("annual_p75_price") or 0)
+    annual_p25 = int(latest.get("annual_p25_price") or 0)
+
+    if p75_val > 0:
+        today_price = p75_val
+        # Only accumulate 7-day rolling history from upgraded p75/direct-first rows when available,
+        # so pre-upgrade lowball layover history never drags down the new baseline.
+        if annual_p75 > 0:
+            valid_history = [
+                int(r.get("p75_price") or 0)
+                for r in history_rows
+                if int(r.get("annual_p75_price") or 0) > 0 and int(r.get("p75_price") or 0) > 0
+            ]
+        else:
+            valid_history = [
+                int(r.get("p75_price") or 0)
+                for r in history_rows
+                if int(r.get("p75_price") or 0) > 0
+            ]
+    else:
+        today_price = int(latest.get("p25_price") or latest.get("min_price") or 0)
+        valid_history = [
+            int(r.get("p25_price") or r.get("min_price") or 0)
+            for r in history_rows
+            if int(r.get("p25_price") or r.get("min_price") or 0) > 0
+        ]
+
     if today_price <= 0:
         return {
             "state": "unavailable" if token_configured else "not_configured",
             "provider": "Travelpayouts (Aviasales)",
             "currency": currency,
         }
-    raw_median = int(latest.get("median_price") or 0)
-    price_low = today_price
-    price_high = raw_median if raw_median > price_low else price_low
 
-    valid_history_p25 = [
-        int(r.get("p25_price") or r.get("min_price") or 0)
-        for r in history_rows
-        if int(r.get("p25_price") or r.get("min_price") or 0) > 0
-    ]
-    annual_p25 = int(latest.get("annual_p25_price") or 0)
-
-    if len(valid_history_p25) >= MIN_HISTORY_DAYS:
-        typical_price = round(median(valid_history_p25))
+    if len(valid_history) >= MIN_HISTORY_DAYS:
+        typical_price = round(median(valid_history))
         baseline_kind = "history_days"
-        baseline_count = len(valid_history_p25)
+        baseline_count = len(valid_history)
         baseline_label = f"최근 {baseline_count}일 평균 시세"
-    elif annual_p25 > 0:
+    elif annual_p75 > 0:
+        typical_price = annual_p75
+        baseline_kind = "annual_p75"
+        baseline_count = int(latest.get("sample_count") or 1)
+        baseline_label = "연간 평균 시세"
+    elif annual_p25 > 0 and p75_val <= 0:
         typical_price = annual_p25
         baseline_kind = "annual_p25"
         baseline_count = int(latest.get("sample_count") or 1)
@@ -378,8 +521,6 @@ def build_flight_price_view(
         "depart_date": valid_depart_iso,
         "return_date": valid_return_iso,
         "today_price": today_price,
-        "price_low": price_low,
-        "price_high": price_high,
         "typical_price": typical_price,
         "diff_pct": diff_pct,
         "status": status,
